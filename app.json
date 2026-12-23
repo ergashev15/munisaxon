@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Jajji English",
+    "slug": "jajji-english",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "jajji-english",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "uz.jajjienglish.app"
+    },
+    "ios": {
+      "bundleIdentifier": "uz.jajjienglish.app"
+    },
+    "web": {
+      "name": "Jajji English",
+      "favicon": "./assets/images/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
