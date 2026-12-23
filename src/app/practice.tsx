@@ -1,88 +1,50 @@
 import { router } from 'expo-router';
-import * as Speech from 'expo-speech';
-import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { ActionButton } from '@/components/action-button';
-import { Screen } from '@/components/screen';
-import { speakClearly } from '@/components/speak';
-import { StudyProgress, StudyTitle, SummaryCard, WordCard } from '@/components/study';
+import { DailyGoal } from '@/components/daily-goal';
+import { Mascot } from '@/components/mascot';
+import { Button } from '@/components/push';
+import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { wordKey } from '@/data/lessons';
-import { dateKey, getReviewCards, type ReviewCard } from '@/data/review';
+import { Tile, TileGroup } from '@/components/tile';
+import { countDueReviews } from '@/data/review';
+import { gameList } from '@/data/session';
+import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme } from '@/theme';
 
+const open = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
+
 export default function PracticeScreen() {
-  const { progress, stats, ready, recordReview, completePractice } = useProgress();
-  const [cards, setCards] = useState<ReviewCard[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [remembered, setRemembered] = useState(0);
-  const [finished, setFinished] = useState(false);
-  const [earned, setEarned] = useState(0);
-
-  useEffect(() => {
-    if (ready && !loaded) {
-      setCards(getReviewCards(progress, stats.difficult, stats.reviewSchedule, stats.reviewCount));
-      setLoaded(true);
-    }
-  }, [ready, loaded, progress, stats.difficult, stats.reviewSchedule, stats.reviewCount]);
-  useEffect(() => () => { void Speech.stop(); }, []);
-
-  const card = cards[index];
-
-  function next(known: boolean) {
-    if (!card) return;
-    const key = wordKey(card.lessonId, card.word.english);
-    if (known) setRemembered((value) => value + 1);
-    void recordReview(key, known);
-
-    if (index + 1 < cards.length) {
-      setIndex(index + 1);
-      setRevealed(false);
-    } else {
-      setEarned(stats.practiceDay === dateKey(new Date()) ? 0 : 5);
-      void completePractice();
-      setFinished(true);
-    }
-  }
-
-  function listen() {
-    speakClearly(card.word.english);
-  }
-
+  const { progress, stats, ageGroup } = useProgress();
+  const { available } = usePageLayout();
+  const due = countDueReviews(progress, stats.reviewSchedule);
+  const mistakes = stats.difficult.length;
+  const wide = available >= 760;
   return (
-    <Screen maxWidth={560} contentContainerStyle={{ justifyContent: 'center' }}>
-      <StudyTitle title="Takrorlash" />
-      {!ready || !loaded ? (
-        <Text style={{ color: theme.muted, fontSize: 18, textAlign: 'center' }}>So‘zlar yuklanmoqda...</Text>
-      ) : !card ? (
-        <>
-          <SummaryCard title="Hozircha mashq yo‘q"
-            detail="Avval darsni tugat yoki keyingi takrorlash kuni qaytib kel." />
-          <ActionButton label="Bosh sahifaga" onPress={() => router.dismissTo('/')} />
-        </>
-      ) : !finished ? (
-        <>
-          <StudyProgress label={revealed ? 'Javobni tekshir' : 'Inglizchasi nima?'} step={index + 1} total={cards.length} />
-          <WordCard lessonId={card.lessonId} word={card.word} onListen={revealed ? listen : undefined} />
-          {revealed ? (
-            <View style={{ gap: 12 }}>
-              <ActionButton label="Esladim" onPress={() => next(true)} />
-              <ActionButton label="Yana mashq qilaman" secondary onPress={() => next(false)} />
+    <Screen title={t('Mashq')} detail={t('O‘rgangan so‘zlaringni esda saqla va o‘ynab mustahkamla.')}>
+      <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16 }}>
+        <View style={{ flex: wide ? 1.4 : undefined, backgroundColor: theme.brand, borderRadius: 24, padding: 20, gap: 16, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ color: theme.card, fontSize: 23, lineHeight: 30, fontWeight: '900' }}>{t('So‘zlarni takrorlash')}</Text>
+              <Text style={{ color: theme.card, fontSize: 16, lineHeight: 23 }}>
+                {due ? t('Bugun {n} ta so‘zni eslash vaqti keldi.', { n: due }) : t('Hozircha hammasi yodingda. Ertaga yana tekshiramiz.')}
+              </Text>
             </View>
-          ) : (
-            <ActionButton label="Javobni ko‘r" onPress={() => setRevealed(true)} />
-          )}
-        </>
-      ) : (
-        <>
-          <SummaryCard title="Ajoyib mashq!" detail={`${remembered} / ${cards.length} ta so‘zni eslading.`}
-            xp={earned} score={earned ? undefined : 'Bugun yana mashq qilding!'} />
-          <ActionButton label="Bosh sahifaga" onPress={() => router.dismissTo('/')} />
-        </>
-      )}
+            <Mascot size={112} />
+          </View>
+          <View style={{ gap: 10 }}>
+            {due > 0 && <Button label={t('Takrorlashni boshlash')} onPress={() => open('review')} />}
+            {mistakes > 0 && <Button label={t('Xatolarim: {n} ta so‘z', { n: mistakes })} look={due ? 'quiet' : 'main'} onPress={() => open('mistakes')} />}
+          </View>
+        </View>
+        <View style={{ flex: wide ? 1 : undefined }}><DailyGoal /></View>
+      </View>
+      <TileGroup title={t('O‘yinlar')}>
+        {gameList[ageGroup].map((game) => (
+          <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={t(game.detail)} onPress={() => open(`game-${game.id}`)} />
+        ))}
+      </TileGroup>
     </Screen>
   );
 }

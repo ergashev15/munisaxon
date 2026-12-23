@@ -1,205 +1,183 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { lessons, wordKey } from '@/data/lessons';
-import { nextReview, type ReviewSchedule } from '@/data/review';
+import { groupForAge, MAX_AGE, MIN_AGE, type AgeGroup } from '@/data/ages';
+import { getLesson } from '@/data/lessons';
+import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
+import type { Session } from '@/data/session';
+import { applyLanguage, type Language } from '@/i18n';
 
 type Progress = Record<string, number>;
-export type AgeGroup = '7-9' | '10-12' | '13-15';
 export type Stats = {
   xp: number;
   streak: number;
+  bestStreak: number;
   lastDay: string | null;
   matched: Record<string, boolean>;
+  games: Record<string, number>;
   difficult: string[];
   todayDay: string | null;
-  todayLessons: number;
+  todayXp: number;
   practiceDay: string | null;
   reviewCount: number;
   reviewSchedule: ReviewSchedule;
   dialogues: Record<string, boolean>;
   stories: Record<string, boolean>;
+  perfect: boolean;
 };
 type ProgressContextValue = {
   progress: Progress;
   stats: Stats;
   ready: boolean;
+  /** `null` until the learner has picked an age. */
+  age: number | null;
   ageGroup: AgeGroup;
-  setAgeGroup: (group: AgeGroup) => Promise<void>;
-  completeLesson: (id: string, correct: number) => Promise<void>;
-  completeMatch: (id: string) => Promise<void>;
-  markMistake: (key: string) => Promise<void>;
-  clearMistake: (key: string) => Promise<void>;
-  completePractice: () => Promise<void>;
-  recordReview: (key: string, remembered: boolean) => Promise<void>;
-  completeDialogue: (id: string) => Promise<void>;
-  completeStory: (id: string) => Promise<void>;
+  sounds: boolean;
+  /** The language translations and explanations are shown in; `null` until it is picked. */
+  language: Language | null;
+  setLanguage: (language: Language) => void;
+  setAge: (age: number) => void;
+  setSounds: (on: boolean) => void;
+  /** Stores a finished session and returns the XP it earned. */
+  completeSession: (session: Session, missed: string[]) => number;
 };
+
 const STORAGE_KEY = 'jajji-english-progress-v1';
 const STATS_KEY = 'jajji-english-stats-v1';
-const AGE_KEY = 'jajji-english-age-group-v1';
+const AGE_KEY = 'jajji-english-age-v2';
+const LANGUAGE_KEY = 'jajji-english-language-v1';
+const SOUNDS_KEY = 'jajji-english-sounds-v1';
 const initialStats: Stats = {
-  xp: 0, streak: 0, lastDay: null, matched: {}, difficult: [],
-  todayDay: null, todayLessons: 0, practiceDay: null,
-  reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {},
+  xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
+  todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
+  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false,
 };
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
-function dayKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+function yesterday(now: Date) {
+  return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+}
+
+/** A streak is alive if the last lesson was today or yesterday. */
+export function currentStreak(stats: Stats, now = new Date()) {
+  return stats.lastDay === dateKey(now) || stats.lastDay === yesterday(now) ? stats.streak : 0;
+}
+
+export function xpToday(stats: Stats, now = new Date()) {
+  return stats.todayDay === dateKey(now) ? stats.todayXp : 0;
+}
+
+function parse(saved: string | null): Record<string, unknown> | null {
+  if (!saved) return null;
+  try {
+    const value: unknown = JSON.parse(saved);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
 }
 
 export function ProgressProvider({ children }: PropsWithChildren) {
   const [progress, setProgress] = useState<Progress>({});
   const [stats, setStats] = useState<Stats>(initialStats);
   const [ready, setReady] = useState(false);
-  const [ageGroup, setAgeGroupState] = useState<AgeGroup>('7-9');
+  const [age, setAgeState] = useState<number | null>(null);
+  const [sounds, setSoundsState] = useState(true);
+  const [language, setLanguageState] = useState<Language | null>(null);
   const progressRef = useRef<Progress>({});
   const statsRef = useRef<Stats>(initialStats);
-  const progressWriteRef = useRef<Promise<void>>(Promise.resolve());
-  const statsWriteRef = useRef<Promise<void>>(Promise.resolve());
+  const writeRef = useRef<Promise<void>>(Promise.resolve());
 
-  const saveProgress = (value: Progress) => {
-    const write = progressWriteRef.current.catch(() => {}).then(() => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(value)));
-    progressWriteRef.current = write;
-    return write.catch(() => {});
-  };
-
-  const saveStats = (value: Stats) => {
-    const write = statsWriteRef.current.catch(() => {}).then(() => AsyncStorage.setItem(STATS_KEY, JSON.stringify(value)));
-    statsWriteRef.current = write;
-    return write.catch(() => {});
+  // Writes run one after another, so an older value can never overwrite a newer one.
+  const save = (key: string, value: string) => {
+    writeRef.current = writeRef.current.then(() => AsyncStorage.setItem(key, value)).catch(() => {});
   };
 
   useEffect(() => {
-    Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(STATS_KEY), AsyncStorage.getItem(AGE_KEY)])
-      .then(([savedProgress, savedStats, savedAge]) => {
-        if (savedProgress) {
-          const parsed: unknown = JSON.parse(savedProgress);
-          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            progressRef.current = parsed as Progress;
-            setProgress(parsed as Progress);
-          }
-        }
-        if (savedStats) {
-          const parsed: Partial<Stats> = JSON.parse(savedStats);
-          const restored = {
-            ...initialStats, ...parsed,
-            matched: parsed.matched ?? {}, difficult: parsed.difficult ?? [],
-            reviewSchedule: parsed.reviewSchedule ?? {}, dialogues: parsed.dialogues ?? {}, stories: parsed.stories ?? {},
-          };
-          statsRef.current = restored;
-          setStats(restored);
-        }
-        if (savedAge === '7-9' || savedAge === '10-12' || savedAge === '13-15') setAgeGroupState(savedAge);
+    Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY].map((key) => AsyncStorage.getItem(key)))
+      .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage]) => {
+        progressRef.current = (parse(savedProgress) ?? {}) as Progress;
+        const restored = { ...initialStats, ...parse(savedStats) } as Stats;
+        restored.bestStreak = Math.max(restored.bestStreak, restored.streak);
+        statsRef.current = restored;
+        setProgress(progressRef.current);
+        setStats(restored);
+        const number = Number(savedAge);
+        if (savedAge && number >= MIN_AGE && number <= MAX_AGE) setAgeState(number);
+        setSoundsState(savedSounds !== 'off');
+        if (savedLanguage === 'uz' || savedLanguage === 'ru') { applyLanguage(savedLanguage); setLanguageState(savedLanguage); }
       })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
 
-  const setAgeGroup = async (group: AgeGroup) => {
-    setAgeGroupState(group);
-    await AsyncStorage.setItem(AGE_KEY, group).catch(() => {});
-  };
+  const setAge = (value: number) => { setAgeState(value); save(AGE_KEY, String(value)); };
+  const setLanguage = (value: Language) => { applyLanguage(value); setLanguageState(value); save(LANGUAGE_KEY, value); };
+  const setSounds = (on: boolean) => { setSoundsState(on); save(SOUNDS_KEY, on ? 'on' : 'off'); };
 
-  const completeLesson = async (id: string, correct: number) => {
-    const nextProgress = { ...progressRef.current, [id]: Math.max(progressRef.current[id] ?? 0, correct) };
-    progressRef.current = nextProgress;
-    setProgress(nextProgress);
+  const completeSession = ({ id, kind, keys }: Session, missed: string[]) => {
+    const now = new Date();
+    const today = dateKey(now);
+    const before = statsRef.current;
+    const next: Stats = { ...before };
+    let xp = 5;
 
-    const today = dayKey(new Date());
-    const yesterday = dayKey(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 1));
-    const previous = statsRef.current;
-    const lesson = lessons.find((item) => item.id === id);
-    const reviewSchedule = { ...previous.reviewSchedule };
-    for (const word of lesson?.words ?? []) {
-      const key = wordKey(id, word.english);
-      if (!reviewSchedule[key]) reviewSchedule[key] = nextReview(undefined, true);
+    if (kind === 'words' || kind === 'phrases') {
+      const score = keys.filter((key) => !missed.includes(key)).length;
+      const first = progressRef.current[id] === undefined;
+      const updated = { ...progressRef.current, [id]: Math.max(progressRef.current[id] ?? 0, score) };
+      const [lessonId, part] = id.split('~');
+      // Both halves together finish the whole topic.
+      if (part && updated[`${lessonId}~1`] !== undefined && updated[`${lessonId}~2`] !== undefined) {
+        updated[lessonId] = Math.min(getLesson(lessonId)!.words.length,
+          Math.max(updated[lessonId] ?? 0, updated[`${lessonId}~1`] + updated[`${lessonId}~2`]));
+      }
+      progressRef.current = updated;
+      setProgress(updated);
+      save(STORAGE_KEY, JSON.stringify(updated));
+      xp = first ? 10 + score * 2 : 5 + score;
+      next.perfect = before.perfect || score === keys.length;
+    } else if (kind === 'story') {
+      const story = id.slice('story-'.length);
+      xp = before.stories[story] ? 5 : 15;
+      next.stories = { ...before.stories, [story]: true };
+    } else if (kind === 'talk') {
+      const talk = id.slice('talk-'.length);
+      xp = before.dialogues[talk] ? 5 : 15;
+      next.dialogues = { ...before.dialogues, [talk]: true };
+    } else if (kind === 'review') {
+      xp = before.practiceDay === today ? 5 : 10;
+      next.practiceDay = today;
+      next.reviewCount = before.reviewCount + 1;
+    } else {
+      next.games = { ...before.games, [id]: (before.games[id] ?? 0) + 1 };
     }
-    const nextStats: Stats = {
-      ...previous,
-      xp: previous.xp + 10 + correct * 2,
-      streak: previous.lastDay === today ? previous.streak : previous.lastDay === yesterday ? previous.streak + 1 : 1,
-      lastDay: today,
-      todayDay: today,
-      todayLessons: previous.todayDay === today ? previous.todayLessons + 1 : 1,
-      reviewSchedule,
-    };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await Promise.all([saveProgress(nextProgress), saveStats(nextStats)]);
-  };
 
-  const completeMatch = async (id: string) => {
-    const previous = statsRef.current;
-    const firstWin = !previous.matched[id];
-    const nextStats: Stats = {
-      ...previous,
-      xp: previous.xp + (firstWin ? 5 : 0),
-      matched: { ...previous.matched, [id]: true },
-    };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
-  };
+    if (kind === 'words' || kind === 'review') {
+      const schedule = { ...before.reviewSchedule };
+      const difficult = new Set(before.difficult);
+      for (const key of keys) {
+        const wrong = missed.includes(key);
+        if (wrong) difficult.add(key); else difficult.delete(key);
+        if (kind === 'review' || wrong || !schedule[key]) schedule[key] = nextReview(schedule[key], !wrong, now);
+      }
+      next.reviewSchedule = schedule;
+      next.difficult = [...difficult];
+    }
 
-  const updateDifficult = async (key: string, add: boolean) => {
-    const previous = statsRef.current;
-    const difficult = add
-      ? Array.from(new Set([...previous.difficult, key]))
-      : previous.difficult.filter((item) => item !== key);
-    const nextStats = { ...previous, difficult };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
-  };
-
-  const markMistake = (key: string) => updateDifficult(key, true);
-  const clearMistake = (key: string) => updateDifficult(key, false);
-
-  const recordReview = async (key: string, remembered: boolean) => {
-    const previous = statsRef.current;
-    const nextStats: Stats = {
-      ...previous,
-      difficult: remembered ? previous.difficult.filter((item) => item !== key) : Array.from(new Set([...previous.difficult, key])),
-      reviewSchedule: { ...previous.reviewSchedule, [key]: nextReview(previous.reviewSchedule[key], remembered) },
-    };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
-  };
-
-  const completeDialogue = async (id: string) => {
-    const previous = statsRef.current;
-    const nextStats = { ...previous, dialogues: { ...previous.dialogues, [id]: true } };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
-  };
-
-  const completeStory = async (id: string) => {
-    const previous = statsRef.current;
-    const nextStats = { ...previous, stories: { ...previous.stories, [id]: true } };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
-  };
-
-  const completePractice = async () => {
-    const today = dayKey(new Date());
-    const previous = statsRef.current;
-    const nextStats = {
-      ...previous, xp: previous.xp + (previous.practiceDay === today ? 0 : 5),
-      practiceDay: today, reviewCount: previous.reviewCount + 1,
-    };
-    statsRef.current = nextStats;
-    setStats(nextStats);
-    await saveStats(nextStats);
+    next.xp = before.xp + xp;
+    next.todayXp = xpToday(before, now) + xp;
+    next.todayDay = today;
+    next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;
+    next.bestStreak = Math.max(before.bestStreak, next.streak);
+    next.lastDay = today;
+    statsRef.current = next;
+    setStats(next);
+    save(STATS_KEY, JSON.stringify(next));
+    return xp;
   };
 
   return <ProgressContext.Provider value={{
-    progress, stats, ready, ageGroup, setAgeGroup, completeLesson, completeMatch, markMistake, clearMistake, completePractice,
-    recordReview, completeDialogue, completeStory,
+    progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, setSounds, completeSession,
   }}>{children}</ProgressContext.Provider>;
 }
 

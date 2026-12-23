@@ -1,20 +1,29 @@
 # Jajji English
 
-7–15 yoshdagilar uchun o‘zbekcha interfeysli ingliz tili Android ilovasi.
+6–15 yoshli maktab o‘quvchilari uchun ingliz tili ilovasi. O‘zbekchadan va ruschadan o‘rgatadi: til birinchi ochilishda tanlanadi va «Ota-ona uchun» sahifasida o‘zgartiriladi.
 
-## Hozirgi darslar
+## Mazmuni
 
-30 ta mavzu va jami 240 ta so‘z bor. Asosiy mavzularga sabzavotlar, dengiz olami, qiziqishlar, qarama-qarshi so‘zlar va hafta kunlari qo‘shilgan. Har bir mavzuda 8 ta so‘z, inglizcha talaffuz va 8 ta mashq bor. Bosh sahifada 7–9, 10–12 yoki 13–15 yosh guruhi tanlanadi va tanlov telefonda saqlanadi. Mashqlar rasm tanlash, tinglab so‘z yoki rasmni topish, inglizcha va o‘zbekcha tarjimani tanlash, harflardan so‘z tuzish turlaridan iborat. 10–12 yoshdagilarga to‘rt variant va harf terish beriladi. 13–15 yoshdagilar ortiqcha harflar bilan so‘z tuzadi va eshitgan so‘zini harflardan teradi. Darsdan so‘ng so‘zlarni tarjimasi bilan juftlash o‘yini ochiladi.
+41 ta mavzu, 328 ta so‘z, 24 ta grammatika darsi, 12 ta suhbat va 10 ta hikoya bor. Yo‘l yoshga qarab o‘zgaradi:
 
-Har bir so‘zning alohida illustratsiyasi bor. Dars kartalari, rasm tanlash mashqlari, takrorlash, suhbat va hikoyalarda shu rasmlar ishlatiladi. Ranglar, sonlar va hafta kunlari uchun sanog‘i va rangi aniq chizilgan kartalar bor. Rasmlar ilova bilan birga saqlanadi va internetsiz ko‘rinadi.
+| Yosh | Yo‘l | Qanday o‘rganadi |
+| --- | --- | --- |
+| 6–8 | 6 bo‘lim, 45 dars | Bir darsda 4 ta so‘z: rasm, ovoz, juftlash |
+| 9–11 | 6 bo‘lim, 30 dars | 8 ta so‘z: so‘z yozish, gap tuzish, suhbat |
+| 12–15 | 7 bo‘lim, 30 dars | Inglizcha ta’riflar, zamonlar, uzun hikoyalar, erkin yozish |
 
-Bosh ekranda darslar yo‘li, jami XP, bugungi bir darslik maqsad va ketma-ket dars qilingan kunlar ko‘rinadi. Xato qilingan so‘zlar takrorlash mashqida avval chiqadi. Yutuqlar sahifasida ochilgan belgilar ko‘rinadi. Natijalar telefonda saqlanadi. Xato javob darsni to‘xtatmaydi.
+Xato javob dars oxirida yana so‘raladi va «Mashq» bo‘limiga tushadi. O‘rganilgan so‘zlar 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlanadi. Darslar, hikoyalar, suhbatlar va o‘yinlar XP va ketma-ket kunlarga qo‘shiladi. Natijalar faqat shu qurilmada saqlanadi.
 
-Qo‘shimcha mashg‘ulotlarda 5 ta qisqa suhbatdagi gaplarni tinglab mos javob tanlanadi va 3 ta hikoya tinglanib savollarga javob beriladi. Gaplar tarjimasini ochish mumkin. O‘rganilgan so‘zlar keyingi kunlarda 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlashga chiqadi; esdan chiqqan so‘z ertasi kuni yana chiqadi. Bosh sahifada bugun takrorlash kerak bo‘lgan so‘zlar soni ko‘rinadi. Ota-ona sahifasida mavzular bo‘yicha eng yaxshi natija, mashqlar soni, tugallangan suhbat va hikoyalar hamda qayta ko‘rilishi kerak bo‘lgan so‘zlar ko‘rinadi.
+Talaffuz mashqida ovoz faqat tugma bosilganda yoziladi, qurilmada qoladi va serverga yuborilmaydi. Talaffuzga avtomatik baho berilmaydi.
 
-«O‘yinlar» bo‘limida beshta qo‘shimcha mashq bor: inglizcha ko‘rsatmani tinglab rasmni joyiga qo‘yish, so‘z kartalaridan gap tuzish, yo‘qolgan rasmni eslash, mushukcha savoliga javob berish va o‘z ovozini yozib namunaga solishtirish. Ovoz yozish faqat foydalanuvchi tugmani bosganda boshlanadi; yozuv qurilmaning vaqtinchalik xotirasida qoladi va ilova tomonidan serverga yuborilmaydi. Talaffuzga avtomatik baho berilmaydi.
+Telefonda harakatni kamaytirish yoqilgan bo‘lsa, rasm va mushukcha harakati to‘xtaydi.
 
-Dars tugmalari, javoblar va o‘yin kartalari bosilganda qisqa harakat bilan javob beradi. Mushukcha ekranda sekin tebranadi; telefonning harakatni kamaytirish sozlamasi yoqilsa, bu harakat to‘xtaydi.
+## Mazmunni o‘zgartirish
+
+- Mavzu va so‘zlar: `src/data/lessons.ts`; grammatika: `src/data/phrases.ts`; suhbat va hikoyalar: `src/data/conversations.ts`.
+- Yosh yo‘llari: `src/data/curriculum.ts`. Ruscha tarjimalar: `src/i18n/ru.ts`.
+- Yangi inglizcha matndan keyin `scripts/generate_speech.py` ovozlarni yaratadi (kerakli fayllar skript boshida yozilgan).
+- `npm run check:content` tarjimasi, ovozi yoki rasmi yo‘q matnni topadi.
 
 ## Saytni ishga tushirish
 
@@ -32,15 +41,16 @@ Saytni serverga joylash uchun `npm run build:web` buyrug‘ini bajaring. Tayyor 
 2. `npm start`
 3. Android yoki iPhone’da Expo Go ilovasini ochib, terminaldagi QR kodni skanerlang. Telefon va kompyuter bir tarmoqda bo‘lsin.
 
-Internet bo‘lmasa ham dars matnlari va mashqlar ishlaydi. Talaffuz telefonning inglizcha matndan ovoz chiqarish tizimiga bog‘liq; kerak bo‘lsa Android sozlamalarida inglizcha ovoz paketini yuklab oling.
+Internet bo‘lmasa ham darslar ishlaydi: talaffuz yozuvlari ilova ichida.
 
-Android APK: `android/app/build/outputs/apk/release/app-release.apk`. Uni telefonga ko‘chirib o‘rnating. Bu APK sinov uchun Android debug kaliti bilan imzolangan; Play Store uchun alohida release kaliti kerak.
+Do‘konga chiqarish tartibi: `store/YAYIN.md`. O‘rnatib ko‘rish uchun APK: `npx eas-cli build -p android --profile preview`.
 
 iPhone’da hozir Expo Go orqali ochish mumkin. Alohida o‘rnatiladigan iOS build uchun Apple Developer hisobi va iPhone’ni ro‘yxatdan o‘tkazish talab qilinadi. iOS identifikatori `app.json`da, ichki tarqatish profili `eas.json`da tayyor. Hisob ulangach `npx eas-cli build -p ios --profile preview` buyrug‘i bilan build yig‘iladi.
 
 ## Tekshirish
 
 - `npm run typecheck`
+- `npm run check:content`
 - `npm run export:android`
 - `npm run build:web`
 # munisaxon

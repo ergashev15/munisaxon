@@ -2,27 +2,77 @@
   "expo": {
     "name": "Jajji English",
     "slug": "jajji-english",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "scheme": "jajji-english",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "uz.jajjienglish.app"
+      "package": "uz.jajjienglish.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundColor": "#1B5E43",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
     },
     "ios": {
-      "bundleIdentifier": "uz.jajjienglish.app"
+      "bundleIdentifier": "uz.jajjienglish.app",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "web": {
       "name": "Jajji English",
       "favicon": "./assets/images/favicon.png",
-      "output": "single"
+      "output": "single",
+      "shortName": "Jajji English",
+      "lang": "uz",
+      "themeColor": "#EDF5D9",
+      "backgroundColor": "#EDF5D9"
     },
     "plugins": [
       "expo-router",
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Jajji English talaffuzingni yozib olib, o‘zingga eshittirish uchun mikrofondan foydalanadi.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1B5E43"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "icon": "./assets/images/icon.png",
+    "description": "6–15 yoshli o‘quvchilar uchun ingliz tili",
+    "primaryColor": "#1B5E43",
+    "backgroundColor": "#EDF5D9",
+    "locales": {
+      "uz": "./locales/uz.json",
+      "ru": "./locales/ru.json",
+      "en": "./locales/en.json"
     }
   }
 }

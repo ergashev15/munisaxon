@@ -2,7 +2,7 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { theme } from '@/theme';
 
 type IconName = 'arrow' | 'chevron' | 'speaker' | 'check' | 'play' | 'grid' | 'list' |
-  'parent' | 'star' | 'flame' | 'gamepad' | 'goal' | 'down' | 'calendar';
+  'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat';
 
 export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; size?: number; color?: string }) {
   return (
@@ -29,28 +29,39 @@ export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; s
           <Circle cx={5} cy={y} r={2.4} fill={color} stroke="none" />
           <Path d={`M12 ${y}h15`} strokeWidth={3.2} />
         </G>)}
-        {name === 'star' && <G strokeWidth={1.6} stroke="#D99220">
-          <Path fill="#F5C842" d="M13.8 4a2.5 2.5 0 0 1 4.4 0l3.5 6.3 6.8 1.3q3.6 1 1.1 4l-4.8 5 .8 6.4q.5 3.6-3 2.3L16 26.1l-6.6 3.2q-3.5 1.3-3-2.3l.8-6.4-4.8-5q-2.5-3 1.1-4l6.8-1.3Z" />
-          <Path stroke={theme.cream} strokeWidth={2.3} d="m12.8 12.3 3-5.4" />
+        {name === 'star' && <G strokeWidth={1.6} stroke={theme.actionEdge}>
+          <Path fill={theme.action} d="M13.8 4a2.5 2.5 0 0 1 4.4 0l3.5 6.3 6.8 1.3q3.6 1 1.1 4l-4.8 5 .8 6.4q.5 3.6-3 2.3L16 26.1l-6.6 3.2q-3.5 1.3-3-2.3l.8-6.4-4.8-5q-2.5-3 1.1-4l6.8-1.3Z" />
+          <Path stroke={theme.card} strokeWidth={2.3} d="m12.8 12.3 3-5.4" />
         </G>}
         {name === 'flame' && <>
-          <Path fill={theme.accent} stroke={theme.primary} strokeWidth={1.65} d="M16 30c-7.3 0-12-4.7-12-11 0-3.1 1.2-5.8 3.5-8.2.5 2.4 1.5 3.9 3.3 5C9.4 9.5 15.5 6.2 15 1.8c5.1 2.5 8 7.4 7.5 12.4 1.8-.8 2.6-2.6 2.8-4.2C31.5 19.5 27.5 30 16 30Z" />
-          <Path fill="#F5C842" stroke="none" d="M16 28.7c-6.4 0-7.7-6.1-4.2-9.1l1.6 2.7c.2-3.1 3.5-5 3.4-8.4 7.4 8.8 5.2 14.8-.8 14.8Z" />
+          <Path fill={theme.flame} stroke="#B8480A" strokeWidth={1.65} d="M16 30c-7.3 0-12-4.7-12-11 0-3.1 1.2-5.8 3.5-8.2.5 2.4 1.5 3.9 3.3 5C9.4 9.5 15.5 6.2 15 1.8c5.1 2.5 8 7.4 7.5 12.4 1.8-.8 2.6-2.6 2.8-4.2C31.5 19.5 27.5 30 16 30Z" />
+          <Path fill={theme.action} stroke="none" d="M16 28.7c-6.4 0-7.7-6.1-4.2-9.1l1.6 2.7c.2-3.1 3.5-5 3.4-8.4 7.4 8.8 5.2 14.8-.8 14.8Z" />
         </>}
-        {name === 'goal' && <G stroke={theme.primaryDark} strokeWidth={1.5}>
-          <Circle cx={14.5} cy={17.5} r={12.5} fill={theme.accent} />
-          <Circle cx={14.5} cy={17.5} r={8.4} fill={theme.cream} />
-          <Circle cx={14.5} cy={17.5} r={3.8} fill={theme.accent} />
+        {name === 'goal' && <G stroke={theme.ink} strokeWidth={1.5}>
+          <Circle cx={14.5} cy={17.5} r={12.5} fill={theme.flame} />
+          <Circle cx={14.5} cy={17.5} r={8.4} fill={theme.card} />
+          <Circle cx={14.5} cy={17.5} r={3.8} fill={theme.flame} />
           <Path d="M15 17 26 6" stroke={theme.ink} strokeWidth={2.1} />
-          <Path d="m22 10 .4-4.7L27 1v4h4l-4.3 4.6Z" fill="#D8E8B7" stroke={theme.ink} />
+          <Path d="m22 10 .4-4.7L27 1v4h4l-4.3 4.6Z" fill={theme.action} stroke={theme.ink} />
         </G>}
-        {name === 'gamepad' && <G stroke={theme.ink} strokeWidth={1.45}>
-          <Path d="M10 6.8 16 8l6-1.2c4.5-.8 6.7 4 8.3 14.6.9 6.6-4.7 7.7-7.6 3.4l-2.3-3.2h-8.8l-2.3 3.2c-2.9 4.3-8.5 3.2-7.6-3.4C3.3 10.8 5.5 6 10 6.8Z" fill="#DDC9F5" />
-          <Path d="M3.3 23.6C4 14.1 5.5 8.5 9.8 9" stroke={theme.card} strokeWidth={1.3} />
-          <Path d="M9.5 12v6m-3-3h6" strokeWidth={2.5} />
-          <Circle cx={21} cy={16.3} r={1.7} fill="#F5C842" strokeWidth={1.1} />
-          <Circle cx={24.7} cy={12.8} r={1.7} fill={theme.accent} strokeWidth={1.1} />
+        {name === 'close' && <Path d="m8 8 16 16M24 8 8 24" strokeWidth={3.6} />}
+        {name === 'slow' && <G strokeWidth={2.5}>
+          <Path d="M5 21c0-7 4.500-11 10-11s10 4 10 11Z" />
+          <Path d="M25 18.500c1-3.500 5-3 4.500 0-.3 1.700-2 2.500-4.500 2.500M9 21v4m12-4v4M11 15.500h8" />
         </G>}
+        {name === 'mic' && <G strokeWidth={2.6}>
+          <Rect x={11} y={3} width={10} height={16} rx={5} />
+          <Path d="M6 15a10 10 0 0 0 20 0M16 25v4m-4 0h8" />
+        </G>}
+        {name === 'stop' && <Rect x={8} y={8} width={16} height={16} rx={3.500} fill={color} stroke="none" />}
+        {name === 'book' && <Path d="M16 8.500Q10.500 5 3.500 6.500V25q7-1.500 12.500 2 5.500-3.500 12.500-2V6.500Q21.500 5 16 8.500Zm0 0V27" />}
+        {name === 'chat' && <G>
+          <Path d="M9 5h14a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-8l-7 5.500V22a5 5 0 0 1-4-5v-7a5 5 0 0 1 5-5Z" />
+          <Path d="M11 13.500h.1m4.900 0h.1m4.900 0h.1" strokeWidth={3.600} />
+        </G>}
+        {name === 'letters' && <Path d="m3 25 6.500-17L16 25M5.300 19.500h8.400M28 14.500V25m0-5.200a5 5.200 0 1 1-10 0 5 5.200 0 0 1 10 0Z" />}
+        {name === 'eye' && <G><Path d="M3 16q5.500-8.500 13-8.500T29 16q-5.500 8.500-13 8.500T3 16Z" /><Circle cx={16} cy={16} r={3.800} /></G>}
+        {name === 'repeat' && <Path d="M6 14.500A10.500 10.500 0 0 1 25 10m1-6v6.500h-6.500M26 17.500A10.500 10.500 0 0 1 7 22m-1 6v-6.500h6.500" />}
       </G>
     </Svg>
   );

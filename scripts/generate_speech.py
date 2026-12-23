@@ -1,60 +1,105 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
+"""Bundle English pronunciation for every word, phrase, story line and answer.
+
+The voice is Kokoro-82M (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), so the
+recordings may be shipped in a store app. Do not use the macOS `say` voices here: Apple allows
+them for personal, non-commercial use only.
+
+Existing recordings are kept, so a run only adds what is missing; `--all` makes everything again.
+Needs Python 3.10-3.13 with `pip install kokoro-onnx`, the files kokoro-v1.0.onnx and voices-v1.0.bin from
+https://github.com/thewh1teagle/kokoro-onnx/releases, and macOS `afconvert`:
+
+    python scripts/generate_speech.py kokoro-v1.0.onnx voices-v1.0.bin
+"""
 from hashlib import sha1
 from pathlib import Path
-import array
-import math
 import re
 import subprocess
+import sys
 import tempfile
 import wave
 
+import numpy as np
+from kokoro_onnx import Kokoro
+
 ROOT = Path(__file__).resolve().parents[1]
-LESSONS = (ROOT / 'src/data/lessons.ts').read_text()
-WORDS = list(dict.fromkeys(re.findall(r"english: '([^']+)'", LESSONS)))
+DATA = ROOT / 'src/data'
 OUT = ROOT / 'assets/audio/words'
 OUT.mkdir(parents=True, exist_ok=True)
+VOICE, SPEED, WORD_SPEED = 'af_heart', 0.85, 0.8
+LEAD = 'Please listen to this word.'
 
-def make(word):
-    key = sha1(word.encode()).hexdigest()[:12]
-    target = OUT / (key + '.wav')
-    if target.exists() and target.stat().st_size > 1000:
-        return word, key
-    with tempfile.TemporaryDirectory() as tmp:
-        aiff = Path(tmp) / 'voice.aiff'
-        raw = Path(tmp) / 'voice.wav'
-        subprocess.run(['say', '-v', 'Samantha', '-r', '145', '-o', str(aiff), word], check=True, capture_output=True)
-        subprocess.run(['afconvert', str(aiff), str(raw), '-f', 'WAVE', '-d', 'LEI16'], check=True, capture_output=True)
-        with wave.open(str(raw), 'rb') as stream:
-            params = stream.getparams()
-            samples = array.array('h', stream.readframes(stream.getnframes()))
-        if not samples:
-            raise RuntimeError('empty audio: ' + word)
-        if __import__('sys').byteorder == 'big':
-            samples.byteswap()
-        # Compress the quiet syllables and leave room below clipping.
-        peak = max(abs(sample) for sample in samples) / 32768
-        multiplier = min(2.0, 0.93 / max(peak, 0.01))
-        samples = array.array('h', (int(max(-30000, min(30000, math.tanh(sample / 32768 * multiplier * 1.7) / math.tanh(1.7) * 30000))) for sample in samples))
-        if __import__('sys').byteorder == 'big':
-            samples.byteswap()
-        with wave.open(str(target), 'wb') as output:
-            output.setparams(params)
-            output.writeframes(samples.tobytes())
-    return word, key
 
-mapping = {}
-with ThreadPoolExecutor(max_workers=4) as executor:
-    futures = [executor.submit(make, word) for word in WORDS]
-    for i, future in enumerate(as_completed(futures), 1):
-        word, key = future.result()
-        mapping[word] = key
-        if i % 40 == 0:
-            print(f'{i}/{len(WORDS)} words', flush=True)
+def collect():
+    texts = []
+    for name in ('lessons.ts', 'phrases.ts', 'conversations.ts', 'games.ts'):
+        source = (DATA / name).read_text()
+        texts += re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source)
+    return list(dict.fromkeys(texts))
 
-lines = ['// Bundled, volume-compressed English pronunciation.', 'export const speechAudio: Record<string, number> = {']
-for word in sorted(mapping):
-    escaped = word.replace('\\', '\\\\').replace("'", "\\'")
-    lines.append(f"  '{escaped}': require('../../assets/audio/words/{mapping[word]}.wav'),")
+
+def say(spoken, speed):
+    """Speak the text after a lead-in and cut the lead-in off.
+
+    On its own a short word gets a false vowel in front ("uh-door"); after another sentence it does not.
+    """
+    samples, rate = kokoro.create(f'{LEAD} {spoken}', voice=VOICE, speed=speed, lang='en-us')
+    step = rate // 100
+    quiet = [np.sqrt(np.mean(samples[i:i + step] ** 2)) < 0.004 for i in range(0, len(samples) - step, step)]
+    start = 100
+    while start < len(quiet):
+        end = start
+        while end < len(quiet) and quiet[end]:
+            end += 1
+        if end - start >= 8 and end < len(quiet):
+            return samples[(end - 2) * step:], rate
+        start = end + 1
+    raise RuntimeError('no pause after the lead-in: ' + spoken)
+
+
+def shape(samples, rate):
+    """Cut the silence around the voice (gently: "s" and "f" start very softly), bring it to one loudness and soften both ends."""
+    loud = np.flatnonzero(np.abs(samples) > 0.003)
+    if not loud.size:
+        raise RuntimeError('empty audio')
+    samples = samples[max(0, loud[0] - int(rate * 0.03)):loud[-1] + int(rate * 0.1)]
+    voiced = samples[np.abs(samples) > 0.02]
+    samples = np.tanh(samples * 0.16 / np.sqrt(np.mean(voiced ** 2))) * 0.95
+    fade = np.linspace(0, 1, int(rate * 0.02))
+    samples[:fade.size] *= fade
+    samples[-fade.size:] *= fade[::-1]
+    return np.concatenate([np.zeros(int(rate * 0.15)), samples, np.zeros(int(rate * 0.08))])
+
+
+def make(text):
+    target = OUT / (sha1(text.encode()).hexdigest()[:12] + '.m4a')
+    if again or not target.exists():
+        spoken = text.replace('’', "'").replace('...', ',')
+        spoken = spoken if spoken[-1] in '.!?' else spoken + '.'
+        samples, rate = say(spoken, SPEED if ' ' in text else WORD_SPEED)
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / 'voice.wav'
+            with wave.open(str(raw), 'wb') as stream:
+                stream.setnchannels(1)
+                stream.setsampwidth(2)
+                stream.setframerate(rate)
+                stream.writeframes((shape(samples, rate) * 32000).astype('<i2').tobytes())
+            subprocess.run(['afconvert', str(raw), str(target), '-f', 'm4af', '-d', 'aac', '-b', '48000'], check=True, capture_output=True)
+    return target.name
+
+
+again = '--all' in sys.argv
+model, voices = [arg for arg in sys.argv[1:] if not arg.startswith('--')]
+kokoro = Kokoro(model, voices)
+mapping = {text: make(text) for text in collect()}
+for old in OUT.iterdir():
+    if old.name not in mapping.values():
+        old.unlink()
+
+lines = ['// Generated by scripts/generate_speech.py. Bundled, English pronunciation.',
+         'export const speechAudio: Record<string, number> = {']
+for text in sorted(mapping):
+    escaped = text.replace('\\', '\\\\').replace("'", "\\'")
+    lines.append(f"  '{escaped}': require('../../assets/audio/words/{mapping[text]}'),")
 lines.append('};')
-(ROOT / 'src/data/speech-audio.ts').write_text('\n'.join(lines) + '\n')
-print(f'Generated {len(mapping)} files, {sum(p.stat().st_size for p in OUT.glob("*.wav")) / 1024 / 1024:.1f} MB')
+(DATA / 'speech-audio.ts').write_text('\n'.join(lines) + '\n')
+print(f'{len(mapping)} recordings, {sum(p.stat().st_size for p in OUT.iterdir()) / 1024 / 1024:.1f} MB')

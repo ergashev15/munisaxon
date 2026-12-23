@@ -1,9 +1,10 @@
-export type Word = { english: string; uzbek: string; color: string };
-export type Lesson = { id: string; title: string; description: string; color: string; words: Word[] };
+/** `definition` is a simple English explanation, used by the 12–15 path for words without a picture. */
+export type Word = { english: string; uzbek: string; color: string; definition?: string };
+export type Lesson = { id: string; title: string; color: string; words: Word[] };
 
 export const lessons: Lesson[] = [
   {
-    id: 'colors', title: 'Ranglar', description: 'Atrofimizdagi ranglar', color: '#FFE3D8',
+    id: 'colors', title: 'Ranglar', color: '#FFE3D8',
     words: [
       { english: 'Red', uzbek: 'Qizil', color: '#F25B5B' },
       { english: 'Blue', uzbek: 'Ko‘k', color: '#4D8DEB' },
@@ -16,7 +17,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'animals', title: 'Hayvonlar', description: 'Sevimli jonivorlar', color: '#E6DFFF',
+    id: 'animals', title: 'Hayvonlar', color: '#E6DFFF',
     words: [
       { english: 'Cat', uzbek: 'Mushuk', color: '#F5B971' },
       { english: 'Dog', uzbek: 'It', color: '#D99C66' },
@@ -29,7 +30,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'numbers', title: 'Sonlar', description: 'Bir, ikki, uch...', color: '#DDF3E9',
+    id: 'numbers', title: 'Sonlar', color: '#DDF3E9',
     words: [
       { english: 'One', uzbek: 'Bir', color: '#4FAD83' },
       { english: 'Two', uzbek: 'Ikki', color: '#4FAD83' },
@@ -42,7 +43,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'things', title: 'Buyumlar', description: 'Har kuni ko‘radigan narsalar', color: '#FCEBCE',
+    id: 'things', title: 'Buyumlar', color: '#FCEBCE',
     words: [
       { english: 'Book', uzbek: 'Kitob', color: '#F4AF5F' },
       { english: 'Ball', uzbek: 'To‘p', color: '#F4AF5F' },
@@ -55,7 +56,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'fruits', title: 'Mevalar', description: 'Shirin va mazali mevalar', color: '#FFE2E7',
+    id: 'fruits', title: 'Mevalar', color: '#FFE2E7',
     words: [
       { english: 'Banana', uzbek: 'Banan', color: '#F1C34E' },
       { english: 'Orange', uzbek: 'Apelsin', color: '#F6A34B' },
@@ -68,7 +69,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'food', title: 'Ovqatlar', description: 'Dasturxondagi taomlar', color: '#FFF0D5',
+    id: 'food', title: 'Ovqatlar', color: '#FFF0D5',
     words: [
       { english: 'Bread', uzbek: 'Non', color: '#D9A669' },
       { english: 'Milk', uzbek: 'Sut', color: '#B9D7E8' },
@@ -81,7 +82,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'family', title: 'Oila', description: 'Yaqin insonlarimiz', color: '#E7E5FF',
+    id: 'family', title: 'Oila', color: '#E7E5FF',
     words: [
       { english: 'Mother', uzbek: 'Ona', color: '#A779D6' },
       { english: 'Father', uzbek: 'Ota', color: '#6B8DC7' },
@@ -94,7 +95,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'body', title: 'Tana a’zolari', description: 'O‘zimizni taniymiz', color: '#DDF3F2',
+    id: 'body', title: 'Tana a’zolari', color: '#DDF3F2',
     words: [
       { english: 'Eye', uzbek: 'Ko‘z', color: '#70B9B4' },
       { english: 'Ear', uzbek: 'Quloq', color: '#E6AE8B' },
@@ -107,7 +108,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'clothes', title: 'Kiyimlar', description: 'Nimalarni kiyamiz?', color: '#E1EDFF',
+    id: 'clothes', title: 'Kiyimlar', color: '#E1EDFF',
     words: [
       { english: 'Shirt', uzbek: 'Ko‘ylak', color: '#6D9BE6' },
       { english: 'Shoe', uzbek: 'Poyabzal', color: '#8CA7CE' },
@@ -120,7 +121,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'weather', title: 'Ob-havo', description: 'Bugun havo qanday?', color: '#E6F4DA',
+    id: 'weather', title: 'Ob-havo', color: '#E6F4DA',
     words: [
       { english: 'Sunny', uzbek: 'Quyoshli', color: '#F1BF4D' },
       { english: 'Rainy', uzbek: 'Yomg‘irli', color: '#70A8D6' },
@@ -133,7 +134,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'greetings', title: 'Salomlashish', description: 'Muloyim so‘zlar', color: '#FFE8D5',
+    id: 'greetings', title: 'Salomlashish', color: '#FFE8D5',
     words: [
       { english: 'Hello', uzbek: 'Salom', color: '#F2B66D' },
       { english: 'Goodbye', uzbek: 'Xayr', color: '#8FA9CF' },
@@ -146,7 +147,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'school', title: 'Maktab', description: 'O‘qish uchun kerakli narsalar', color: '#E3F0FF',
+    id: 'school', title: 'Maktab', color: '#E3F0FF',
     words: [
       { english: 'Pen', uzbek: 'Ruchka', color: '#6E9BCD' },
       { english: 'Pencil', uzbek: 'Qalam', color: '#F2C462' },
@@ -159,7 +160,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'transport', title: 'Transport', description: 'Qanday sayohat qilamiz?', color: '#E7E6FF',
+    id: 'transport', title: 'Transport', color: '#E7E6FF',
     words: [
       { english: 'Bus', uzbek: 'Avtobus', color: '#E8BC55' },
       { english: 'Train', uzbek: 'Poyezd', color: '#7FC2D4' },
@@ -172,7 +173,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'nature', title: 'Tabiat', description: 'Atrofimizdagi olam', color: '#E3F3D9',
+    id: 'nature', title: 'Tabiat', color: '#E3F3D9',
     words: [
       { english: 'Tree', uzbek: 'Daraxt', color: '#74B77A' },
       { english: 'Flower', uzbek: 'Gul', color: '#E9A4C5' },
@@ -185,7 +186,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'feelings', title: 'Hislar', description: 'O‘zingni qanday his qilyapsan?', color: '#FFE4EE',
+    id: 'feelings', title: 'Hislar', color: '#FFE4EE',
     words: [
       { english: 'Happy', uzbek: 'Xursand', color: '#F0C66B' },
       { english: 'Sad', uzbek: 'Xafa', color: '#86B5D5' },
@@ -198,7 +199,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'shapes', title: 'Shakllar', description: 'Shakllarni ajratamiz', color: '#E4E9FF',
+    id: 'shapes', title: 'Shakllar', color: '#E4E9FF',
     words: [
       { english: 'Circle', uzbek: 'Doira', color: '#EF8A8A' },
       { english: 'Square', uzbek: 'Kvadrat', color: '#82A5DC' },
@@ -211,7 +212,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'home', title: 'Uyimiz', description: 'Uydagi xonalar va jihozlar', color: '#FFF0DD',
+    id: 'home', title: 'Uyimiz', color: '#FFF0DD',
     words: [
       { english: 'Door', uzbek: 'Eshik', color: '#B99470' },
       { english: 'Window', uzbek: 'Deraza', color: '#8DC2D4' },
@@ -224,7 +225,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'farm', title: 'Ferma', description: 'Fermadagi jonivorlar', color: '#EAF4DE',
+    id: 'farm', title: 'Ferma', color: '#EAF4DE',
     words: [
       { english: 'Cow', uzbek: 'Sigir', color: '#A7A39D' },
       { english: 'Horse', uzbek: 'Ot', color: '#B78F70' },
@@ -237,7 +238,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'insects', title: 'Hasharotlar', description: 'Kichkina jonivorlar', color: '#E8F4EA',
+    id: 'insects', title: 'Hasharotlar', color: '#E8F4EA',
     words: [
       { english: 'Butterfly', uzbek: 'Kapalak', color: '#A38CD0' },
       { english: 'Bee', uzbek: 'Asalari', color: '#E5BF63' },
@@ -250,7 +251,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'jobs', title: 'Kasblar', description: 'Kim nima ish qiladi?', color: '#E5F1FF',
+    id: 'jobs', title: 'Kasblar', color: '#E5F1FF',
     words: [
       { english: 'Doctor', uzbek: 'Shifokor', color: '#84B8CE' },
       { english: 'Teacher', uzbek: 'O‘qituvchi', color: '#B19ACB' },
@@ -263,7 +264,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'sports', title: 'Sport', description: 'Harakatli o‘yinlar', color: '#E8F3DD',
+    id: 'sports', title: 'Sport', color: '#E8F3DD',
     words: [
       { english: 'Football', uzbek: 'Futbol', color: '#88B68A' },
       { english: 'Basketball', uzbek: 'Basketbol', color: '#D99C65' },
@@ -276,7 +277,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'music', title: 'Musiqa', description: 'Musiqa olamiga sayohat', color: '#F2E9FF',
+    id: 'music', title: 'Musiqa', color: '#F2E9FF',
     words: [
       { english: 'Song', uzbek: 'Qo‘shiq', color: '#AB8BCB' },
       { english: 'Drum', uzbek: 'Baraban', color: '#D58F83' },
@@ -289,7 +290,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'space', title: 'Koinot', description: 'Osmon ortidagi olam', color: '#E4E9FC',
+    id: 'space', title: 'Koinot', color: '#E4E9FC',
     words: [
       { english: 'Planet', uzbek: 'Sayyora', color: '#B795C8' },
       { english: 'Earth', uzbek: 'Yer', color: '#7DAFCE' },
@@ -302,7 +303,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'actions', title: 'Harakatlar', description: 'Nima qilyapmiz?', color: '#FFECDD',
+    id: 'actions', title: 'Harakatlar', color: '#FFECDD',
     words: [
       { english: 'Walk', uzbek: 'Yurmoq', color: '#A9B78E' },
       { english: 'Jump', uzbek: 'Sakramoq', color: '#D79A85' },
@@ -315,7 +316,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'places', title: 'Joylar', description: 'Qayerga boramiz?', color: '#E6F3EF',
+    id: 'places', title: 'Joylar', color: '#E6F3EF',
     words: [
       { english: 'Park', uzbek: 'Bog‘', color: '#88BA8A' },
       { english: 'Library', uzbek: 'Kutubxona', color: '#AE9AC5' },
@@ -328,7 +329,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'vegetables', title: 'Sabzavotlar', description: 'Foydali taomlar', color: '#E8F4DE',
+    id: 'vegetables', title: 'Sabzavotlar', color: '#E8F4DE',
     words: [
       { english: 'Carrot', uzbek: 'Sabzi', color: '#E99655' },
       { english: 'Potato', uzbek: 'Kartoshka', color: '#B89A70' },
@@ -341,7 +342,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'sea', title: 'Dengiz olami', description: 'Suvdagi jonivorlar', color: '#DDF1FA',
+    id: 'sea', title: 'Dengiz olami', color: '#DDF1FA',
     words: [
       { english: 'Dolphin', uzbek: 'Delfin', color: '#7AAFD1' },
       { english: 'Whale', uzbek: 'Kit', color: '#759FC5' },
@@ -354,7 +355,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'hobbies', title: 'Qiziqishlar', description: 'Bo‘sh vaqtda nima qilamiz?', color: '#FFF0E3',
+    id: 'hobbies', title: 'Qiziqishlar', color: '#FFF0E3',
     words: [
       { english: 'Drawing', uzbek: 'Rasm chizish', color: '#E5A76C' },
       { english: 'Singing', uzbek: 'Qo‘shiq aytish', color: '#C692C1' },
@@ -367,7 +368,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'opposites', title: 'Qarama-qarshi so‘zlar', description: 'Ma’nolarni solishtiramiz', color: '#F0E9FF',
+    id: 'opposites', title: 'Qarama-qarshi so‘zlar', color: '#F0E9FF',
     words: [
       { english: 'Big', uzbek: 'Katta', color: '#A7A8BA' },
       { english: 'Small', uzbek: 'Kichik', color: '#B5A69C' },
@@ -380,7 +381,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'days', title: 'Hafta kunlari', description: 'Bugun qaysi kun?', color: '#E5EEFF',
+    id: 'days', title: 'Hafta kunlari', color: '#E5EEFF',
     words: [
       { english: 'Monday', uzbek: 'Dushanba', color: '#86A8D4' },
       { english: 'Tuesday', uzbek: 'Seshanba', color: '#8CB3D9' },
@@ -392,16 +393,153 @@ export const lessons: Lesson[] = [
       { english: 'Weekend', uzbek: 'Dam olish kunlari', color: '#D993AC' },
     ],
   },
+  {
+    id: 'technology', title: 'Texnologiya', color: '#E3EBFB',
+    words: [
+      { english: 'Password', uzbek: 'Parol', color: '#E3EBFB', definition: 'A secret word that opens your account.' },
+      { english: 'Screen', uzbek: 'Ekran', color: '#E3EBFB', definition: 'The part of a phone or computer that you look at.' },
+      { english: 'Keyboard', uzbek: 'Klaviatura', color: '#E3EBFB', definition: 'You press its keys to write on a computer.' },
+      { english: 'Download', uzbek: 'Yuklab olish', color: '#E3EBFB', definition: 'To copy a file from the internet to your device.' },
+      { english: 'Battery', uzbek: 'Batareya', color: '#E3EBFB', definition: 'It gives power to your phone.' },
+      { english: 'Search', uzbek: 'Qidirish', color: '#E3EBFB', definition: 'To look for information.' },
+      { english: 'Message', uzbek: 'Xabar', color: '#E3EBFB', definition: 'A short text that you send to someone.' },
+      { english: 'Website', uzbek: 'Veb-sayt', color: '#E3EBFB', definition: 'A group of pages on the internet.' },
+    ],
+  },
+  {
+    id: 'travel', title: 'Sayohat', color: '#FDEBD6',
+    words: [
+      { english: 'Passport', uzbek: 'Pasport', color: '#FDEBD6', definition: 'A document you need to visit another country.' },
+      { english: 'Ticket', uzbek: 'Chipta', color: '#FDEBD6', definition: 'You buy it before you get on a train.' },
+      { english: 'Luggage', uzbek: 'Yuk', color: '#FDEBD6', definition: 'The bags you take on a trip.' },
+      { english: 'Airport', uzbek: 'Aeroport', color: '#FDEBD6', definition: 'A place where planes take off and land.' },
+      { english: 'Hotel', uzbek: 'Mehmonxona', color: '#FDEBD6', definition: 'A building where travellers sleep.' },
+      { english: 'Map', uzbek: 'Xarita', color: '#FDEBD6', definition: 'A picture that shows roads and cities.' },
+      { english: 'Border', uzbek: 'Chegara', color: '#FDEBD6', definition: 'A line between two countries.' },
+      { english: 'Journey', uzbek: 'Safar', color: '#FDEBD6', definition: 'A long trip from one place to another.' },
+    ],
+  },
+  {
+    id: 'environment', title: 'Atrof-muhit', color: '#E2F3E3',
+    words: [
+      { english: 'Pollution', uzbek: 'Ifloslanish', color: '#E2F3E3', definition: 'Dirty air, water or land.' },
+      { english: 'Recycle', uzbek: 'Qayta ishlash', color: '#E2F3E3', definition: 'To use old paper or plastic to make new things.' },
+      { english: 'Forest', uzbek: 'O‘rmon', color: '#E2F3E3', definition: 'A large area with many trees.' },
+      { english: 'Climate', uzbek: 'Iqlim', color: '#E2F3E3', definition: 'The usual weather of a place over many years.' },
+      { english: 'Energy', uzbek: 'Energiya', color: '#E2F3E3', definition: 'Power that makes light and heat.' },
+      { english: 'Waste', uzbek: 'Chiqindi', color: '#E2F3E3', definition: 'Things that people throw away.' },
+      { english: 'Drought', uzbek: 'Qurg‘oqchilik', color: '#E2F3E3', definition: 'A long time without rain.' },
+      { english: 'Protect', uzbek: 'Himoya qilish', color: '#E2F3E3', definition: 'To keep something safe.' },
+    ],
+  },
+  {
+    id: 'character', title: 'Fe’l-atvor', color: '#FBE4EA',
+    words: [
+      { english: 'Honest', uzbek: 'Rostgo‘y', color: '#FBE4EA', definition: 'Always tells the truth.' },
+      { english: 'Brave', uzbek: 'Jasur', color: '#FBE4EA', definition: 'Not afraid of danger.' },
+      { english: 'Lazy', uzbek: 'Dangasa', color: '#FBE4EA', definition: 'Does not like to work.' },
+      { english: 'Polite', uzbek: 'Xushmuomala', color: '#FBE4EA', definition: 'Speaks to people with respect.' },
+      { english: 'Curious', uzbek: 'Qiziquvchan', color: '#FBE4EA', definition: 'Wants to know and learn new things.' },
+      { english: 'Generous', uzbek: 'Saxiy', color: '#FBE4EA', definition: 'Happy to share with other people.' },
+      { english: 'Patient', uzbek: 'Sabrli', color: '#FBE4EA', definition: 'Can wait without getting angry.' },
+      { english: 'Creative', uzbek: 'Ijodkor', color: '#FBE4EA', definition: 'Has many new and interesting ideas.' },
+    ],
+  },
+  {
+    id: 'subjects', title: 'Maktab fanlari', color: '#D9E8F7',
+    words: [
+      { english: 'Maths', uzbek: 'Matematika', color: '#D9E8F7', definition: 'You learn about numbers.' },
+      { english: 'History', uzbek: 'Tarix', color: '#D9E8F7', definition: 'You learn about the past.' },
+      { english: 'Geography', uzbek: 'Geografiya', color: '#D9E8F7', definition: 'You learn about countries and rivers.' },
+      { english: 'Biology', uzbek: 'Biologiya', color: '#D9E8F7', definition: 'You learn about plants and animals.' },
+      { english: 'Art', uzbek: 'Tasviriy san’at', color: '#D9E8F7', definition: 'You draw and paint.' },
+      { english: 'Homework', uzbek: 'Uy vazifasi', color: '#D9E8F7', definition: 'School work that you do at home.' },
+      { english: 'Lesson', uzbek: 'Dars', color: '#D9E8F7', definition: 'You learn something new in it at school.' },
+      { english: 'Exam', uzbek: 'Imtihon', color: '#D9E8F7', definition: 'A big test.' },
+    ],
+  },
+  {
+    id: 'time', title: 'Vaqt', color: '#FFF1C4',
+    words: [
+      { english: 'Morning', uzbek: 'Ertalab', color: '#FFF1C4', definition: 'The part of the day when you wake up.' },
+      { english: 'Afternoon', uzbek: 'Tushdan keyin', color: '#FFF1C4', definition: 'The time after lunch.' },
+      { english: 'Evening', uzbek: 'Kechqurun', color: '#FFF1C4', definition: 'The time before night.' },
+      { english: 'Today', uzbek: 'Bugun', color: '#FFF1C4', definition: 'This day.' },
+      { english: 'Tomorrow', uzbek: 'Ertaga', color: '#FFF1C4', definition: 'The day after today.' },
+      { english: 'Yesterday', uzbek: 'Kecha', color: '#FFF1C4', definition: 'The day before today.' },
+      { english: 'Hour', uzbek: 'Bir soat', color: '#FFF1C4', definition: 'It has sixty minutes.' },
+      { english: 'Week', uzbek: 'Hafta', color: '#FFF1C4', definition: 'It has seven days.' },
+    ],
+  },
+  {
+    id: 'seasons', title: 'Fasllar va oylar', color: '#D8EBDD',
+    words: [
+      { english: 'Winter', uzbek: 'Qish', color: '#D8EBDD', definition: 'The coldest season.' },
+      { english: 'Spring', uzbek: 'Bahor', color: '#D8EBDD', definition: 'The season when flowers open.' },
+      { english: 'Summer', uzbek: 'Yoz', color: '#D8EBDD', definition: 'The hottest season.' },
+      { english: 'Autumn', uzbek: 'Kuz', color: '#D8EBDD', definition: 'The season when leaves fall.' },
+      { english: 'January', uzbek: 'Yanvar', color: '#D8EBDD', definition: 'The first month of the year.' },
+      { english: 'March', uzbek: 'Mart', color: '#D8EBDD', definition: 'The month when Navruz comes.' },
+      { english: 'September', uzbek: 'Sentabr', color: '#D8EBDD', definition: 'The month when school starts.' },
+      { english: 'December', uzbek: 'Dekabr', color: '#D8EBDD', definition: 'The last month of the year.' },
+    ],
+  },
+  {
+    id: 'health', title: 'Sog‘liq', color: '#FFE3CC',
+    words: [
+      { english: 'Healthy', uzbek: 'Sog‘lom', color: '#FFE3CC', definition: 'Strong and not ill.' },
+      { english: 'Medicine', uzbek: 'Dori', color: '#FFE3CC', definition: 'You take it when you are ill.' },
+      { english: 'Headache', uzbek: 'Bosh og‘rig‘i', color: '#FFE3CC', definition: 'A pain in your head.' },
+      { english: 'Exercise', uzbek: 'Jismoniy mashq', color: '#FFE3CC', definition: 'You do it to keep your body strong.' },
+      { english: 'Injury', uzbek: 'Jarohat', color: '#FFE3CC', definition: 'Damage to your body.' },
+      { english: 'Fever', uzbek: 'Isitma', color: '#FFE3CC', definition: 'When your body is too hot.' },
+      { english: 'Rest', uzbek: 'Dam', color: '#FFE3CC', definition: 'Time when you relax and do nothing.' },
+      { english: 'Diet', uzbek: 'Ovqatlanish tartibi', color: '#FFE3CC', definition: 'The food that you usually eat.' },
+    ],
+  },
+  {
+    id: 'money', title: 'Pul va xaridlar', color: '#EFEDB9',
+    words: [
+      { english: 'Price', uzbek: 'Narx', color: '#EFEDB9', definition: 'How much something costs.' },
+      { english: 'Cheap', uzbek: 'Arzon', color: '#EFEDB9', definition: 'It does not cost much.' },
+      { english: 'Expensive', uzbek: 'Qimmat', color: '#EFEDB9', definition: 'It costs a lot of money.' },
+      { english: 'Discount', uzbek: 'Chegirma', color: '#EFEDB9', definition: 'When the price becomes lower.' },
+      { english: 'Customer', uzbek: 'Xaridor', color: '#EFEDB9', definition: 'A person who buys things.' },
+      { english: 'Receipt', uzbek: 'Chek', color: '#EFEDB9', definition: 'The paper you get after you pay.' },
+      { english: 'Save', uzbek: 'Jamg‘armoq', color: '#EFEDB9', definition: 'To keep money for the future.' },
+      { english: 'Spend', uzbek: 'Sarflamoq', color: '#EFEDB9', definition: 'To use money to buy things.' },
+    ],
+  },
+  {
+    id: 'media', title: 'Axborot va media', color: '#D9E8F7',
+    words: [
+      { english: 'News', uzbek: 'Yangiliklar', color: '#D9E8F7', definition: 'Information about what is happening now.' },
+      { english: 'Journalist', uzbek: 'Jurnalist', color: '#D9E8F7', definition: 'A person who writes for a newspaper.' },
+      { english: 'Article', uzbek: 'Maqola', color: '#D9E8F7', definition: 'A text in a newspaper or magazine.' },
+      { english: 'Interview', uzbek: 'Intervyu', color: '#D9E8F7', definition: 'A talk where one person asks questions.' },
+      { english: 'Opinion', uzbek: 'Fikr', color: '#D9E8F7', definition: 'What you think about something.' },
+      { english: 'Fact', uzbek: 'Fakt', color: '#D9E8F7', definition: 'Something that is true.' },
+      { english: 'Audience', uzbek: 'Tomoshabinlar', color: '#D9E8F7', definition: 'The people who watch a show.' },
+      { english: 'Advertisement', uzbek: 'Reklama', color: '#D9E8F7', definition: 'It tries to make you buy something.' },
+    ],
+  },
+  {
+    id: 'future-study', title: 'Ta’lim va kelajak', color: '#D8EBDD',
+    words: [
+      { english: 'University', uzbek: 'Universitet', color: '#D8EBDD', definition: 'You can study there after school.' },
+      { english: 'Degree', uzbek: 'Ilmiy daraja', color: '#D8EBDD', definition: 'You get it when you finish university.' },
+      { english: 'Skill', uzbek: 'Ko‘nikma', color: '#D8EBDD', definition: 'Something that you can do well.' },
+      { english: 'Goal', uzbek: 'Maqsad', color: '#D8EBDD', definition: 'Something that you want to achieve.' },
+      { english: 'Knowledge', uzbek: 'Bilim', color: '#D8EBDD', definition: 'What you know about things.' },
+      { english: 'Success', uzbek: 'Muvaffaqiyat', color: '#D8EBDD', definition: 'When you achieve what you wanted.' },
+      { english: 'Scholarship', uzbek: 'Stipendiya', color: '#D8EBDD', definition: 'Money that helps a good student to study.' },
+      { english: 'Career', uzbek: 'Kasbiy yo‘l', color: '#D8EBDD', definition: 'The jobs you do during your life.' },
+    ],
+  },
 ];
 
 export function getLesson(id: string | string[] | undefined) {
   return lessons.find((lesson) => lesson.id === id);
-}
-
-export function getChoices(words: Word[], correctIndex: number, count = 3): Word[] {
-  const result = Array.from({ length: Math.min(count - 1, words.length - 1) }, (_, offset) => words[(correctIndex + offset + 1) % words.length]);
-  result.splice(correctIndex % count, 0, words[correctIndex]);
-  return result;
 }
 
 export function wordKey(lessonId: string, english: string) {

@@ -1,36 +1,59 @@
-import { Image, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { theme } from '@/theme';
+import { View } from 'react-native';
+import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 
-export function Mascot({ size = 210 }: { size?: number }) {
+const layers = {
+  tail: require('../../assets/images/mascot/tail.png') as number,
+  body: require('../../assets/images/mascot/body.png') as number,
+  head: require('../../assets/images/mascot/head.png') as number,
+  blink: require('../../assets/images/mascot/blink.png') as number,
+  happy: require('../../assets/images/mascot/happy.png') as number,
+};
+
+const turn = (value: string) => ({ transform: [{ rotate: value }] });
+const wag: CSSAnimationKeyframes = { '0%': turn('0deg'), '50%': turn('-9deg'), '100%': turn('0deg') };
+const nod: CSSAnimationKeyframes = { '0%': turn('-1.6deg'), '50%': turn('1.6deg'), '100%': turn('-1.6deg') };
+const blink: CSSAnimationKeyframes = { '0%': { opacity: 0 }, '93%': { opacity: 0 }, '94%': { opacity: 1 }, '97%': { opacity: 1 }, '98%': { opacity: 0 }, '100%': { opacity: 0 } };
+const breathe: CSSAnimationKeyframes = { '0%': { transform: [{ scaleY: 1 }] }, '50%': { transform: [{ scaleY: 1.018 }] }, '100%': { transform: [{ scaleY: 1 }] } };
+const jump: CSSAnimationKeyframes = {
+  '0%': { transform: [{ translateY: '0%' }, { scaleY: 1 }] }, '20%': { transform: [{ translateY: '0%' }, { scaleY: 0.92 }] },
+  '50%': { transform: [{ translateY: '-12%' }, { scaleY: 1.03 }] }, '80%': { transform: [{ translateY: '0%' }, { scaleY: 0.94 }] },
+  '100%': { transform: [{ translateY: '0%' }, { scaleY: 1 }] },
+};
+
+/** The kitten, drawn in layers: it wags its tail, tilts its head and blinks. When happy it jumps three times. */
+export function Mascot({ size = 180, happy = false }: { size?: number; happy?: boolean }) {
   const reducedMotion = useReducedMotion();
-  return <Animated.View style={{
-    width: size, height: size,
-    animationName: reducedMotion ? 'none' : {
-      '0%': { transform: [{ translateY: 0 }, { rotate: '-2deg' }] },
-      '50%': { transform: [{ translateY: -7 }, { rotate: '2deg' }] },
-      '100%': { transform: [{ translateY: 0 }, { rotate: '-2deg' }] },
-    },
-    animationDuration: '2800ms',
-    animationIterationCount: 'infinite',
-    animationTimingFunction: 'ease-in-out',
-  }}>
-    <Image
-      source={require('../../assets/images/kitten-mascot.png')}
-      accessibilityLabel="Jajji English mushukchasi"
-      resizeMode="contain"
-      style={{ width: size, height: size }}
-    />
-  </Animated.View>;
+  const box = { width: size, height: size * 585 / 640 };
+  const layer = { position: 'absolute', ...box } as const;
+  const loop = (frames: CSSAnimationKeyframes, duration: number) => ({
+    animationName: reducedMotion ? 'none' as const : frames, animationDuration: duration,
+    animationIterationCount: 'infinite' as const, animationTimingFunction: 'ease-in-out' as const,
+  });
+  return (
+    <Animated.View accessible accessibilityRole="image" accessibilityLabel="Jajji English mushukchasi" style={{
+      ...box, transformOrigin: '50% 90%', animationName: happy && !reducedMotion ? jump : 'none',
+      animationDuration: 620, animationIterationCount: 3, animationTimingFunction: 'ease-in-out',
+    }}>
+      <Animated.View style={{ ...layer, transformOrigin: '50% 90%', ...loop(breathe, 3200) }}>
+        <Animated.Image source={layers.tail} style={{ ...layer, transformOrigin: '66% 86%', ...loop(wag, happy ? 520 : 1500) }} />
+        <Animated.Image source={layers.body} style={layer} />
+        <Animated.View style={{ ...layer, transformOrigin: '49% 59%', ...loop(nod, 3600) }}>
+          <Animated.Image source={layers.head} style={layer} />
+          {happy
+            ? <Animated.Image source={layers.happy} style={layer} />
+            : <Animated.Image source={layers.blink} style={{ ...layer, opacity: 0, ...loop(blink, 4300), animationTimingFunction: 'linear' }} />}
+        </Animated.View>
+      </Animated.View>
+    </Animated.View>
+  );
 }
 
-export function PawMark({ size = 47, color = theme.accent }: { size?: number; color?: string }) {
-  const dot = size * 0.23;
-  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }}>
-    <View style={{ position: 'absolute', width: size * 0.54, height: size * 0.5, borderRadius: size * 0.28, backgroundColor: color, left: size * 0.23, bottom: 0 }} />
-    <View style={{ position: 'absolute', width: dot, height: dot * 1.15, borderRadius: dot, backgroundColor: color, left: 0, top: size * 0.22, transform: [{ rotate: '-25deg' }] }} />
-    <View style={{ position: 'absolute', width: dot, height: dot * 1.15, borderRadius: dot, backgroundColor: color, left: size * 0.2, top: 0, transform: [{ rotate: '-10deg' }] }} />
-    <View style={{ position: 'absolute', width: dot, height: dot * 1.15, borderRadius: dot, backgroundColor: color, right: size * 0.2, top: 0, transform: [{ rotate: '10deg' }] }} />
-    <View style={{ position: 'absolute', width: dot, height: dot * 1.15, borderRadius: dot, backgroundColor: color, right: 0, top: size * 0.22, transform: [{ rotate: '25deg' }] }} />
-  </View>;
+export function MascotFace({ size }: { size: number }) {
+  // The head fills x 134–494 and y 66–352 of the 640 × 585 drawing.
+  const scale = size / 360;
+  return (
+    <View style={{ width: size, height: 286 * scale, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Animated.Image source={layers.head} style={{ position: 'absolute', width: 640 * scale, height: 585 * scale, left: -134 * scale, top: -66 * scale }} />
+    </View>
+  );
 }

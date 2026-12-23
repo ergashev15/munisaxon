@@ -13,7 +13,7 @@ export function MenuIcon({ name, color, size }: MenuIconProps) {
       <G stroke={theme.ink} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" fill={color}>
         {name === 'home' && <>
           <Path d="M5.5 14 16 5l10.5 9v11a3 3 0 0 1-3 3h-15a3 3 0 0 1-3-3Z" />
-          <Path fill={theme.peach} d="M2.8 13.2 13.4 4a4 4 0 0 1 5.2 0l10.6 9.2a2.2 2.2 0 0 1-2.9 3.3L16 7.7 5.7 16.5a2.2 2.2 0 0 1-2.9-3.3Z" />
+          <Path fill={theme.flame} d="M2.8 13.2 13.4 4a4 4 0 0 1 5.2 0l10.6 9.2a2.2 2.2 0 0 1-2.9 3.3L16 7.7 5.7 16.5a2.2 2.2 0 0 1-2.9-3.3Z" />
           <Path fill={theme.card} d="M12 28v-6a4 4 0 0 1 8 0v6Z" />
         </>}
         {name === 'review' && <>
@@ -24,7 +24,7 @@ export function MenuIcon({ name, color, size }: MenuIconProps) {
         {name === 'trophy' && <>
           <Path d="M8 7H3v2a8 8 0 0 0 7 8M24 7h5v2a8 8 0 0 1-7 8M16 20v5" />
           <Path d="M7.5 4h17v6c0 7-4.8 11-8.5 11s-8.5-4-8.5-11ZM9 28v-1a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 23 27v1Z" />
-          <Path stroke="none" fill={theme.primaryDark} d="m16 7 1.55 3.1 3.45.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.45-.5Z" />
+          <Path stroke="none" fill={theme.berry} d="m16 7 1.55 3.1 3.45.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.45-.5Z" />
         </>}
         {name === 'chat' && <>
           <Path fill={theme.card} d="M12 15h13a4 4 0 0 1 4 4v3a4 4 0 0 1-3 4v3l-5-3h-5a4 4 0 0 1-4-4Z" />

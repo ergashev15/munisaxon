@@ -1,120 +1,194 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
-import { Ages } from '@/components/ages';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { DailyGoal } from '@/components/daily-goal';
 import { Icon } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
-import { MotionPressable } from '@/components/motion-pressable';
-import { Screen, usePageLayout } from '@/components/screen';
+import { Button, Push } from '@/components/push';
+import { usePageLayout } from '@/components/screen';
+import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
-import { lessons, type Lesson } from '@/data/lessons';
-import { countDueReviews } from '@/data/review';
+import { curriculum, describeNode, isNodeDone, type Node, type Unit } from '@/data/curriculum';
+import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
-import { surfaceShadow, theme } from '@/theme';
+import { easeOut, theme, tones } from '@/theme';
 
-function dayString(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const NODE = 88;
+const STEP = 128;
+const TOP = 58;
+const swing = [0, 0.62, 1, 0.62, 0, -0.62, -1, -0.62];
+const bannerHeight = 98;
+
+const bob: CSSAnimationKeyframes = { '0%': { transform: [{ translateY: 0 }] }, '50%': { transform: [{ translateY: -5 }] }, '100%': { transform: [{ translateY: 0 }] } };
+const open: CSSAnimationKeyframes = { from: { opacity: 0, transform: [{ scale: 0.95 }] }, to: { opacity: 1, transform: [{ scale: 1 }] } };
+
+type NodeState = 'done' | 'current' | 'later';
+
+function PathNode({ node, state, tone, onPress, label }: { node: Node; state: NodeState; tone: typeof tones[number]; onPress: () => void; label: string }) {
+  const lit = state !== 'later';
+  const image = node.kind === 'words';
+  const inner = NODE - 16;
+  return (
+    <Push onPress={onPress} accessibilityLabel={label} radius={NODE / 2} depth={7} face={lit ? tone.face : '#C9D8B2'} edge={lit ? tone.edge : '#AFC194'}
+      style={{ width: NODE, height: NODE - 4, alignItems: 'center', justifyContent: 'center' }}>
+      {image ? (
+        <View style={{ width: inner, height: inner - 4, borderRadius: inner / 2, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <View style={{ opacity: lit ? 1 : 0.62 }}><WordPicture imageKey={node.coverKey!} size={50} still={state !== 'current'} /></View>
+        </View>
+      ) : <Icon name={node.kind === 'story' ? 'book' : node.kind === 'talk' ? 'chat' : 'letters'} size={44} color={lit ? theme.card : '#4F6A3D'} />}
+      {state === 'done' && <View style={{ position: 'absolute', right: -5, bottom: -3, width: 30, height: 30, borderRadius: 15, backgroundColor: theme.action, borderWidth: 3, borderColor: theme.ground, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="check" size={15} />
+      </View>}
+    </Push>
+  );
 }
 
-function LessonCard({ lesson, index, score, active, grid }: { lesson: Lesson; index: number; score?: number; active: boolean; grid: boolean }) {
-  const done = score !== undefined;
-  return <View style={{ width: grid ? '31.9%' : '100%' }}><MotionPressable accessibilityRole="button" accessibilityLabel={`${lesson.title} darsi${done ? ', bajarilgan' : ''}`}
-    onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
-    style={({ pressed }) => ({
-      width: '100%', minHeight: grid ? 204 : 90,
-      borderRadius: 23, padding: grid ? 16 : 10, gap: grid ? 8 : 12,
-      flexDirection: grid ? 'column' : 'row', alignItems: grid ? 'flex-start' : 'center',
-      backgroundColor: active ? theme.cream : theme.card, borderWidth: active ? 2 : 1,
-      borderColor: active ? theme.primary : theme.line, boxShadow: pressed ? 'none' : surfaceShadow,
-      opacity: pressed ? 0.82 : 1,
-    })}>
-    <View style={{ width: grid ? 104 : 68, height: grid ? 104 : 68, backgroundColor: lesson.color, borderRadius: 17, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-      <WordPicture lessonId={lesson.id} word={lesson.words[0]} size={grid ? 92 : 60} />
+function UnitBanner({ unit, index, done }: { unit: Unit; index: number; done: number }) {
+  const tone = tones[unit.tone];
+  return (
+    <View style={{ backgroundColor: theme.ground, paddingTop: 10, paddingBottom: 6 }}>
+      <View style={{ minHeight: bannerHeight, borderRadius: 22, overflow: 'hidden', backgroundColor: tone.face, flexDirection: 'row' }}>
+        <View style={{ flex: 1, paddingHorizontal: 20, paddingVertical: 14, gap: 2, justifyContent: 'center' }}>
+          <Text accessibilityRole="header" style={{ color: theme.card, fontSize: 22, lineHeight: 29, fontWeight: '900' }}>{index + 1}. {t(unit.title)}</Text>
+          <Text style={{ color: theme.card, fontSize: 15, lineHeight: 21, fontWeight: '700' }}>{t(unit.detail)}</Text>
+        </View>
+        <Text style={{ alignSelf: 'center', color: theme.card, fontSize: 18, lineHeight: 25, fontWeight: '900', paddingRight: 20 }}>{done}/{unit.nodes.length}</Text>
+      </View>
     </View>
-    <View style={{ flex: 1, gap: 3, alignSelf: grid ? 'stretch' : undefined }}>
-      <Text style={{ color: theme.primaryDark, fontSize: 11, fontWeight: '900', letterSpacing: 1 }}>{active ? 'NAVBATDAGI DARS' : `${String(index + 1).padStart(2, '0')} · ${done ? 'TUGATILGAN' : 'DARS'}`}</Text>
-      <Text numberOfLines={2} style={{ fontSize: grid ? 18 : 19, fontWeight: '900', lineHeight: 23 }}>{lesson.title}</Text>
-      <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '700' }}>{done ? `${score}/${lesson.words.length} to‘g‘ri` : `${lesson.words.length} ta so‘z`}</Text>
+  );
+}
+
+function UnitPath({ unit, width, states, selected, onSelect }: { unit: Unit; width: number; states: NodeState[]; selected: string | null; onSelect: (id: string | null) => void }) {
+  const reducedMotion = useReducedMotion();
+  const tone = tones[unit.tone];
+  const reach = Math.min(112, width / 2 - NODE / 2 - 8);
+  const flip = unit.tone % 2 ? -1 : 1;
+  const x = (index: number) => width / 2 + swing[index % swing.length] * reach * flip;
+  const y = (index: number) => TOP + NODE / 2 + index * STEP;
+  const active = unit.nodes.findIndex((node) => node.id === selected);
+  const card = 206;
+  const height = Math.max(TOP + unit.nodes.length * STEP + 12, active >= 0 ? y(active) + NODE / 2 + card : 0);
+  const road = (from: number, to: number) => {
+    let line = `M${x(from)} ${y(from)}`;
+    for (let i = from; i < to; i++) line += `C${x(i)} ${y(i) + STEP / 2} ${x(i + 1)} ${y(i + 1) - STEP / 2} ${x(i + 1)} ${y(i + 1)}`;
+    return line;
+  };
+  const reached = states.findIndex((state) => state !== 'done');
+  const last = unit.nodes.length - 1;
+  // The kitten sits in the bend opposite the first wide turn.
+  const kittenRoom = width / 2 + reach * 0.4 - NODE / 2;
+  const kitten = Math.min(134, kittenRoom);
+
+  return (
+    <View style={{ height, width }}>
+      <Svg width={width} height={height} style={{ position: 'absolute' }} accessible={false}>
+        {last > 0 && <Path d={road(0, last)} stroke={theme.line} strokeWidth={16} fill="none" strokeLinecap="round" />}
+        {reached !== 0 && last > 0 && <Path d={road(0, reached === -1 ? last : reached)} stroke={tone.face} strokeOpacity={0.45} strokeWidth={16} fill="none" strokeLinecap="round" />}
+      </Svg>
+      {unit.nodes.length > 3 && kitten > 84 && <View style={{ position: 'absolute', top: y(2) - kitten * 0.5, [flip > 0 ? 'left' : 'right']: Math.max(0, kittenRoom - kitten) / 2 }}><Mascot size={kitten} /></View>}
+      {unit.nodes.map((node, index) => {
+        const { title } = describeNode(node);
+        const state = states[index];
+        return (
+          <View key={node.id} style={{ position: 'absolute', left: x(index) - NODE / 2, top: y(index) - NODE / 2 }}>
+            <PathNode node={node} state={state} tone={tone} onPress={() => onSelect(selected === node.id ? null : node.id)}
+              label={`${title}${state === 'done' ? `, ${t('tugatilgan')}` : ''}`} />
+          </View>
+        );
+      })}
+      {states.includes('current') && active === -1 && (() => {
+        const index = states.indexOf('current');
+        return (
+          <Animated.View style={{
+            position: 'absolute', left: x(index) - 70, width: 140, top: y(index) - NODE / 2 - 47, alignItems: 'center', pointerEvents: 'none',
+            animationName: reducedMotion ? 'none' : bob, animationDuration: 1500, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out',
+          }}>
+            <View style={{ backgroundColor: theme.card, borderWidth: 2, borderColor: theme.line, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 5 }}>
+              <Text style={{ color: tone.face, fontSize: 16, lineHeight: 22, fontWeight: '900' }}>{t('Boshla')}</Text>
+            </View>
+            <View style={{ width: 12, height: 12, marginTop: -7, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />
+          </Animated.View>
+        );
+      })()}
+      {active >= 0 && (() => {
+        const node = unit.nodes[active];
+        const { title, detail } = describeNode(node);
+        const cardWidth = Math.min(width, 330);
+        const left = Math.min(Math.max(0, x(active) - cardWidth / 2), width - cardWidth);
+        const arrow = x(active) - left;
+        return (
+          <Animated.View key={node.id} style={{
+            position: 'absolute', top: y(active) + NODE / 2 + 13, left, width: cardWidth, transformOrigin: `${arrow}px 0px`,
+            animationName: reducedMotion ? 'none' : open, animationDuration: 180, animationTimingFunction: cubicBezier(...easeOut),
+          }}>
+            <View style={{ position: 'absolute', left: arrow - 9, top: -8, width: 18, height: 18, backgroundColor: tone.face, transform: [{ rotate: '45deg' }], borderRadius: 3 }} />
+            <View style={{ backgroundColor: tone.face, borderRadius: 20, padding: 18, gap: 14 }}>
+              <View style={{ gap: 2 }}>
+                <Text style={{ color: theme.card, fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{title}</Text>
+                <Text numberOfLines={2} style={{ color: theme.card, fontSize: 15, lineHeight: 21, fontWeight: '700' }}>{detail}</Text>
+              </View>
+              <Button label={states[active] === 'done' ? t('Takrorlash') : t('Darsni boshlash')}
+                onPress={() => { onSelect(null); router.push({ pathname: '/lesson/[id]', params: { id: node.id } }); }} />
+            </View>
+          </Animated.View>
+        );
+      })()}
     </View>
-    {!grid && <Icon name={done ? 'check' : 'chevron'} size={22} color={done ? theme.success : theme.primary} />}
-  </MotionPressable></View>;
+  );
 }
 
 export default function HomeScreen() {
-  const { progress, stats, ready, ageGroup } = useProgress();
-  const { desktop, available } = usePageLayout();
-  const [grid, setGrid] = useState(false);
-  const [showAges, setShowAges] = useState(false);
-  const completed = lessons.filter(lesson => progress[lesson.id] !== undefined).length;
-  const nextIndex = lessons.findIndex(lesson => progress[lesson.id] === undefined);
-  const currentIndex = nextIndex === -1 ? 0 : nextIndex;
-  const nextLesson = lessons[currentIndex];
-  const today = new Date();
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  const streak = stats.lastDay === dayString(today) || stats.lastDay === dayString(yesterday) ? stats.streak : 0;
-  const todayLessons = stats.todayDay === dayString(today) ? stats.todayLessons : 0;
-  const due = countDueReviews(progress, stats.reviewSchedule);
-  const cardGrid = desktop && grid;
-  const firstLessons = lessons.slice(0, desktop ? 12 : 8);
-  const [allLessons, setAllLessons] = useState(false);
-  const visibleLessons = allLessons ? lessons : firstLessons;
+  const { progress, stats, ageGroup } = useProgress();
+  const { available, gutter, side, rail } = usePageLayout();
+  const [selected, setSelected] = useState<string | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const units = curriculum[ageGroup];
+  const done = units.map((unit) => unit.nodes.map((node) => isNodeDone(node, { progress, stats })));
+  const currentId = units.flatMap((unit) => unit.nodes)[done.flat().indexOf(false)]?.id;
+  const width = Math.min(540, available - (side ? 248 : 0) - (rail ? 320 : 0) - gutter * 2);
 
-  return <Screen maxWidth={1160} contentContainerStyle={{ gap: desktop ? 25 : 19, paddingTop: desktop ? 26 : 18 }}>
-    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 24 : 18 }}>
-      <View style={{ flex: desktop ? 1.4 : undefined, minHeight: desktop ? 370 : undefined, backgroundColor: theme.cream, borderRadius: 29, overflow: 'hidden', padding: desktop ? 32 : 22, boxShadow: surfaceShadow }}>
-        {desktop && <View style={{ position: 'absolute', right: 5, top: 36, opacity: 0.78 }}><Mascot size={285} /></View>}
-        <View style={{ position: 'absolute', right: -45, bottom: -55, width: desktop ? 215 : 170, height: desktop ? 215 : 170, borderRadius: 110, backgroundColor: theme.peach, opacity: 0.48 }} />
-        <View style={{ width: desktop ? '72%' : '100%', gap: 10 }}>
-          <Text style={{ color: theme.primaryDark, fontSize: 13, fontWeight: '900', letterSpacing: 1.2 }}>INGLIZCHA O‘RGANAMIZ</Text>
-          <Text style={{ fontSize: desktop ? 43 : available < 370 ? 29 : 34, lineHeight: desktop ? 49 : available < 370 ? 36 : 41, fontWeight: '900' }}>Salom, kichik do‘stim!</Text>
-          <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 21, fontWeight: '700' }}>Bugun yangi so‘zlar bilan tanishamiz.</Text>
-        </View>
-        {!desktop && <View style={{ alignSelf: 'center', marginTop: 14 }}><Mascot size={available < 370 ? 115 : 145} /></View>}
-        <MotionPressable accessibilityRole="button" accessibilityLabel={`${nextLesson.title} darsini boshlash`}
-          onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
-          style={({ pressed }) => ({ alignSelf: desktop ? 'flex-start' : 'stretch', justifyContent: 'center', marginTop: desktop ? 24 : 12, borderRadius: 17, backgroundColor: theme.primary, minHeight: 53, paddingHorizontal: 18, flexDirection: 'row', gap: 12, alignItems: 'center', boxShadow: pressed ? 'none' : `0 4px 0 ${theme.primaryDark}`, opacity: pressed ? 0.8 : 1 })}>
-          <Text style={{ color: theme.card, fontSize: 17, fontWeight: '900' }}>{nextIndex === -1 ? 'Qayta mashq qil' : 'Darsni boshlash'}</Text>
-          <Icon name="arrow" size={19} color={theme.card} />
-        </MotionPressable>
-      </View>
-      <View style={{ flex: desktop ? 0.9 : undefined, gap: 12 }}>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {[{ icon: 'flame' as const, value: streak, label: 'kun ketma-ket', color: '#FFE4D3' }, { icon: 'star' as const, value: stats.xp, label: 'jami XP', color: '#FFF0D5' }].map(item => <View key={item.label} style={{ flex: 1, minHeight: 108, borderRadius: 22, backgroundColor: theme.card, padding: 15, boxShadow: surfaceShadow, gap: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icon name={item.icon} size={25} /><Text style={{ color: theme.primaryDark, fontSize: 25, fontWeight: '900' }}>{item.value}</Text></View>
-            <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '800' }}>{item.label}</Text>
-          </View>)}</View>
-        <View style={{ backgroundColor: theme.card, padding: 16, borderRadius: 22, boxShadow: surfaceShadow, gap: 9 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="goal" size={25} /><Text style={{ fontSize: 17, fontWeight: '900', flex: 1 }}>Bugungi maqsad</Text><Text style={{ color: theme.primaryDark, fontWeight: '900' }}>{todayLessons > 0 ? '1/1' : '0/1'}</Text></View>
-          <View style={{ height: 8, backgroundColor: theme.line, borderRadius: 9, overflow: 'hidden' }}><View style={{ width: todayLessons > 0 ? '100%' : '0%', height: 8, backgroundColor: theme.primary }} /></View>
-          <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '700' }}>{todayLessons > 0 ? 'Bugungi dars bajarildi. Barakalla!' : 'Bugun bitta darsni tugat.'}</Text>
-        </View>
-        <MotionPressable onPress={() => router.push('/practice')} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 55, backgroundColor: '#DDF3F2', borderRadius: 18, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, gap: 10, opacity: pressed ? 0.8 : 1 })}>
-          <MenuReview />
-          <Text style={{ flex: 1, fontSize: 15, fontWeight: '900' }}>Takrorlash</Text>
-          <Text style={{ fontSize: 13, color: theme.muted, fontWeight: '800' }}>{due} ta so‘z</Text>
-          <Icon name="chevron" size={18} />
-        </MotionPressable>
-      </View>
-    </View>
+  // Open the page at the lesson that comes next.
+  const start = useRef(false);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (start.current) return;
+    start.current = true;
+    let offset = 0;
+    let target = 0;
+    for (const unit of units) {
+      const index = unit.nodes.findIndex((node) => node.id === currentId);
+      if (index >= 0) {
+        if (offset > 0 || index > 1) target = offset + Math.max(0, index - 1) * STEP;
+        break;
+      }
+      offset += bannerHeight + 16 + TOP + unit.nodes.length * STEP + 12;
+    }
+    if (!target) return;
+    const go = (y: number) => { if (!touched.current) scroll.current?.scrollTo({ y, animated: false }); };
+    if (process.env.EXPO_OS === 'web') { go(target); return; }
+    // On a phone the sticky banners start listening a little after the first frame and miss an earlier jump.
+    // The second, one-point move tells them where the page is.
+    const timers = [setTimeout(() => go(target), 60), setTimeout(() => go(target + 1), 600)];
+    return () => timers.forEach(clearTimeout);
+  }, [units, currentId]);
 
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <View><Text style={{ fontSize: 25, fontWeight: '900' }}>Darslar</Text><Text style={{ color: theme.muted, fontSize: 14, fontWeight: '700' }}>{ready ? `${completed}/${lessons.length} mavzu tugatildi` : 'Yutuqlaring yuklanmoqda...'}</Text></View>
-      {desktop && <View style={{ flexDirection: 'row', backgroundColor: theme.card, borderRadius: 14, padding: 4, gap: 3 }}>
-        {([false, true] as const).map(value => <MotionPressable key={String(value)} accessibilityRole="button" accessibilityLabel={value ? 'Katak ko‘rinishi' : 'Ro‘yxat ko‘rinishi'} accessibilityState={{ selected: grid === value }} onPress={() => setGrid(value)} style={{ width: 37, height: 34, justifyContent: 'center', alignItems: 'center', backgroundColor: grid === value ? theme.cream : theme.card, borderRadius: 10 }}><Icon name={value ? 'grid' : 'list'} size={19} color={grid === value ? theme.primary : theme.muted} /></MotionPressable>)}
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center' }}>
+      <ScrollView ref={scroll} onScrollBeginDrag={() => { touched.current = true; }} style={{ flex: 1 }} stickyHeaderIndices={units.map((_, index) => index * 2)}
+        contentContainerStyle={{ width: width + gutter * 2, alignSelf: 'center', paddingHorizontal: gutter, paddingBottom: 60 }}>
+        {units.flatMap((unit, index) => [
+          <UnitBanner key={`${unit.id}-banner`} unit={unit} index={index} done={done[index].filter(Boolean).length} />,
+          <UnitPath key={unit.id} unit={unit} width={width} selected={selected} onSelect={setSelected}
+            states={unit.nodes.map((node, i) => (done[index][i] ? 'done' : node.id === currentId ? 'current' : 'later'))} />,
+        ])}
+      </ScrollView>
+      {rail && <View style={{ width: 320, paddingTop: 22, paddingRight: 26, gap: 26 }}>
+        <StatusRow />
+        <DailyGoal />
       </View>}
     </View>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-      {visibleLessons.map((lesson, index) => <LessonCard key={lesson.id} lesson={lesson} index={index} score={progress[lesson.id]} active={index === currentIndex} grid={cardGrid} />)}
-    </View>
-    {!allLessons && <MotionPressable onPress={() => setAllLessons(true)} accessibilityRole="button" style={{ borderRadius: 18, backgroundColor: theme.card, minHeight: 49, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: 8, boxShadow: surfaceShadow }}><Text style={{ color: theme.primaryDark, fontWeight: '900' }}>Barcha {lessons.length} ta darsni ko‘r</Text><Icon name="down" size={18} color={theme.primaryDark} /></MotionPressable>}
-
-    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: 12 }}>
-      <MotionPressable onPress={() => router.push('/games')} accessibilityRole="button" style={{ flex: 1, backgroundColor: '#DDC9F5', borderRadius: 22, padding: 18, minHeight: 108, flexDirection: 'row', alignItems: 'center', gap: 15 }}><Icon name="gamepad" size={49} /><View style={{ flex: 1 }}><Text style={{ fontSize: 20, fontWeight: '900' }}>O‘yinlar</Text><Text style={{ color: theme.muted, fontSize: 13, fontWeight: '700' }}>5 ta qiziqarli mashq</Text></View><Icon name="chevron" size={21} /></MotionPressable>
-      <MotionPressable onPress={() => router.push('/parent')} accessibilityRole="button" style={{ flex: 1, backgroundColor: theme.peach, borderRadius: 22, padding: 18, minHeight: 108, flexDirection: 'row', alignItems: 'center', gap: 15 }}><Icon name="parent" size={37} color={theme.primaryDark} /><View style={{ flex: 1 }}><Text style={{ fontSize: 20, fontWeight: '900' }}>Ota-ona uchun</Text><Text style={{ color: theme.muted, fontSize: 13, fontWeight: '700' }}>Natijalarni kuzatish</Text></View><Icon name="chevron" size={21} /></MotionPressable>
-    </View>
-    {desktop && <View style={{ alignSelf: 'flex-start', width: 270 }}><MotionPressable onPress={() => setShowAges(!showAges)} accessibilityRole="button" style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 16, backgroundColor: theme.card, borderRadius: 17 }}><Text style={{ fontWeight: '900' }}>Yosh guruhi · {ageGroup} yosh</Text><Icon name="down" size={18} /></MotionPressable>{showAges && <View style={{ padding: 16, backgroundColor: theme.card, borderRadius: 17, marginTop: 6 }}><Ages onChoose={() => setShowAges(false)} /></View>}</View>}
-  </Screen>;
+  );
 }
-
-function MenuReview() { return <Icon name="calendar" size={24} color={theme.primaryDark} />; }

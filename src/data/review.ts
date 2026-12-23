@@ -14,25 +14,36 @@ export function nextReview(current: { due: string; level: number } | undefined, 
   return { due: dateKey(due), level };
 }
 
-export function countDueReviews(progress: Record<string, number>, schedule: ReviewSchedule, today = dateKey(new Date())) {
-  return lessons.flatMap((lesson) => progress[lesson.id] === undefined ? [] : lesson.words.map((word) => wordKey(lesson.id, word.english)))
-    .filter((key) => !schedule[key] || schedule[key].due <= today).length;
+/** A word counts as studied once it has a review date, or when its whole topic was finished in an older version. */
+function studiedCards(progress: Record<string, number>, schedule: ReviewSchedule): ReviewCard[] {
+  return lessons.flatMap((lesson) => lesson.words
+    .filter((word) => schedule[wordKey(lesson.id, word.english)] || progress[lesson.id] !== undefined)
+    .map((word) => ({ lessonId: lesson.id, word })));
 }
 
-function rotate<T>(items: T[], offset: number): T[] {
-  if (items.length === 0) return items;
-  const start = offset % items.length;
-  return [...items.slice(start), ...items.slice(0, start)];
-}
-
-export function getReviewCards(progress: Record<string, number>, difficult: string[], schedule: ReviewSchedule, round = 0, count = 5): ReviewCard[] {
-  const all = lessons.flatMap((lesson) => lesson.words.map((word) => ({ lessonId: lesson.id, word })));
-  const studied = all.filter((card) => progress[card.lessonId] !== undefined);
-  const due = studied.filter((card) => {
+function dueCards(progress: Record<string, number>, schedule: ReviewSchedule, today: string) {
+  return studiedCards(progress, schedule).filter((card) => {
     const entry = schedule[wordKey(card.lessonId, card.word.english)];
-    return !entry || entry.due <= dateKey(new Date());
+    return !entry || entry.due <= today;
   });
-  const hard = due.filter((card) => difficult.includes(wordKey(card.lessonId, card.word.english)));
-  const easy = due.filter((card) => !difficult.includes(wordKey(card.lessonId, card.word.english)));
-  return [...rotate(hard, round * count), ...rotate(easy, round * count)].slice(0, count);
+}
+
+export function countDueReviews(progress: Record<string, number>, schedule: ReviewSchedule, today = dateKey(new Date())) {
+  return dueCards(progress, schedule, today).length;
+}
+
+/** Due words, the ones with mistakes first, then the longest overdue. */
+export function getReviewCards(progress: Record<string, number>, difficult: string[], schedule: ReviewSchedule, count = 10, today = dateKey(new Date())): ReviewCard[] {
+  const rank = (card: ReviewCard) => {
+    const key = wordKey(card.lessonId, card.word.english);
+    return `${difficult.includes(key) ? 0 : 1}${schedule[key]?.due ?? ''}`;
+  };
+  return dueCards(progress, schedule, today).sort((a, b) => rank(a).localeCompare(rank(b))).slice(0, count);
+}
+
+/** Words answered wrongly, available at once instead of waiting for the review date. */
+export function getMistakeCards(difficult: string[], count = 10): ReviewCard[] {
+  return lessons.flatMap((lesson) => lesson.words
+    .filter((word) => difficult.includes(wordKey(lesson.id, word.english)))
+    .map((word) => ({ lessonId: lesson.id, word }))).slice(0, count);
 }
