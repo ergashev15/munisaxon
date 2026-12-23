@@ -1,0 +1,10 @@
+{
+  "name": "Jajji English",
+  "short_name": "Jajji English",
+  "lang": "uz",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EDF5D9",
+  "theme_color": "#EDF5D9",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
