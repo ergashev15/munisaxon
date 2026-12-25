@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Switch, View } from 'react-native';
+import { AccountPanel } from '@/components/account';
 import { Bar } from '@/components/daily-goal';
 import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
@@ -27,7 +28,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function ParentScreen() {
-  const { progress, stats, age, ageGroup, sounds, setSounds, language, setLanguage } = useProgress();
+  const { progress, stats, age, ageGroup, sounds, setSounds, language, setLanguage, canSignIn } = useProgress();
   const { available } = usePageLayout();
   const [all, setAll] = useState(false);
   const wide = available >= 820;
@@ -89,6 +90,7 @@ export default function ParentScreen() {
               <Text style={{ fontSize: 16, fontWeight: '900', color: theme.brand }}>{t('Yana {n} ta so‘z', { n: difficult.length - LIMIT })}</Text>
             </Push>}
           </Section>
+          {canSignIn && <Section title={t('Hisob')}><AccountPanel /></Section>}
           <Section title={t('Sozlamalar')}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48 }}>
               <Text style={{ flex: 1, fontSize: 17, lineHeight: 24, fontWeight: '700' }}>{t('Javob ovozlari')}</Text>

@@ -1,29 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import { AppState } from 'react-native';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { groupForAge, MAX_AGE, MIN_AGE, type AgeGroup } from '@/data/ages';
 import { getLesson } from '@/data/lessons';
+import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Stats } from '@/data/merge';
 import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
 import type { Session } from '@/data/session';
 import { applyLanguage, type Language } from '@/i18n';
+import { cloud, deleteCloudAccount, finishWebSignIn, isGoogleOn, loadSnapshot, openGoogle, saveSnapshot, type User } from '@/state/cloud';
 
-type Progress = Record<string, number>;
-export type Stats = {
-  xp: number;
-  streak: number;
-  bestStreak: number;
-  lastDay: string | null;
-  matched: Record<string, boolean>;
-  games: Record<string, number>;
-  difficult: string[];
-  todayDay: string | null;
-  todayXp: number;
-  practiceDay: string | null;
-  reviewCount: number;
-  reviewSchedule: ReviewSchedule;
-  dialogues: Record<string, boolean>;
-  stories: Record<string, boolean>;
-  perfect: boolean;
-};
+export type { Stats } from '@/data/merge';
+export type Account = { name: string | null; email: string | null };
+/** `loading` until the saved session has been checked and its results have arrived. */
+export type SyncState = 'loading' | 'idle' | 'syncing' | 'error';
 type ProgressContextValue = {
   progress: Progress;
   stats: Stats;
@@ -39,18 +29,24 @@ type ProgressContextValue = {
   setSounds: (on: boolean) => void;
   /** Stores a finished session and returns the XP it earned. */
   completeSession: (session: Session, missed: string[]) => number;
+  /** False while Google sign-in is switched off or cannot be reached; it is then not offered. */
+  canSignIn: boolean;
+  account: Account | null;
+  syncState: SyncState;
+  signIn: () => Promise<void>;
+  /** Saves first, then clears this device. Throws when the results could not be saved. */
+  signOut: () => Promise<void>;
+  /** Deletes the account and its saved copy; the results stay on this device. */
+  deleteAccount: () => Promise<void>;
 };
 
 const STORAGE_KEY = 'jajji-english-progress-v1';
 const STATS_KEY = 'jajji-english-stats-v1';
 const AGE_KEY = 'jajji-english-age-v2';
 const LANGUAGE_KEY = 'jajji-english-language-v1';
+/** What this device and the account had in common after the last sync, and whose account it was. */
+const SYNC_KEY = 'jajji-english-sync-v1';
 const SOUNDS_KEY = 'jajji-english-sounds-v1';
-const initialStats: Stats = {
-  xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
-  todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false,
-};
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 function yesterday(now: Date) {
@@ -85,6 +81,13 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const [language, setLanguageState] = useState<Language | null>(null);
   const progressRef = useRef<Progress>({});
   const statsRef = useRef<Stats>(initialStats);
+  const ageRef = useRef<number | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [syncState, setSyncState] = useState<SyncState>(cloud ? 'loading' : 'idle');
+  const [googleOn, setGoogleOn] = useState(false);
+  const userRef = useRef<User | null>(null);
+  const baseRef = useRef<{ owner: string; data: Snapshot } | null>(null);
+  const syncRef = useRef<{ running: Promise<boolean> | null; again: boolean }>({ running: null, again: false });
   const writeRef = useRef<Promise<void>>(Promise.resolve());
 
   // Writes run one after another, so an older value can never overwrite a newer one.
@@ -93,8 +96,8 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   };
 
   useEffect(() => {
-    Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY].map((key) => AsyncStorage.getItem(key)))
-      .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage]) => {
+    Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY, SYNC_KEY].map((key) => AsyncStorage.getItem(key)))
+      .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage, savedSync]) => {
         progressRef.current = (parse(savedProgress) ?? {}) as Progress;
         const restored = { ...initialStats, ...parse(savedStats) } as Stats;
         restored.bestStreak = Math.max(restored.bestStreak, restored.streak);
@@ -102,7 +105,9 @@ export function ProgressProvider({ children }: PropsWithChildren) {
         setProgress(progressRef.current);
         setStats(restored);
         const number = Number(savedAge);
-        if (savedAge && number >= MIN_AGE && number <= MAX_AGE) setAgeState(number);
+        if (savedAge && number >= MIN_AGE && number <= MAX_AGE) { ageRef.current = number; setAgeState(number); }
+        const base = parse(savedSync);
+        if (base && typeof base.owner === 'string' && base.data) baseRef.current = base as { owner: string; data: Snapshot };
         setSoundsState(savedSounds !== 'off');
         if (savedLanguage === 'uz' || savedLanguage === 'ru') { applyLanguage(savedLanguage); setLanguageState(savedLanguage); }
       })
@@ -110,7 +115,105 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       .finally(() => setReady(true));
   }, []);
 
-  const setAge = (value: number) => { setAgeState(value); save(AGE_KEY, String(value)); };
+  const snapshot = (): Snapshot => ({ progress: progressRef.current, stats: statsRef.current, age: ageRef.current });
+
+  const apply = (next: Snapshot) => {
+    progressRef.current = next.progress;
+    statsRef.current = next.stats;
+    ageRef.current = next.age;
+    setProgress(next.progress);
+    setStats(next.stats);
+    setAgeState(next.age);
+    save(STORAGE_KEY, JSON.stringify(next.progress));
+    save(STATS_KEY, JSON.stringify(next.stats));
+    save(AGE_KEY, next.age === null ? '' : String(next.age));
+  };
+
+  const setBase = (base: { owner: string; data: Snapshot } | null) => {
+    baseRef.current = base;
+    save(SYNC_KEY, base ? JSON.stringify(base) : '');
+  };
+
+  async function syncOnce(owner: string) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const remote = await loadSnapshot(owner);
+      if (userRef.current?.id !== owner) return;
+      // Results that belong to somebody else's account must not flow into this one.
+      if (baseRef.current && baseRef.current.owner !== owner) { apply(emptySnapshot); setBase(null); }
+      const local = snapshot();
+      const base = baseRef.current?.data;
+      const merged = remote ? mergeSnapshots(remote.data, local, base) : local;
+      const unchanged = remote && base && JSON.stringify(local) === JSON.stringify(base);
+      if (!unchanged && !await saveSnapshot(owner, merged, remote?.version ?? null)) continue;
+      if (userRef.current?.id !== owner) return;
+      // A lesson may have been finished while the request was on its way.
+      const latest = snapshot();
+      const moved = latest.progress !== local.progress || latest.stats !== local.stats || latest.age !== local.age;
+      setBase({ owner, data: merged });
+      apply(moved ? mergeSnapshots(merged, latest, local) : merged);
+      if (moved) syncRef.current.again = true;
+      return;
+    }
+    throw new Error('The saved copy keeps changing');
+  }
+
+  /** Runs one sync at a time; a request during a sync is served right after it. Resolves to whether it worked. */
+  function sync(): Promise<boolean> {
+    const state = syncRef.current;
+    if (state.running) { state.again = true; return state.running; }
+    const run = async () => {
+      let ok = true;
+      do {
+        state.again = false;
+        const owner = userRef.current?.id;
+        if (!owner) break;
+        setSyncState((now) => (now === 'loading' ? now : 'syncing'));
+        try { await syncOnce(owner); ok = true; } catch { ok = false; }
+      } while (state.again && ok);
+      state.running = null;
+      setSyncState(ok ? 'idle' : 'error');
+      return ok;
+    };
+    state.running = run();
+    return state.running;
+  }
+
+  useEffect(() => {
+    if (!cloud || !ready) return;
+    const { data } = cloud.auth.onAuthStateChange((event, session) => {
+      const next = session?.user ?? null;
+      const changed = next?.id !== userRef.current?.id;
+      userRef.current = next;
+      setUser(next);
+      if (!next) { setSyncState('idle'); return; }
+      // Supabase waits for this callback, so its own requests have to start after it.
+      if (changed) { setSyncState('loading'); setTimeout(() => { void sync(); }, 0); }
+    });
+    const askServer = () => { void isGoogleOn().then(setGoogleOn).catch(() => {}); };
+    askServer();
+    void finishWebSignIn().then((returned) => { if (returned) router.replace('/'); }).catch(() => {});
+    const active = AppState.addEventListener('change', (state) => {
+      if (state === 'active') { void cloud!.auth.startAutoRefresh(); void sync(); askServer(); } else void cloud!.auth.stopAutoRefresh();
+    });
+    return () => { data.subscription.unsubscribe(); active.remove(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions only read refs
+  }, [ready]);
+
+  const signIn = async () => { await openGoogle(); };
+  const signOut = async () => {
+    if (!await sync()) throw new Error('Not saved');
+    const { error } = await cloud!.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    setBase(null);
+    apply(emptySnapshot);
+  };
+  const deleteAccount = async () => {
+    await syncRef.current.running;
+    await deleteCloudAccount();
+    setBase(null);
+  };
+
+  const setAge = (value: number) => { ageRef.current = value; setAgeState(value); save(AGE_KEY, String(value)); void sync(); };
   const setLanguage = (value: Language) => { applyLanguage(value); setLanguageState(value); save(LANGUAGE_KEY, value); };
   const setSounds = (on: boolean) => { setSoundsState(on); save(SOUNDS_KEY, on ? 'on' : 'off'); };
 
@@ -173,11 +276,14 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     statsRef.current = next;
     setStats(next);
     save(STATS_KEY, JSON.stringify(next));
+    void sync();
     return xp;
   };
 
   return <ProgressContext.Provider value={{
     progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, setSounds, completeSession,
+    canSignIn: googleOn || !!user, syncState, signIn, signOut, deleteAccount,
+    account: user && { name: (user.user_metadata.full_name as string | undefined) ?? null, email: user.email ?? null },
   }}>{children}</ProgressContext.Provider>;
 }
 

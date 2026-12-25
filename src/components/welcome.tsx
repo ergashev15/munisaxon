@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { GoogleSignIn } from '@/components/account';
 import { Mascot } from '@/components/mascot';
 import { Reveal } from '@/components/player/parts';
 import { Button, Push } from '@/components/push';
@@ -64,13 +65,14 @@ export function AgeSummary({ age }: { age: number }) {
   );
 }
 
-/** First run: pick the language you already speak, then your age. */
+/** First run: pick the language you already speak, then your age, then an account if you want one. */
 export function Welcome() {
-  const { language, setLanguage, setAge } = useProgress();
+  const { language, setLanguage, setAge, canSignIn, account } = useProgress();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [picked, setPicked] = useState<number | null>(null);
   const [asked, setAsked] = useState(language !== null);
+  const [saving, setSaving] = useState(false);
   const wide = width >= 900;
   const mascot = wide ? 340 : height < 720 ? 130 : height < 850 ? 190 : 240;
 
@@ -91,6 +93,12 @@ export function Welcome() {
         {!asked ? <>
           <Text accessibilityRole="header" style={{ fontSize: 27, lineHeight: 35, fontWeight: '900' }}>Qaysi tilda tushuntiraylik?{'\n'}На каком языке объяснять?</Text>
           <LanguageChoice value={language} onPick={(id) => { setLanguage(id); setAsked(true); }} />
+        </> : saving && picked !== null ? <>
+          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Natijalaringni saqlaymizmi?')}</Text>
+          <Text style={{ fontSize: 16, lineHeight: 24, color: theme.muted }}>{t('Google bilan kirsang, natijalaring boshqa telefonda ham davom etadi. Hisobsiz ham hamma dars ochiq.')}</Text>
+          {/* The age is kept first: on the web the page leaves for Google and starts again. */}
+          <GoogleSignIn age={picked} onStart={() => setAge(picked)} />
+          <Button label={t('Hisobsiz davom etish')} onPress={() => setAge(picked)} />
         </> : <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Yoshing nechada?')}</Text>
           <AgeChoice value={picked} onPick={setPicked} />
@@ -98,7 +106,7 @@ export function Welcome() {
             ? <Text style={{ fontSize: 16, lineHeight: 24, color: theme.muted }}>{t('Darslar yoshingga qarab tanlanadi.')}</Text>
             : <Reveal key={groupForAge(picked)}><AgeSummary age={picked} /></Reveal>}
           <View style={{ gap: 10 }}>
-            <Button label={t('Boshlash')} disabled={picked === null} onPress={() => { if (picked !== null) setAge(picked); }} />
+            <Button label={t('Boshlash')} disabled={picked === null} onPress={() => { if (picked === null) return; if (canSignIn && !account) setSaving(true); else setAge(picked); }} />
             <Button label={language === 'ru' ? 'Сменить язык' : 'Tilni almashtirish'} look="quiet" onPress={() => setAsked(false)} />
           </View>
         </>}
