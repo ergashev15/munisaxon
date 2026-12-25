@@ -12,7 +12,7 @@
 | 9–11 | 6 bo‘lim, 30 dars | 8 ta so‘z: so‘z yozish, gap tuzish, suhbat |
 | 12–15 | 7 bo‘lim, 30 dars | Inglizcha ta’riflar, zamonlar, uzun hikoyalar, erkin yozish |
 
-Xato javob dars oxirida yana so‘raladi va «Mashq» bo‘limiga tushadi. O‘rganilgan so‘zlar 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlanadi. Darslar, hikoyalar, suhbatlar va o‘yinlar XP va ketma-ket kunlarga qo‘shiladi. Natijalar faqat shu qurilmada saqlanadi.
+Xato javob dars oxirida yana so‘raladi; xato qilingan so‘zlar «Mashq» bo‘limiga tushadi. O‘rganilgan so‘zlar 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlanadi. Darslar, hikoyalar, suhbatlar va o‘yinlar XP va ketma-ket kunlarga qo‘shiladi. Natijalar faqat shu qurilmada saqlanadi.
 
 Talaffuz mashqida ovoz faqat tugma bosilganda yoziladi, qurilmada qoladi va serverga yuborilmaydi. Talaffuzga avtomatik baho berilmaydi.
 

@@ -33,7 +33,9 @@ def collect():
     texts = []
     for name in ('lessons.ts', 'phrases.ts', 'conversations.ts', 'games.ts'):
         source = (DATA / name).read_text()
-        texts += re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source)
+        # The answers of the chat game are read aloud too.
+        fields = 'english|en|say|definition' + ('|answer' if name == 'games.ts' else '')
+        texts += re.findall(rf"\b(?:{fields}): '([^']+)'", source)
     return list(dict.fromkeys(texts))
 
 

@@ -3,7 +3,8 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { Bar } from '@/components/daily-goal';
 import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { isNodeDone, pathNodes } from '@/data/curriculum';
+import { curriculum, isNodeDone, pathNodes } from '@/data/curriculum';
+import type { AgeGroup } from '@/data/ages';
 import { lessons } from '@/data/lessons';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -75,7 +76,14 @@ export default function RewardsScreen() {
   const { available } = usePageLayout();
   const wide = available >= 760;
   const nodes = pathNodes(ageGroup);
-  const done = nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
+  // Lessons of every age path count, so a badge that was earned stays after the age is changed.
+  const finished = (Object.keys(curriculum) as AgeGroup[]).map((group) => {
+    const all = pathNodes(group);
+    const ids = all.filter((node) => isNodeDone(node, { progress, stats })).map((node) => node.id);
+    return { group, ids, whole: ids.length === all.length };
+  });
+  const done = new Set(finished.flatMap((path) => path.ids)).size;
+  const onPath = finished.some((path) => path.whole) ? nodes.length : finished.find((path) => path.group === ageGroup)!.ids.length;
   const perfect = stats.perfect || lessons.some((lesson) => progress[lesson.id] === lesson.words.length);
   const pairs = Object.keys(stats.matched).length + (stats.games['game-pairs'] ?? 0);
   const badges: Badge[] = [
@@ -88,7 +96,7 @@ export default function RewardsScreen() {
     { symbol: 'cap', tint: '#FFB3CB', title: 'Zo‘r o‘quvchi', detail: '15 ta darsni tugat', value: done, goal: 15 },
     { symbol: 'flame', tint: '#FFB3CB', title: 'Haftalik olov', detail: '7 kun ketma-ket shug‘ullan', value: stats.bestStreak, goal: 7 },
     { symbol: 'bolt', tint: '#B5D3F2', title: '1000 XP', detail: '1000 XP to‘pla', value: stats.xp, goal: 1000 },
-    { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Yoshingga mos barcha darslarni tugat', value: done, goal: nodes.length },
+    { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Yoshingga mos barcha darslarni tugat', value: onPath, goal: nodes.length },
   ];
   const earned = badges.filter((badge) => badge.value >= badge.goal).length;
 

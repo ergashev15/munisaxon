@@ -19,6 +19,8 @@ export type StepProps = {
   onMistake: (key: string) => void;
   /** Small children do not need a separate "check" press. */
   instant: boolean;
+  /** The exit question is open. */
+  paused: boolean;
 };
 
 const shake: CSSAnimationKeyframes = {
@@ -102,7 +104,7 @@ export function ReadStep({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   );
 }
 
-export function ChoiceStep({ step, status, onAnswer, instant }: StepProps & { step: Extract<Step, { kind: 'choice' }> }) {
+export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProps & { step: Extract<Step, { kind: 'choice' }> }) {
   const { width, height } = useWindowDimensions();
   const [selected, setSelected] = useState<string | null>(null);
   const memory = step.prompt.memory;
@@ -118,7 +120,7 @@ export function ChoiceStep({ step, status, onAnswer, instant }: StepProps & { st
     if (isWeb) (document.activeElement as HTMLElement | null)?.blur();
     onAnswer(id === step.answer, instant);
   }
-  useNumberKeys(step.options.length, hidden && !locked, (index) => pick(step.options[index].id));
+  useNumberKeys(step.options.length, hidden && !locked && !paused, (index) => pick(step.options[index].id));
 
   const wide = Math.min(width, 640);
   const columns = picture ? (step.options.length === 4 || (width < 600 && height >= 740) ? 2 : 3) : 1;

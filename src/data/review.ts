@@ -21,6 +21,10 @@ function studiedCards(progress: Record<string, number>, schedule: ReviewSchedule
     .map((word) => ({ lessonId: lesson.id, word })));
 }
 
+export function hasStudiedWords(progress: Record<string, number>, schedule: ReviewSchedule) {
+  return studiedCards(progress, schedule).length > 0;
+}
+
 function dueCards(progress: Record<string, number>, schedule: ReviewSchedule, today: string) {
   return studiedCards(progress, schedule).filter((card) => {
     const entry = schedule[wordKey(card.lessonId, card.word.english)];

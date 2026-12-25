@@ -37,8 +37,8 @@ function Confetti() {
   );
 }
 
-export function Result({ xp, accuracy, streak, sounds, onDone, onAgain }: {
-  xp: number; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; onAgain?: () => void;
+export function Result({ xp, accuracy, savesMistakes, streak, sounds, onDone, onAgain }: {
+  xp: number; accuracy: number | null; /** Only missed words return in the practice section. */ savesMistakes: boolean; streak: number; sounds: boolean; onDone: () => void; onAgain?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -55,7 +55,7 @@ export function Result({ xp, accuracy, streak, sounds, onDone, onAgain }: {
         <Mascot size={height < 700 ? 170 : 230} happy />
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: 33, lineHeight: 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-          {accuracy !== null && accuracy < 100 && <Text style={{ fontSize: 17, lineHeight: 24, color: theme.muted, textAlign: 'center' }}>{t('Xato qilgan so‘zlaring mashq bo‘limida kutib turadi.')}</Text>}
+          {savesMistakes && accuracy !== null && accuracy < 100 && <Text style={{ fontSize: 17, lineHeight: 24, color: theme.muted, textAlign: 'center' }}>{t('Xato qilgan so‘zlaring mashq bo‘limida kutib turadi.')}</Text>}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 30, rowGap: 12 }}>
           {facts.map((fact, index) => (

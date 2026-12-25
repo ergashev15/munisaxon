@@ -6,7 +6,7 @@ import { Button } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
 import { Tile, TileGroup } from '@/components/tile';
-import { countDueReviews } from '@/data/review';
+import { countDueReviews, hasStudiedWords } from '@/data/review';
 import { gameList } from '@/data/session';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -28,7 +28,9 @@ export default function PracticeScreen() {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: theme.card, fontSize: 23, lineHeight: 30, fontWeight: '900' }}>{t('So‘zlarni takrorlash')}</Text>
               <Text style={{ color: theme.card, fontSize: 16, lineHeight: 23 }}>
-                {due ? t('Bugun {n} ta so‘zni eslash vaqti keldi.', { n: due }) : t('Hozircha hammasi yodingda. Ertaga yana tekshiramiz.')}
+                {due ? t('Bugun {n} ta so‘zni eslash vaqti keldi.', { n: due })
+                  : hasStudiedWords(progress, stats.reviewSchedule) ? t('Hozircha hammasi yodingda. Ertaga yana tekshiramiz.')
+                    : t('Birinchi so‘z darsini tugat, keyin so‘zlar shu yerda takrorlanadi.')}
               </Text>
             </View>
             <Mascot size={112} />

@@ -118,13 +118,13 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
 
   if (earned !== null) {
     const total = session.keys.length;
-    return <Result xp={earned} streak={currentStreak(stats)} sounds={sounds} onDone={onExit} onAgain={onAgain}
+    return <Result xp={earned} streak={currentStreak(stats)} sounds={sounds} onDone={onExit} onAgain={onAgain} savesMistakes={session.kind === 'words' || session.kind === 'review'}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 
   const instant = ageGroup === '6-8';
   const props: StepProps = {
-    status, instant, onMistake: miss,
+    status, instant, paused: leaving, onMistake: miss,
     onAnswer: (ok, now) => { setAnswer(ok); if (now) check(ok); },
   };
   const solution = 'solution' in step ? step.solution : '';
@@ -141,7 +141,8 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
         </Push>
         <Progress value={done / session.steps.length} />
       </View>
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, justifyContent: width > 700 ? 'center' : 'flex-start' }}>
+      {/* While the exit question is open, the exercise behind it must not take answers. */}
+      <ScrollView ref={scroll} style={{ pointerEvents: leaving ? 'none' : 'auto' }} aria-hidden={leaving} importantForAccessibility={leaving ? 'no-hide-descendants' : 'auto'} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, justifyContent: width > 700 ? 'center' : 'flex-start' }}>
         <Animated.View key={position} style={{ flexGrow: width > 700 ? 0 : 1, gap: 8, animationName: reducedMotion || position === 0 ? 'none' : slide, animationDuration: 240, animationTimingFunction: cubicBezier(...easeOut) }}>
           {retry && <Text style={{ color: theme.berry, fontWeight: '900', fontSize: 15 }}>{t('Yana bir urinib ko‘r')}</Text>}
           {step.kind === 'word' && <WordStep step={step} />}
