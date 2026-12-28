@@ -14,16 +14,18 @@ export const cloud = url && key ? createClient(url, key, {
 }) : null;
 
 export type { User };
+export type Provider = 'google' | 'apple';
+const providers: Provider[] = ['google', 'apple'];
 
-/** Google can be switched on and off on the server; the button is offered only while it works. */
-export async function isGoogleOn(): Promise<boolean> {
-  if (!url || !key) return false;
+/** Each way to sign in can be switched on and off on the server; its button is offered only while it works. */
+export async function loadProviders(): Promise<Provider[]> {
+  if (!url || !key) return [];
   const response = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
-  const settings = await response.json() as { external?: { google?: boolean } };
-  return settings.external?.google === true;
+  const settings = await response.json() as { external?: Partial<Record<Provider, boolean>> };
+  return providers.filter((provider) => settings.external?.[provider] === true);
 }
 
-/** Google returns to the site with a one-time code in the address. Resolves to true when the address needs cleaning. */
+/** Google or Apple returns to the site with a one-time code in the address. Resolves to true when the address needs cleaning. */
 export async function finishWebSignIn(): Promise<boolean> {
   if (!cloud || !isWeb) return false;
   const params = new URLSearchParams(window.location.search);
@@ -34,12 +36,13 @@ export async function finishWebSignIn(): Promise<boolean> {
   return true;
 }
 
-/** Opens Google's own page. On the web the whole page leaves and comes back; returns false if the learner closed it. */
-export async function openGoogle(): Promise<boolean> {
+/** Opens Google's or Apple's own page. On the web the whole page leaves and comes back; returns false if the learner closed it. */
+export async function openProvider(provider: Provider): Promise<boolean> {
   if (!cloud) return false;
   const redirectTo = isWeb ? `${window.location.origin}/` : Linking.createURL('/');
   const { data, error } = await cloud.auth.signInWithOAuth({
-    provider: 'google', options: { redirectTo, skipBrowserRedirect: !isWeb, queryParams: { prompt: 'select_account' } },
+    provider,
+    options: { redirectTo, skipBrowserRedirect: !isWeb, queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined },
   });
   if (error) throw error;
   if (isWeb) return true;

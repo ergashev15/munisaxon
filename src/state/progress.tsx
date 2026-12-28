@@ -8,7 +8,7 @@ import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapsh
 import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
 import type { Session } from '@/data/session';
 import { applyLanguage, type Language } from '@/i18n';
-import { cloud, deleteCloudAccount, finishWebSignIn, isGoogleOn, loadSnapshot, openGoogle, saveSnapshot, type User } from '@/state/cloud';
+import { cloud, deleteCloudAccount, finishWebSignIn, loadProviders, loadSnapshot, openProvider, saveSnapshot, type Provider, type User } from '@/state/cloud';
 
 export type { Stats } from '@/data/merge';
 export type Account = { name: string | null; email: string | null };
@@ -29,11 +29,13 @@ type ProgressContextValue = {
   setSounds: (on: boolean) => void;
   /** Stores a finished session and returns the XP it earned. */
   completeSession: (session: Session, missed: string[]) => number;
-  /** False while Google sign-in is switched off or cannot be reached; it is then not offered. */
+  /** The ways to sign in that work right now; empty while the server cannot be reached. */
+  providers: Provider[];
+  /** False when there is neither a way to sign in nor an open account; the account parts are then hidden. */
   canSignIn: boolean;
   account: Account | null;
   syncState: SyncState;
-  signIn: () => Promise<void>;
+  signIn: (provider: Provider) => Promise<void>;
   /** Saves first, then clears this device. Throws when the results could not be saved. */
   signOut: () => Promise<void>;
   /** Deletes the account and its saved copy; the results stay on this device. */
@@ -84,7 +86,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const ageRef = useRef<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [syncState, setSyncState] = useState<SyncState>(cloud ? 'loading' : 'idle');
-  const [googleOn, setGoogleOn] = useState(false);
+  const [providers, setProviders] = useState<Provider[]>([]);
   const userRef = useRef<User | null>(null);
   const baseRef = useRef<{ owner: string; data: Snapshot } | null>(null);
   const syncRef = useRef<{ running: Promise<boolean> | null; again: boolean }>({ running: null, again: false });
@@ -189,7 +191,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       // Supabase waits for this callback, so its own requests have to start after it.
       if (changed) { setSyncState('loading'); setTimeout(() => { void sync(); }, 0); }
     });
-    const askServer = () => { void isGoogleOn().then(setGoogleOn).catch(() => {}); };
+    const askServer = () => { void loadProviders().then(setProviders).catch(() => {}); };
     askServer();
     void finishWebSignIn().then((returned) => { if (returned) router.replace('/'); }).catch(() => {});
     const active = AppState.addEventListener('change', (state) => {
@@ -199,7 +201,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions only read refs
   }, [ready]);
 
-  const signIn = async () => { await openGoogle(); };
+  const signIn = async (provider: Provider) => { await openProvider(provider); };
   const signOut = async () => {
     if (!await sync()) throw new Error('Not saved');
     const { error } = await cloud!.auth.signOut({ scope: 'local' });
@@ -282,7 +284,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
 
   return <ProgressContext.Provider value={{
     progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, setSounds, completeSession,
-    canSignIn: googleOn || !!user, syncState, signIn, signOut, deleteAccount,
+    providers, canSignIn: providers.length > 0 || !!user, syncState, signIn, signOut, deleteAccount,
     account: user && { name: (user.user_metadata.full_name as string | undefined) ?? null, email: user.email ?? null },
   }}>{children}</ProgressContext.Provider>;
 }

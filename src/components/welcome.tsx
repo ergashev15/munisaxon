@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { GoogleSignIn } from '@/components/account';
+import { SignIn } from '@/components/account';
 import { Mascot } from '@/components/mascot';
 import { Reveal } from '@/components/player/parts';
 import { Button, Push } from '@/components/push';
@@ -95,9 +95,9 @@ export function Welcome() {
           <LanguageChoice value={language} onPick={(id) => { setLanguage(id); setAsked(true); }} />
         </> : saving && picked !== null ? <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Natijalaringni saqlaymizmi?')}</Text>
-          <Text style={{ fontSize: 16, lineHeight: 24, color: theme.muted }}>{t('Google bilan kirsang, natijalaring boshqa telefonda ham davom etadi. Hisobsiz ham hamma dars ochiq.')}</Text>
-          {/* The age is kept first: on the web the page leaves for Google and starts again. */}
-          <GoogleSignIn age={picked} onStart={() => setAge(picked)} />
+          <Text style={{ fontSize: 16, lineHeight: 24, color: theme.muted }}>{t('Hisobga kirsang, natijalaring boshqa telefonda ham davom etadi. Hisobsiz ham hamma dars ochiq.')}</Text>
+          {/* The age is kept first: on the web the page leaves for Google or Apple and starts again. */}
+          <SignIn age={picked} onStart={() => setAge(picked)} />
           <Button label={t('Hisobsiz davom etish')} onPress={() => setAge(picked)} />
         </> : <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Yoshing nechada?')}</Text>

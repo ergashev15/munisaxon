@@ -7,16 +7,16 @@ import { theme } from '@/theme';
 /** The same text is published for the stores in public/privacy.html. Change both together. */
 export default function PrivacyScreen() {
   const parts = [
-    [t('Qisqasi'), t('Hisobsiz foydalanilsa, Jajji English shaxsiy ma’lumot yig‘maydi. Google bilan kirish ixtiyoriy va faqat natijalarni saqlash uchun. Reklama, kuzatuv va xarid yo‘q.')],
+    [t('Qisqasi'), t('Hisobsiz foydalanilsa, Jajji English shaxsiy ma’lumot yig‘maydi. Google yoki Apple bilan kirish ixtiyoriy va faqat natijalarni saqlash uchun. Reklama, kuzatuv va xarid yo‘q.')],
     [t('Qurilmada nima saqlanadi'), t('Tanlangan yosh va til, dars natijalari, XP va xato qilingan so‘zlar. Hisobga kirilmasa, ular faqat ilova xotirasida turadi. Telefonda zaxira nusxa yoqilgan bo‘lsa, telefon ularni egasining zaxirasiga qo‘shishi mumkin.')],
-    [t('Google hisobi'), t('Kirilsa, Google’dan ism, e-pochta manzili va profil rasmining havolasi olinadi. Ular tanlangan yosh va dars natijalari bilan birga Supabase xizmatining Germaniyadagi serverida saqlanadi. Bu ma’lumot sotilmaydi va reklama uchun ishlatilmaydi.')],
+    [t('Hisob'), t('Kirilsa, Google’dan ism, e-pochta manzili va profil rasmining havolasi, Apple’dan ism va e-pochta manzili olinadi. Apple’da haqiqiy manzilni yashirish mumkin. Bu ma’lumot tanlangan yosh va dars natijalari bilan birga Supabase xizmatining Germaniyadagi serverida saqlanadi, sotilmaydi va reklama uchun ishlatilmaydi.')],
     [t('Mikrofon'), t('Faqat talaffuz mashqida, tugma bosilganda yozadi. Yozuv qurilmaning vaqtinchalik xotirasida qoladi, bolaning o‘ziga eshittiriladi va internetga yuborilmaydi. Ruxsat berilmasa ham boshqa mashqlar ishlaydi.')],
-    [t('Bolalar'), t('Ilova 6–15 yoshli bolalar uchun. 13 yoshgacha Google bilan kirishdan oldin kattalarga savol beriladi. Google’ning kirish sahifasidan boshqa tashqi havola, suhbat xonasi yoki boshqa odamlar bilan aloqa yo‘q.')],
+    [t('Bolalar'), t('Ilova 6–15 yoshli bolalar uchun. 13 yoshgacha hisobga kirishdan oldin kattalarga savol beriladi. Google va Apple’ning kirish sahifalaridan boshqa tashqi havola, suhbat xonasi yoki boshqa odamlar bilan aloqa yo‘q.')],
     [t('Ma’lumotni o‘chirish'), t('Hisob va undagi ma’lumotlar «Ota-ona uchun» sahifasidagi «Hisobni o‘chirish» tugmasi bilan darhol o‘chadi. Ilovani o‘chirsangiz, qurilmadagi natijalar o‘chadi, hisob esa qoladi.')],
     [t('Savollar'), t('Ilovaning do‘kondagi sahifasida ko‘rsatilgan manzilga yozing.')],
   ];
   return (
-    <Screen back maxWidth={640} title={t('Maxfiylik siyosati')} detail={t('Oxirgi o‘zgarish: 25.12.2026')}>
+    <Screen back maxWidth={640} title={t('Maxfiylik siyosati')} detail={t('Oxirgi o‘zgarish: 28.12.2026')}>
       {parts.map(([title, text]) => (
         <View key={title} style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{title}</Text>

@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Button, Push } from '@/components/push';
 import { Text } from '@/components/text';
 import { t } from '@/i18n';
+import type { Provider } from '@/state/cloud';
 import { useProgress } from '@/state/progress';
 import { theme } from '@/theme';
 
@@ -22,29 +23,44 @@ function GoogleMark() {
   );
 }
 
+function AppleMark() {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Path fill="#FFFFFF" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </Svg>
+  );
+}
+
 const newSum = () => ({ a: 6 + Math.floor(Math.random() * 4), b: 12 + Math.floor(Math.random() * 7) });
 
-/** Google sign-in with a question for a grown-up in front of it for children. `onStart` runs right before Google opens. */
-export function GoogleSignIn({ age, onStart }: { age: number; onStart?: () => void }) {
-  const { signIn } = useProgress();
+/** The sign-in buttons with a question for a grown-up in front of them for children. `onStart` runs right before Google or Apple opens. */
+export function SignIn({ age, onStart }: { age: number; onStart?: () => void }) {
+  const { signIn, providers } = useProgress();
+  /** The button that was pressed; the question for a grown-up leads on to it. */
+  const [chosen, setChosen] = useState<Provider>('google');
   const [sum, setSum] = useState<{ a: number; b: number } | null>(null);
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function open() {
+  async function open(provider: Provider) {
     setError('');
     setBusy(true);
     onStart?.();
-    try { await signIn(); } catch { setError(t('Kirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘r.')); }
+    try { await signIn(provider); } catch { setError(t('Kirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘r.')); }
     setBusy(false);
   }
   function answer() {
     if (!sum) return;
-    if (Number(value) === sum.a * sum.b) { setSum(null); setValue(''); void open(); return; }
+    if (Number(value) === sum.a * sum.b) { setSum(null); setValue(''); void open(chosen); return; }
     setError(t('Javob to‘g‘ri kelmadi. Kattalardan yordam so‘ra.'));
     setSum(newSum());
     setValue('');
+  }
+
+  function press(provider: Provider) {
+    setChosen(provider);
+    if (age < ADULT_HELP_UNDER) { setError(''); setSum(newSum()); } else void open(provider);
   }
 
   return (
@@ -56,13 +72,21 @@ export function GoogleSignIn({ age, onStart }: { age: number; onStart?: () => vo
           style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 18 }} />
         <Button label={t('Davom etish')} disabled={!value} onPress={answer} />
         <Button label={t('Bekor qilish')} look="quiet" onPress={() => { setSum(null); setError(''); setValue(''); }} />
-      </> : (
-        <Push disabled={busy} border={theme.line} onPress={() => { if (age < ADULT_HELP_UNDER) { setError(''); setSum(newSum()); } else void open(); }}
-          style={{ minHeight: 56, flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
-          <GoogleMark />
-          <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: '900' }}>{busy ? t('Google ochilmoqda...') : t('Google bilan kirish')}</Text>
-        </Push>
-      )}
+      </> : providers.map((provider) => {
+        const apple = provider === 'apple';
+        const waiting = busy && chosen === provider;
+        const label = apple
+          ? waiting ? t('Apple ochilmoqda...') : t('Apple bilan kirish')
+          : waiting ? t('Google ochilmoqda...') : t('Google bilan kirish');
+        return (
+          <Push key={provider} disabled={busy} onPress={() => press(provider)}
+            face={apple ? '#000000' : theme.card} edge={apple ? '#4A4A4A' : theme.line} border={apple ? '#000000' : theme.line}
+            style={{ minHeight: 56, flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
+            {apple ? <AppleMark /> : <GoogleMark />}
+            <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: '900', color: apple ? '#FFFFFF' : theme.ink }}>{label}</Text>
+          </Push>
+        );
+      })}
       {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
     </View>
   );
@@ -85,7 +109,7 @@ export function AccountPanel() {
   if (!account) {
     return <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Natijalar hisobda saqlanadi va boshqa telefonda ham davom etadi. Kirish ixtiyoriy.')}</Text>
-      <GoogleSignIn age={age ?? 0} />
+      <SignIn age={age ?? 0} />
     </View>;
   }
   return (
