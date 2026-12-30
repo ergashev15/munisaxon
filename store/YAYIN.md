@@ -23,6 +23,19 @@ npx eas-cli submit --platform ios --latest
 
 İlk Android sürümünde `.aab` dosyasını Play Console'a elle yükle; sonrakiler için `submit` yeterli. İmza anahtarını EAS saklar, `npx eas-cli credentials` ile yedeğini al.
 
+## Uzaktan güncelleme (OTA)
+
+Expo bir güncellemede en çok 1000 dosya kabul eder; uygulamada daha fazlası var. `app.json` içindeki `extra.updates.assetPatternsToBeBundled` yalnızca mağazadaki paketten sonra eklenen veya değişen dosyaları seçer. Yeni resim ya da ses eklenince buraya yazılır. Mağazaya yeni paket konsa da eski paketi kullanan kaldıkça liste kısaltılmaz.
+
+Yayından önce eksik dosya kontrolü (`app.manifest`, mağazadaki paketin `assets` klasöründen alınır):
+
+```
+npx expo export --platform android --dump-assetmap --output-dir /tmp/ota
+npx expo-updates assets:verify -a /tmp/ota/assetmap.json -e /tmp/ota/metadata.json -b app.manifest -p android
+npx eas-cli update --channel preview --platform android
+npx eas-cli update --channel production --platform android
+```
+
 ## Google Play: Uygulama içeriği
 
 | Soru | Cevap |
