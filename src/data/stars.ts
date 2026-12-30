@@ -1,7 +1,7 @@
 /** Stars are counted for good; spending them on the kitten never lowers the level. */
 export type StarPart = { from: 'lesson' | 'review' | 'game' | 'perfect' | 'goal' | 'streak'; stars: number };
 /** What one finished session brought. `level` is set only when a new level was reached. */
-export type Earned = { stars: number; parts: StarPart[]; level?: number };
+export type Earned = { stars: number; parts: StarPart[]; level?: number; /** The day streak grew with this session. */ streakGrew?: true };
 
 /** 50 stars for the second level, and 20 more for each one after it: 50, 120, 210, 320... */
 export const levelStart = (level: number) => 10 * (level - 1) * (level + 3);
@@ -24,5 +24,5 @@ export function earn({ from, stars, perfect, today, goal, total, streak, newDay 
   if (newDay && streak === 3) parts.push({ from: 'streak', stars: 10 });
   if (newDay && streak % 7 === 0) parts.push({ from: 'streak', stars: 20 });
   const { level } = learnerLevel(total + sum());
-  return { stars: sum(), parts, ...(level > learnerLevel(total).level ? { level } : null) };
+  return { stars: sum(), parts, ...(level > learnerLevel(total).level ? { level } : null), ...(newDay && streak > 1 ? { streakGrew: true as const } : null) };
 }

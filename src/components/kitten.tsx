@@ -15,6 +15,9 @@ const moods = {
   asking: require('../../assets/images/kitten/speaking.webp') as number,
   listening: require('../../assets/images/kitten/listening.webp') as number,
   star: require('../../assets/images/kitten/reward_star.webp') as number,
+  welcome: require('../../assets/images/kitten/welcome.webp') as number,
+  streak: require('../../assets/images/kitten/streak.webp') as number,
+  levelUp: require('../../assets/images/kitten/level_up.webp') as number,
 };
 
 /** The kitten with drooping ears, breathing slowly while it waits. */
