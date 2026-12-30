@@ -1,11 +1,14 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import { SaveOffer } from '@/components/account';
 import { Icon } from '@/components/icon';
+import { Kitten } from '@/components/kitten';
 import type { Status } from '@/components/player/parts';
 import { Result } from '@/components/player/result';
-import { BuildStep, ChoiceStep, PairsStep, ReadStep, TipStep, TypeStep, VoiceStep, WordStep, type StepProps } from '@/components/player/steps';
+import { BuildStep, ChoiceStep, LetterStep, PairsStep, ReadStep, TipStep, VoiceStep, WordStep, type StepProps } from '@/components/player/steps';
 import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
@@ -19,7 +22,7 @@ const slide: CSSAnimationKeyframes = { from: { opacity: 0, transform: [{ transla
 const rise: CSSAnimationKeyframes = { from: { transform: [{ translateY: '100%' }] }, to: { transform: [{ translateY: '0%' }] } };
 
 const praise = ['Barakalla!', 'Zo‘r!', 'To‘g‘ri!', 'Ajoyib!'];
-const isGraded = (step: Step) => step.kind === 'choice' || step.kind === 'build' || step.kind === 'type' || step.kind === 'pairs';
+const isGraded = (step: Step) => step.kind === 'choice' || step.kind === 'build' || step.kind === 'pairs';
 
 function Progress({ value }: { value: number }) {
   return (
@@ -34,11 +37,16 @@ function Progress({ value }: { value: number }) {
 }
 
 /** Plays a list of steps: check, feedback, and a second try at the end for everything answered wrongly. */
-export function Player({ session, onExit, onAgain }: { session: Session; onExit: () => void; onAgain?: () => void }) {
+export function Player({ session, onExit, onAgain, next: following, enough }: {
+  session: Session; onExit: () => void; onAgain?: () => void; /** The lesson that comes after this one on the path. */ next?: { title: string; open: () => void };
+  /** How many new lessons were finished today, once that is enough for one day. */ enough?: number;
+}) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const { ageGroup, sounds, stats, completeSession } = useProgress();
+  const { ageGroup, sounds, stats, completeSession, offerAccount, accountOffered } = useProgress();
+  /** Where to go after the question about an account. */
+  const [offer, setOffer] = useState<(() => void) | null>(null);
   const [queue, setQueue] = useState(session.steps);
   const [position, setPosition] = useState(0);
   const [done, setDone] = useState(0);
@@ -118,7 +126,9 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
 
   if (earned !== null) {
     const total = session.keys.length;
-    return <Result xp={earned} streak={currentStreak(stats)} sounds={sounds} onDone={onExit} onAgain={onAgain} savesMistakes={session.kind === 'words' || session.kind === 'review'}
+    if (offer) return <SaveOffer onDone={offer} />;
+    const leave = (go: () => void) => { if (!offerAccount) { go(); return; } accountOffered(); setOffer(() => go); };
+    return <Result xp={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 
@@ -136,7 +146,7 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
   return (
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'web' ? undefined : 'padding'} style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top }}>
       <View style={{ width: '100%', maxWidth: 860, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: width > 700 ? 22 : 8, paddingBottom: 8 }}>
-        <Push onPress={() => setLeaving(true)} accessibilityLabel={t('Darsdan chiqish')} face="transparent" edge="transparent" depth={2} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Push onPress={() => setLeaving(true)} accessibilityLabel={t('Darsdan chiqish')} face="transparent" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={24} color={theme.muted} />
         </Push>
         <Progress value={done / session.steps.length} />
@@ -146,12 +156,12 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
         <Animated.View key={position} style={{ flexGrow: width > 700 ? 0 : 1, gap: 8, animationName: reducedMotion || position === 0 ? 'none' : slide, animationDuration: 240, animationTimingFunction: cubicBezier(...easeOut) }}>
           {retry && <Text style={{ color: theme.berry, fontWeight: '900', fontSize: 15 }}>{t('Yana bir urinib ko‘r')}</Text>}
           {step.kind === 'word' && <WordStep step={step} />}
+          {step.kind === 'letter' && <LetterStep step={step} />}
           {step.kind === 'tip' && <TipStep step={step} />}
           {step.kind === 'read' && <ReadStep step={step} />}
           {step.kind === 'voice' && <VoiceStep step={step} />}
           {step.kind === 'choice' && <ChoiceStep step={step} {...props} />}
           {step.kind === 'build' && <BuildStep step={step} {...props} />}
-          {step.kind === 'type' && <TypeStep step={step} {...props} onSubmit={() => check()} />}
           {step.kind === 'pairs' && <PairsStep step={step} {...props} />}
         </Animated.View>
       </ScrollView>
@@ -166,7 +176,8 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
               <Button label={t('Darsni davom ettirish')} onPress={() => setLeaving(false)} />
               <Button label={t('Chiqish')} look="quiet" onPress={onExit} />
             </> : <>
-              {status !== 'idle' && <View accessibilityLiveRegion="polite" style={{ gap: 3 }}>
+              {status !== 'idle' && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View accessibilityLiveRegion="polite" style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                   <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: right ? theme.success : theme.error, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={right ? 'check' : 'close'} size={19} color={theme.card} />
@@ -174,6 +185,8 @@ export function Player({ session, onExit, onAgain }: { session: Session; onExit:
                   <Text style={{ flex: 1, fontSize: 21, lineHeight: 28, fontWeight: '900', color: right ? theme.successEdge : theme.errorEdge }}>{right ? comboText : t('To‘g‘ri javob:')}</Text>
                 </View>
                 {!!solution && <Text style={{ fontSize: 18, lineHeight: 26, fontWeight: '800', color: right ? theme.successEdge : theme.errorEdge }}>{solution}</Text>}
+              </View>
+              {width / fontScale >= 300 && <Kitten mood={right ? 'correct' : 'incorrect'} height={68} />}
               </View>}
               {(status !== 'idle' || step.kind !== 'pairs') && !(instant && step.kind === 'choice' && status === 'idle') && (
                 <Button label={graded && status === 'idle' ? t('Tekshirish') : t('Davom etish')} disabled={!canGo} onPress={forward}

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { TextInput, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { Icon } from '@/components/icon';
+import { Kitten } from '@/components/kitten';
 import { Lines, ListenKey, PromptView, Reveal, StepBody, StepTitle, type Status } from '@/components/player/parts';
+import { LetterPicture } from '@/components/letter-picture';
 import { Button, Push } from '@/components/push';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
@@ -55,8 +57,8 @@ export function WordStep({ step }: { step: Extract<Step, { kind: 'word' }> }) {
   useEffect(() => { speak(word.english); }, [word.english]);
   return (
     <View style={{ flexGrow: 1, gap: 18 }}>
-      <StepTitle>{t('Yangi so‘z')}</StepTitle>
       <StepBody>
+      <StepTitle>{t('Yangi so‘z')}</StepTitle>
       <View style={{ backgroundColor: theme.card, borderRadius: 30, borderWidth: 2, borderColor: theme.line, overflow: 'hidden', alignItems: 'center', paddingTop: 24, paddingBottom: 22, gap: 14 }}>
         {word.definition
           ? <Text style={{ fontSize: 19, lineHeight: 28, fontWeight: '700', color: theme.muted, textAlign: 'center', paddingHorizontal: 24, paddingVertical: 26 }}>{word.definition}</Text>
@@ -66,6 +68,30 @@ export function WordStep({ step }: { step: Extract<Step, { kind: 'word' }> }) {
           <View style={{ flexShrink: 1 }}>
             <Text style={{ fontSize: word.english.length > 10 ? 30 : 38, lineHeight: 46, fontWeight: '900' }}>{word.english}</Text>
             <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '700', color: theme.muted }}>{t(word.uzbek)}</Text>
+          </View>
+        </View>
+      </View>
+      </StepBody>
+    </View>
+  );
+}
+
+export function LetterStep({ step: { letter: item } }: { step: Extract<Step, { kind: 'letter' }> }) {
+  const { width, height } = useWindowDimensions();
+  const { letter, word, uzbek } = item;
+  useEffect(() => { speak([letter, word]); }, [letter, word]);
+  return (
+    <View style={{ flexGrow: 1, gap: 18 }}>
+      <StepBody>
+      <StepTitle>{t('Yangi harf')}</StepTitle>
+      <View style={{ backgroundColor: theme.card, borderRadius: 30, borderWidth: 2, borderColor: theme.line, overflow: 'hidden', alignItems: 'center', paddingTop: 14, paddingBottom: 22, gap: 12 }}>
+        <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 92, lineHeight: 116, fontWeight: '900', color: theme.brand }}>{letter} {letter.toLowerCase()}</Text>
+        <LetterPicture item={item} size={Math.min(width * 0.45, height < 740 ? 120 : 180)} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 }}>
+          <ListenKey text={[letter, word]} size={56} />
+          <View style={{ flexShrink: 1 }}>
+            <Text style={{ fontSize: 32, lineHeight: 41, fontWeight: '900' }}>{word}</Text>
+            <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '700', color: theme.muted }}>{t(uzbek)}</Text>
           </View>
         </View>
       </View>
@@ -98,7 +124,10 @@ export function TipStep({ step }: { step: Extract<Step, { kind: 'tip' }> }) {
 export function ReadStep({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   return (
     <View style={{ gap: 18 }}>
-      <StepTitle>{step.title}</StepTitle>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}><StepTitle>{step.title}</StepTitle></View>
+        <Kitten mood="reading" height={76} />
+      </View>
       <Lines lines={step.lines} />
     </View>
   );
@@ -111,7 +140,7 @@ export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProp
   const [hidden, setHidden] = useState(!memory);
   const reaction = useShake(status === 'wrong');
   const locked = status !== 'idle';
-  const picture = step.layout === 'picture';
+  const picture = step.layout !== 'text';
 
   function pick(id: string) {
     if (locked) return;
@@ -123,14 +152,14 @@ export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProp
   useNumberKeys(step.options.length, hidden && !locked && !paused, (index) => pick(step.options[index].id));
 
   const wide = Math.min(width, 640);
-  const columns = picture ? (step.options.length === 4 || (width < 600 && height >= 740) ? 2 : 3) : 1;
+  const columns = picture ? (step.options.length === 4 || (step.layout === 'picture' && width < 600 && height >= 740) ? 2 : 3) : 1;
   const cell = (wide - 40 - (columns - 1) * 12) / columns;
   const imageSize = Math.min(cell - 24, height < 740 ? 104 : 140);
 
   return (
     <View style={{ flexGrow: 1, gap: 20 }}>
-      <StepTitle>{memory && !hidden ? t('Rasmlarni eslab qol') : step.title}</StepTitle>
       <StepBody>
+      {!step.prompt.lines && <StepTitle>{memory && !hidden ? t('Rasmlarni eslab qol') : step.title}</StepTitle>}
       {memory ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, backgroundColor: theme.card, borderRadius: 26, borderWidth: 2, borderColor: theme.line, padding: 16 }}>
           {memory.map((key) => {
@@ -143,6 +172,8 @@ export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProp
           })}
         </View>
       ) : <PromptView prompt={step.prompt} />}
+      {/* After a text the question stands right above its answers, where the eye goes next. */}
+      {step.prompt.lines && <StepTitle>{step.title}</StepTitle>}
       {!hidden && <Button label={t('Yashirish')} onPress={() => setHidden(true)} />}
       {hidden && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
         {step.options.map((option, index) => {
@@ -153,11 +184,12 @@ export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProp
           return (
             <Animated.View key={option.id} style={[{ width: picture ? cell : '100%' }, wrong ? reaction : undefined]}>
               <Push disabled={locked} onPress={() => pick(option.id)} accessibilityLabel={option.label} accessibilityState={{ selected: active, disabled: locked }}
-                face={colors[0]} edge={colors[1]} border={colors[1]}
+                face={colors[0]} border={colors[1]}
                 style={picture
                   ? { alignItems: 'center', justifyContent: 'center', paddingVertical: 12, overflow: 'hidden' }
                   : { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingVertical: 10 }}>
-                {picture ? <View style={{ backgroundColor: theme.card, borderRadius: 16, overflow: 'hidden', padding: 2 }}><WordPicture imageKey={option.imageKey!} size={imageSize} still /></View> : <>
+                {step.layout === 'letter' ? <Text style={{ fontSize: 46, lineHeight: 60, fontWeight: '900', color: theme.brand }}>{option.label}</Text>
+                  : picture ? <View style={{ backgroundColor: theme.card, borderRadius: 16, overflow: 'hidden', padding: 2 }}><WordPicture imageKey={option.imageKey!} size={imageSize} still /></View> : <>
                   <View style={{ width: 30, height: 30, borderRadius: 10, borderWidth: 2, borderColor: colors[1], alignItems: 'center', justifyContent: 'center' }}>
                     {right ? <Icon name="check" size={17} color={theme.success} /> : wrong ? <Icon name="close" size={17} color={theme.error} />
                       : <Text style={{ fontSize: 14, lineHeight: 18, fontWeight: '900', color: theme.muted }}>{index + 1}</Text>}
@@ -192,7 +224,7 @@ export function BuildStep({ step, status, onAnswer }: StepProps & { step: Extrac
   }
 
   const tile = (index: number, onPress: () => void, colors = [theme.card, theme.line]) => (
-    <Push onPress={onPress} disabled={locked} accessibilityLabel={step.tiles[index]} face={colors[0]} edge={colors[1]} border={colors[1]} radius={14}
+    <Push onPress={onPress} disabled={locked} accessibilityLabel={step.tiles[index]} face={colors[0]} border={colors[1]} radius={14}
       style={{ ...size, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontSize: letters ? 23 : 18, lineHeight: letters ? 29 : 25, fontWeight: '800' }}>{step.tiles[index]}</Text>
     </Push>
@@ -201,8 +233,8 @@ export function BuildStep({ step, status, onAnswer }: StepProps & { step: Extrac
 
   return (
     <View style={{ flexGrow: 1, gap: 20 }}>
-      <StepTitle>{step.title}</StepTitle>
       <StepBody>
+      <StepTitle>{step.title}</StepTitle>
       <PromptView prompt={step.prompt} />
       <Animated.View style={[{
         minHeight: 72, borderTopWidth: 2, borderBottomWidth: 2, borderColor: theme.line, paddingVertical: 8,
@@ -217,32 +249,6 @@ export function BuildStep({ step, status, onAnswer }: StepProps & { step: Extrac
           </View></View>
           : <View key={index}>{tile(index, () => change([...chosen, index]))}</View>)}
       </View>
-      </StepBody>
-    </View>
-  );
-}
-
-export function TypeStep({ step, status, onAnswer, onSubmit }: StepProps & { step: Extract<Step, { kind: 'type' }>; onSubmit: () => void }) {
-  const [value, setValue] = useState('');
-  const [focused, setFocused] = useState(false);
-  const reaction = useShake(status === 'wrong');
-  const color = status === 'right' ? theme.success : status === 'wrong' ? theme.error : focused ? theme.actionEdge : theme.line;
-  return (
-    <View style={{ flexGrow: 1, gap: 20 }}>
-      <StepTitle>{step.title}</StepTitle>
-      <StepBody>
-      <PromptView prompt={step.prompt} />
-      <Animated.View style={reaction}>
-        <TextInput value={value} editable={status === 'idle'} autoFocus={isWeb} autoCapitalize="none" autoCorrect={false} autoComplete="off" spellCheck={false}
-          accessibilityLabel={step.title} placeholder={t('Shu yerga yoz')} placeholderTextColor={theme.muted} returnKeyType="done"
-          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-          onChangeText={(text) => { setValue(text); onAnswer(plain(text) ? plain(text) === plain(step.say!) : null); }}
-          onSubmitEditing={onSubmit}
-          style={{
-            fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, minHeight: 62,
-            borderWidth: 2, borderColor: color, borderRadius: 18, paddingHorizontal: 18, ...(isWeb ? { outlineWidth: 0 } : null),
-          }} />
-      </Animated.View>
       </StepBody>
     </View>
   );
@@ -277,8 +283,8 @@ export function PairsStep({ step, status, onAnswer, onMistake }: StepProps & { s
 
   return (
     <View style={{ flexGrow: 1, gap: 22 }}>
-      <StepTitle>{step.title}</StepTitle>
       <StepBody>
+      <StepTitle>{step.title}</StepTitle>
       <View style={{ flexDirection: 'row', gap: 14 }}>
         {(['english', 'uzbek'] as const).map((side) => (
           <View key={side} style={{ flex: 1, gap: 12 }}>
@@ -289,7 +295,7 @@ export function PairsStep({ step, status, onAnswer, onMistake }: StepProps & { s
               const colors = done ? [theme.successSoft, theme.successSoft] : wrong ? [theme.errorSoft, theme.error] : active ? [theme.actionSoft, theme.actionEdge] : [theme.card, theme.line];
               return (
                 <Animated.View key={pair.key} style={wrong ? reaction : undefined}>
-                  <Push disabled={done || status !== 'idle'} onPress={() => pick(side, pair.key, pair.english)} face={colors[0]} edge={colors[1]} border={colors[1]}
+                  <Push disabled={done || status !== 'idle'} onPress={() => pick(side, pair.key, pair.english)} face={colors[0]} border={colors[1]}
                     accessibilityState={{ selected: active, disabled: done }} style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 }}>
                     <Text style={{ fontSize: pair[side].length > 13 ? 16 : 18, lineHeight: 23, fontWeight: '800', textAlign: 'center', color: done ? theme.success : theme.ink }}>{pair[side]}</Text>
                   </Push>
@@ -338,7 +344,7 @@ export function VoiceStep({ step }: { step: Extract<Step, { kind: 'voice' }> }) 
   return (
     <View style={{ gap: 18 }}>
       <WordStep step={{ kind: 'word', word: step.word, imageKey: step.imageKey }} />
-      <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Namunani eshit, o‘zing ayt, keyin yozuvingni solishtir. Yozuv faqat shu qurilmada qoladi.')}</Text>
+      <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Eshit, ayt va solishtir.')}</Text>
       <Button look={isRecording ? 'error' : 'quiet'} label={isRecording ? t('Yozishni to‘xtatish') : t('Ovozimni yozish')} onPress={() => { void toggle(); }}
         icon={<Icon name={isRecording ? 'stop' : 'mic'} size={24} color={isRecording ? theme.card : theme.brand} />} />
       {recording && <Button look="quiet" label={t('Yozuvimni eshitish')} icon={<Icon name="play" size={20} color={theme.brand} />}

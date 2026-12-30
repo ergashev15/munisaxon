@@ -26,7 +26,7 @@ export function StepBody({ children }: { children: ReactNode }) {
 export function ListenKey({ text, size = 64, slow = false, label }: { text: string | string[]; size?: number; slow?: boolean; label?: string }) {
   return (
     <Push accessibilityLabel={label ?? (slow ? t('Sekin eshitish') : t('Eshitish'))} onPress={() => speak(text, { slow })}
-      face={slow ? theme.card : theme.brand} edge={slow ? theme.line : theme.brandEdge} border={slow ? theme.line : undefined} radius={size * 0.32}
+      face={slow ? theme.card : theme.brand} border={slow ? theme.line : undefined} radius={size * 0.32}
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={slow ? 'slow' : 'speaker'} size={size * 0.5} color={slow ? theme.brand : theme.card} />
     </Push>
@@ -97,7 +97,7 @@ export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boo
       </View>
       {compact && <View style={{ backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, paddingVertical: 7 }}>
         {lines.map((line) => (
-          <Push key={line.english} onPress={() => speak(line.english)} accessibilityHint={t('Eshitish uchun bos')} depth={0} radius={10} edge="transparent"
+          <Push key={line.english} onPress={() => speak(line.english)} accessibilityHint={t('Eshitish uchun bos')} radius={10}
             style={{ paddingHorizontal: 14, paddingVertical: 4 }}>
             <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '800' }}>{line.english}</Text>
           </Push>

@@ -25,15 +25,15 @@ export async function loadProviders(): Promise<Provider[]> {
   return providers.filter((provider) => settings.external?.[provider] === true);
 }
 
-/** Google or Apple returns to the site with a one-time code in the address. Resolves to true when the address needs cleaning. */
-export async function finishWebSignIn(): Promise<boolean> {
-  if (!cloud || !isWeb) return false;
+/** Google or Apple returns to the site with a one-time code in the address. Resolves to `null` when nobody came back; otherwise the address needs cleaning. */
+export async function finishWebSignIn(): Promise<'signed-in' | 'failed' | null> {
+  if (!cloud || !isWeb) return null;
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
-  if (!code) return params.has('error');
+  if (!code) return params.has('error') ? 'failed' : null;
   // A code that was already used (the page was reloaded) fails here, and the saved session goes on.
-  await cloud.auth.exchangeCodeForSession(code).catch(() => {});
-  return true;
+  const done = await cloud.auth.exchangeCodeForSession(code).catch(() => null);
+  return done && !done.error ? 'signed-in' : 'failed';
 }
 
 /** Opens Google's or Apple's own page. On the web the whole page leaves and comes back; returns false if the learner closed it. */

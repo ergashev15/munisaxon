@@ -5,16 +5,29 @@ import { Mascot } from '@/components/mascot';
 import { Player } from '@/components/player';
 import { Button } from '@/components/push';
 import { Text } from '@/components/text';
+import { describeNode, nextNode, pathNodes } from '@/data/curriculum';
+import { ageInfo } from '@/data/ages';
+import { countDueReviews } from '@/data/review';
 import { buildSession } from '@/data/session';
 import { t } from '@/i18n';
-import { useProgress } from '@/state/progress';
+import { newToday, useProgress } from '@/state/progress';
 import { theme } from '@/theme';
 
+/** With this many words waiting, the review comes before the next new lesson. */
+const REVIEW_FIRST = 5;
+
 function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
-  const { ageGroup, progress, stats } = useProgress();
+  const { ageGroup, progress, stats, start } = useProgress();
   // Built once: the answers recorded at the end must not reshuffle the lesson that is on screen.
   const [session] = useState(() => buildSession(id, ageGroup, { progress, difficult: stats.difficult, schedule: stats.reviewSchedule }));
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  const path = pathNodes(ageGroup);
+  const onPath = path.some((node) => node.id === id);
+  const following = onPath || id === 'review' ? nextNode(ageGroup, start[ageGroup], { progress, stats }, id) : undefined;
+  // Words whose day has come are repeated before anything new.
+  const next = onPath && countDueReviews(progress, stats.reviewSchedule) >= REVIEW_FIRST ? { id: 'review', title: t('Takrorlash') } : following && { id: following.id, title: describeNode(following).title };
+  const today = newToday(stats);
 
   if (!session || session.steps.length === 0) {
     return (
@@ -29,7 +42,8 @@ function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   }
   return <>
     <Stack.Screen options={{ title: `${session.title} | Jajji English` }} />
-    <Player session={session} onExit={exit} onAgain={session.kind === 'game' ? onAgain : undefined} />
+    <Player session={session} onExit={exit} onAgain={session.kind === 'game' ? onAgain : undefined}
+      enough={onPath && today >= ageInfo[ageGroup].dailyLessons ? today : undefined} next={next && { title: next.title, open: () => router.replace({ pathname: '/lesson/[id]', params: { id: next.id } }) }} />
   </>;
 }
 

@@ -2,7 +2,7 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { theme } from '@/theme';
 
 type MenuIconProps = {
-  name: 'home' | 'review' | 'trophy' | 'chat' | 'book';
+  name: 'home' | 'review' | 'chat' | 'book' | 'paw';
   color: string;
   size: number;
 };
@@ -21,15 +21,14 @@ export function MenuIcon({ name, color, size }: MenuIconProps) {
           <Path fill="none" d="M27.5 13a12 12 0 0 0-22-3M5 4.5V11h6.5M4.5 19a12 12 0 0 0 22 3M27 27.5V21h-6.5" />
           <Path fill="none" strokeWidth={2.6} d="m11.5 16 3 3 6-6" />
         </>}
-        {name === 'trophy' && <>
-          <Path d="M8 7H3v2a8 8 0 0 0 7 8M24 7h5v2a8 8 0 0 1-7 8M16 20v5" />
-          <Path d="M7.5 4h17v6c0 7-4.8 11-8.5 11s-8.5-4-8.5-11ZM9 28v-1a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 23 27v1Z" />
-          <Path stroke="none" fill={theme.berry} d="m16 7 1.55 3.1 3.45.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.45-.5Z" />
-        </>}
         {name === 'chat' && <>
           <Path fill={theme.card} d="M12 15h13a4 4 0 0 1 4 4v3a4 4 0 0 1-3 4v3l-5-3h-5a4 4 0 0 1-4-4Z" />
           <Path d="M9 4h10a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-6l-7 4v-5a6 6 0 0 1-3-5v-4a6 6 0 0 1 6-6Z" />
           {[9, 14, 19].map(cx => <Circle key={cx} cx={cx} cy={12} r={1.35} stroke="none" fill={theme.ink} />)}
+        </>}
+        {name === 'paw' && <>
+          <Path fill={theme.flame} d="M16 15.500c4.500 0 9 4.500 9 8.500 0 3-2.300 4.500-4.800 4-1.600-.300-2.600-.900-4.200-.900s-2.600.600-4.200.900c-2.500.500-4.800-1-4.800-4 0-4 4.500-8.500 9-8.500Z" />
+          {[[5.8, 14.5], [12, 7.5], [20, 7.5], [26.2, 14.5]].map(([cx, cy]) => <Circle key={cx} cx={cx} cy={cy} r={3.300} />)}
         </>}
         {name === 'book' && <>
           <Path d="M16 8Q10 4 2.5 6v19Q10 23 16 27q6-4 13.5-2V6Q22 4 16 8Z" />

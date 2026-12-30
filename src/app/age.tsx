@@ -11,7 +11,7 @@ export default function AgeScreen() {
   const { age, setAge } = useProgress();
   const [picked, setPicked] = useState(age ?? MIN_AGE);
   return (
-    <Screen back maxWidth={560} title={t('Yoshing nechada?')} detail={t('Darslar yoshingga qarab o‘zgaradi. To‘plagan XP va natijalaring saqlanadi.')}>
+    <Screen back maxWidth={560} title={t('Yoshing nechada?')}>
       <AgeChoice value={picked} onPick={setPicked} />
       <AgeSummary age={picked} />
       <Button label={t('Saqlash')} onPress={() => { setAge(picked); router.dismissTo('/'); }} />

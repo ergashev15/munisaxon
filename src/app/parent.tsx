@@ -1,14 +1,11 @@
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Switch, View } from 'react-native';
-import { AccountPanel } from '@/components/account';
+import { View } from 'react-native';
 import { Bar } from '@/components/daily-goal';
 import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { LanguageChoice } from '@/components/welcome';
 import { WordPicture } from '@/components/word-picture';
-import { curriculum, isNodeDone, pathNodes } from '@/data/curriculum';
+import { curriculum, isNodeDone, ownNodes } from '@/data/curriculum';
 import { lessons, wordKey } from '@/data/lessons';
 import { countDueReviews } from '@/data/review';
 import { wordImages } from '@/data/word-images';
@@ -28,11 +25,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function ParentScreen() {
-  const { progress, stats, age, ageGroup, sounds, setSounds, language, setLanguage, canSignIn } = useProgress();
+  const { progress, stats, age, ageGroup, start } = useProgress();
   const { available } = usePageLayout();
   const [all, setAll] = useState(false);
   const wide = available >= 820;
-  const nodes = pathNodes(ageGroup);
+  const nodes = ownNodes(ageGroup, start[ageGroup], { progress, stats });
   const done = nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
   const studied = Object.keys(stats.reviewSchedule).length;
   const difficult = lessons.flatMap((lesson) => lesson.words
@@ -45,7 +42,7 @@ export default function ParentScreen() {
   ] as const;
 
   return (
-    <Screen back title={t('Ota-ona uchun')} detail={t('Farzandingizning shu qurilmadagi natijalari.')}>
+    <Screen back title={t('Ota-ona uchun')}>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 44 : 30 }}>
         <View style={{ flex: wide ? 1 : undefined, gap: 30 }}>
           <Section title={t('{n} yoshlilar yo‘li', { n: age ?? '' })}>
@@ -89,18 +86,6 @@ export default function ParentScreen() {
             {!all && difficult.length > LIMIT && <Push border={theme.line} onPress={() => setAll(true)} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 16, fontWeight: '900', color: theme.brand }}>{t('Yana {n} ta so‘z', { n: difficult.length - LIMIT })}</Text>
             </Push>}
-          </Section>
-          {canSignIn && <Section title={t('Hisob')}><AccountPanel /></Section>}
-          <Section title={t('Sozlamalar')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48 }}>
-              <Text style={{ flex: 1, fontSize: 17, lineHeight: 24, fontWeight: '700' }}>{t('Javob ovozlari')}</Text>
-              <Switch value={sounds} onValueChange={setSounds} accessibilityLabel={t('Javob ovozlari')}
-                trackColor={{ true: theme.success, false: '#A9BA93' }} thumbColor={theme.card} {...(process.env.EXPO_OS === 'web' ? { activeThumbColor: theme.card } : null)} />
-            </View>
-            <LanguageChoice value={language} onPick={setLanguage} />
-            <Push border={theme.line} onPress={() => router.push('/privacy')} accessibilityRole="link" style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 20 }}>
-              <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '900', color: theme.brand }}>{t('Maxfiylik siyosati')}</Text>
-            </Push>
           </Section>
         </View>
       </View>

@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { Icon } from '@/components/icon';
-import { Mascot } from '@/components/mascot';
+import { Kitten, SadKitten } from '@/components/kitten';
 import { Reveal } from '@/components/player/parts';
-import { Button } from '@/components/push';
+import { Button, Push } from '@/components/push';
 import { playEffect } from '@/components/speak';
 import { Text } from '@/components/text';
+import { cheapestFood, isCaredFor, shopItems, starsLeft, thing } from '@/data/cat-home';
+import { metWords } from '@/data/review';
 import { t } from '@/i18n';
+import { useProgress } from '@/state/progress';
 import { theme, tones } from '@/theme';
 
 const pieces = Array.from({ length: 28 }, (_, i) => ({
@@ -37,14 +40,34 @@ function Confetti() {
   );
 }
 
-export function Result({ xp, accuracy, savesMistakes, streak, sounds, onDone, onAgain }: {
-  xp: number; accuracy: number | null; /** Only missed words return in the practice section. */ savesMistakes: boolean; streak: number; sounds: boolean; onDone: () => void; onAgain?: () => void;
+/** What the new stars are good for: food for the hungry kitten, or the next thing for its room. */
+function CatInvite({ onCat }: { onCat: () => void }) {
+  const { progress, stats: { xp, home, reviewSchedule } } = useProgress();
+  const met = metWords(progress, reviewSchedule);
+  const stars = starsLeft(xp, home);
+  const hungry = !isCaredFor(home, 'food') && stars >= cheapestFood(met);
+  const item = shopItems.find(({ key, price }) => met[key] && !home.owned.includes(key) && price <= stars);
+  if (!hungry && !item) return null;
+  return (
+    <Push onPress={onCat} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
+      {hungry || !item ? <SadKitten height={64} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60 }} />}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{hungry || !item ? 'I am hungry.' : thing(item.key).english}</Text>
+        <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{hungry ? t('Yulduzlaringga menga taom ol!') : t('Mushukcha uyiga olasanmi?')}</Text>
+      </View>
+      <Icon name="chevron" size={20} color={theme.brand} />
+    </Push>
+  );
+}
+
+export function Result({ xp, accuracy, streak, sounds, onDone, onAgain, onCat, next, enough }: {
+  xp: number; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
 }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   useEffect(() => { if (sounds) playEffect('finish'); }, [sounds]);
   const facts = [
-    { icon: 'star' as const, value: `+${xp}`, label: 'XP' },
+    { icon: 'star' as const, value: `+${xp}`, label: t('Yulduzlar') },
     ...(accuracy === null ? [] : [{ icon: 'goal' as const, value: `${accuracy}%`, label: t('Aniqlik') }]),
     { icon: 'flame' as const, value: String(streak), label: t('Ketma-ket kun') },
   ];
@@ -52,10 +75,10 @@ export function Result({ xp, accuracy, savesMistakes, streak, sounds, onDone, on
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 18) }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 22, padding: 20 }}>
-        <Mascot size={height < 700 ? 170 : 230} happy />
+        <View style={{ marginTop: 30 }}><Kitten height={height < 700 ? 140 : 180} mood={enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: 33, lineHeight: 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-          {savesMistakes && accuracy !== null && accuracy < 100 && <Text style={{ fontSize: 17, lineHeight: 24, color: theme.muted, textAlign: 'center' }}>{t('Xato qilgan so‘zlaring mashq bo‘limida kutib turadi.')}</Text>}
+          {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 30, rowGap: 12 }}>
           {facts.map((fact, index) => (
@@ -70,9 +93,13 @@ export function Result({ xp, accuracy, savesMistakes, streak, sounds, onDone, on
             </Reveal>
           ))}
         </View>
+        <CatInvite onCat={onCat} />
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20, gap: 10 }}>
-        <Button label={t('Davom etish')} onPress={onDone} />
+        {/* After enough new lessons, resting comes first; going on stays possible. */}
+        {enough && <Button label={t('Bugunga yetarli')} onPress={onDone} />}
+        {next && <Button label={t('Keyingi dars: {title}', { title: next.title })} look={enough ? 'quiet' : 'main'} onPress={next.open} />}
+        {!enough && <Button label={next ? t('Bosh sahifaga') : t('Davom etish')} look={next ? 'quiet' : 'main'} onPress={onDone} />}
         {onAgain && <Button label={t('Yana bir marta')} look="quiet" onPress={onAgain} />}
       </View>
       <Confetti />

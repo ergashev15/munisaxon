@@ -39,7 +39,7 @@ export const conversations: Conversation[] = [
     ], answer: 'I like red apples.',
   },
   {
-    id: 'school', age: '9-11', title: 'Maktabda', coverKey: 'school:Pencil',
+    id: 'school', age: '9-12', title: 'Maktabda', coverKey: 'school:Pencil',
     lines: [
       { speaker: 'Mushukcha', english: 'I have a pencil.', uzbek: 'Menda qalam bor.' },
       { speaker: 'Do‘st', english: 'Can I have a pencil, please?', uzbek: 'Iltimos, menga qalam bera olasanmi?' },
@@ -52,7 +52,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, here you are!',
   },
   {
-    id: 'weather', age: '9-11', title: 'Ob-havo', coverKey: 'weather:Sunny',
+    id: 'weather', age: '9-12', title: 'Ob-havo', coverKey: 'weather:Sunny',
     lines: [
       { speaker: 'Do‘st', english: 'What is the weather like today?', uzbek: 'Bugun ob-havo qanday?' },
       { speaker: 'Mushukcha', english: 'Look! The sun is shining.', uzbek: 'Qara! Quyosh charaqlayapti.' },
@@ -73,12 +73,12 @@ export const conversations: Conversation[] = [
     prompt: 'Mushukcha kimni tanishtirdi?',
     choices: [
       { english: 'This is my mother.', uzbek: 'Bu mening onam.' },
-      { english: 'This is my brother.', uzbek: 'Bu mening akam yoki ukam.' },
+      { english: 'This is my brother.', uzbek: 'Bu mening akam.' },
       { english: 'This is my friend.', uzbek: 'Bu mening do‘stim.' },
     ], answer: 'This is my mother.',
   },
   {
-    id: 'directions', age: '9-11', title: 'Yo‘l so‘rash', coverKey: 'places:Library',
+    id: 'directions', age: '9-12', title: 'Yo‘l so‘rash', coverKey: 'places:Library',
     lines: [
       { speaker: 'Mushukcha', english: 'Excuse me, where is the library?', uzbek: 'Kechirasiz, kutubxona qayerda?' },
       { speaker: 'Do‘st', english: 'It is next to the museum.', uzbek: 'U muzeyning yonida.' },
@@ -92,7 +92,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, take bus number five.',
   },
   {
-    id: 'cafe', age: '12-15', title: 'Kafeda', coverKey: 'food:Sandwich',
+    id: 'cafe', age: '9-12', title: 'Kafeda', coverKey: 'food:Sandwich',
     lines: [
       { speaker: 'Do‘st', english: 'Hi! What would you like to order?', uzbek: 'Salom! Nima buyurtma qilasiz?' },
       { speaker: 'Mushukcha', english: 'I would like a cheese sandwich, please.', uzbek: 'Pishloqli sendvich bersangiz.' },
@@ -106,7 +106,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Just a glass of water, please.',
   },
   {
-    id: 'weekend', age: '12-15', title: 'Dam olish rejasi', coverKey: 'days:Weekend',
+    id: 'weekend', age: '9-12', title: 'Dam olish rejasi', coverKey: 'days:Weekend',
     lines: [
       { speaker: 'Mushukcha', english: 'Are you doing anything this weekend?', uzbek: 'Dam olish kunlari biror rejang bormi?' },
       { speaker: 'Do‘st', english: 'Not really. Do you have an idea?', uzbek: 'Uncha emas. Biror taklifing bormi?' },
@@ -118,20 +118,6 @@ export const conversations: Conversation[] = [
       { english: 'Sorry, I can’t. I am busy.', uzbek: 'Uzr, borolmayman. Bandman.' },
       { english: 'The museum was built long ago.', uzbek: 'Muzey ancha oldin qurilgan.' },
     ], answer: 'That sounds great! What time shall we meet?',
-  },
-  {
-    id: 'airport', age: '12-15', title: 'Aeroportda', coverKey: 'transport:Plane',
-    lines: [
-      { speaker: 'Do‘st', english: 'Good morning. May I see your passport?', uzbek: 'Xayrli tong. Pasportingizni ko‘rsam maylimi?' },
-      { speaker: 'Mushukcha', english: 'Of course. Here it is.', uzbek: 'Albatta. Mana.' },
-      { speaker: 'Do‘st', english: 'How many bags do you have?', uzbek: 'Nechta sumkangiz bor?' },
-    ],
-    prompt: 'Mushukcha nima deb javob beradi?',
-    choices: [
-      { english: 'I have one suitcase and a backpack.', uzbek: 'Bitta jomadon va bitta ryukzagim bor.' },
-      { english: 'I have been here for two hours.', uzbek: 'Bu yerda ikki soatdan beri turibman.' },
-      { english: 'My bag was very expensive.', uzbek: 'Sumkam juda qimmat edi.' },
-    ], answer: 'I have one suitcase and a backpack.',
   },
   {
     id: 'toy', age: '6-8', title: 'Yo‘qolgan to‘p', coverKey: 'things:Ball',
@@ -147,7 +133,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Thanks! You are a good friend.',
   },
   {
-    id: 'birthday', age: '9-11', title: 'Tug‘ilgan kun', coverKey: 'food:Cake',
+    id: 'birthday', age: '9-12', title: 'Tug‘ilgan kun', coverKey: 'food:Cake',
     lines: [
       { speaker: 'Do‘st', english: 'When is your birthday?', uzbek: 'Tug‘ilgan kuning qachon?' },
       { speaker: 'Mushukcha', english: 'It is on Saturday. Can you come to my party?', uzbek: 'Shanba kuni. Bayramimga kela olasanmi?' },
@@ -160,18 +146,60 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, I can! What time does it start?',
   },
   {
-    id: 'doctor', age: '12-15', title: 'Shifokor qabulida', coverKey: 'jobs:Doctor',
+    id: 'snack', age: '6-8', title: 'Och qoldim', coverKey: 'food:Sandwich',
     lines: [
-      { speaker: 'Do‘st', english: 'What seems to be the problem?', uzbek: 'Nima bezovta qilyapti?' },
-      { speaker: 'Mushukcha', english: 'I have had a headache since yesterday.', uzbek: 'Kechadan beri boshim og‘riyapti.' },
-      { speaker: 'Do‘st', english: 'Have you taken any medicine?', uzbek: 'Biror dori ichdingizmi?' },
+      { speaker: 'Do‘st', english: 'I am hungry.', uzbek: 'Qornim och.' },
+      { speaker: 'Mushukcha', english: 'Do you like cheese?', uzbek: 'Pishloqni yoqtirasanmi?' },
+      { speaker: 'Do‘st', english: 'Yes, I do!', uzbek: 'Ha, yoqtiraman!' },
     ],
-    prompt: 'Eng mos javobni tanla.',
+    prompt: 'Mushukcha endi nima deydi?',
     choices: [
-      { english: 'No, I haven’t taken anything yet.', uzbek: 'Yo‘q, hali hech narsa ichmadim.' },
-      { english: 'Yes, I am going to school.', uzbek: 'Ha, maktabga ketyapman.' },
-      { english: 'The doctor was very kind.', uzbek: 'Shifokor juda mehribon edi.' },
-    ], answer: 'No, I haven’t taken anything yet.',
+      { english: 'Here is a cheese sandwich.', uzbek: 'Mana pishloqli sendvich.' },
+      { english: 'The sky is blue.', uzbek: 'Osmon ko‘k.' },
+      { english: 'I am six years old.', uzbek: 'Men olti yoshdaman.' },
+    ], answer: 'Here is a cheese sandwich.',
+  },
+  {
+    id: 'pet', age: '6-8', title: 'Mening itim', coverKey: 'animals:Dog',
+    lines: [
+      { speaker: 'Mushukcha', english: 'Is this your dog?', uzbek: 'Bu sening itingmi?' },
+      { speaker: 'Do‘st', english: 'Yes, his name is Rex.', uzbek: 'Ha, uning ismi Reks.' },
+      { speaker: 'Mushukcha', english: 'What can he do?', uzbek: 'U nima qila oladi?' },
+    ],
+    prompt: 'Do‘st qanday javob beradi?',
+    choices: [
+      { english: 'He can jump high.', uzbek: 'U baland sakray oladi.' },
+      { english: 'It is on the table.', uzbek: 'U stol ustida.' },
+      { english: 'I like red apples.', uzbek: 'Men qizil olmalarni yoqtiraman.' },
+    ], answer: 'He can jump high.',
+  },
+  {
+    id: 'shop', age: '9-12', title: 'Do‘konda', coverKey: 'things:Book',
+    lines: [
+      { speaker: 'Do‘st', english: 'Hello, I want to buy a notebook.', uzbek: 'Salom, daftar sotib olmoqchiman.' },
+      { speaker: 'Mushukcha', english: 'What colour do you like?', uzbek: 'Qaysi rangni yoqtirasan?' },
+      { speaker: 'Do‘st', english: 'Blue, please. How much is it?', uzbek: 'Ko‘k, iltimos. Qancha turadi?' },
+    ],
+    prompt: 'Mushukcha qanday javob beradi?',
+    choices: [
+      { english: 'It is two dollars.', uzbek: 'Ikki dollar.' },
+      { english: 'It is Tuesday.', uzbek: 'Bugun seshanba.' },
+      { english: 'It is under the chair.', uzbek: 'U stul tagida.' },
+    ], answer: 'It is two dollars.',
+  },
+  {
+    id: 'sports-club', age: '9-12', title: 'Sport to‘garagi', coverKey: 'sports:Basketball',
+    lines: [
+      { speaker: 'Mushukcha', english: 'What do you do after school?', uzbek: 'Maktabdan keyin nima qilasan?' },
+      { speaker: 'Do‘st', english: 'I play basketball on Tuesday and Friday.', uzbek: 'Seshanba va juma kunlari basketbol o‘ynayman.' },
+      { speaker: 'Mushukcha', english: 'Can I come with you?', uzbek: 'Sen bilan borsam bo‘ladimi?' },
+    ],
+    prompt: 'Do‘st qanday javob beradi?',
+    choices: [
+      { english: 'Of course! Bring your sports shoes.', uzbek: 'Albatta! Sport poyabzalingni olib kel.' },
+      { english: 'My brother is ten.', uzbek: 'Ukam o‘n yoshda.' },
+      { english: 'It was cold yesterday.', uzbek: 'Kecha sovuq edi.' },
+    ], answer: 'Of course! Bring your sports shoes.',
   },
 ];
 
@@ -184,6 +212,7 @@ export type Story = {
   questions: { prompt: string; choices: string[]; answer: string }[];
 };
 
+/** The last eight are Aesop’s fables (public domain), told again in short sentences for each age. */
 export const stories: Story[] = [
   {
     id: 'market', age: '6-8', title: 'Bozordagi mevalar', coverKey: 'places:Market',
@@ -222,7 +251,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'lost-dog', age: '9-11', title: 'Yo‘qolgan it', coverKey: 'animals:Dog',
+    id: 'lost-dog', age: '9-12', title: 'Yo‘qolgan it', coverKey: 'animals:Dog',
     lines: [
       { english: 'Aziz finds a small dog near the school.', uzbek: 'Aziz maktab yonida kichkina itni topib oladi.', imageKey: 'animals:Dog' },
       { english: 'The dog is cold and hungry.', uzbek: 'It sovqotgan va och.', imageKey: 'weather:Cold' },
@@ -236,7 +265,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'first-concert', age: '9-11', title: 'Birinchi konsert', coverKey: 'music:Guitar',
+    id: 'first-concert', age: '9-12', title: 'Birinchi konsert', coverKey: 'music:Guitar',
     lines: [
       { english: 'Lola plays the guitar every evening.', uzbek: 'Lola har oqshom gitara chaladi.', imageKey: 'music:Guitar' },
       { english: 'On Saturday there is a concert at school.', uzbek: 'Shanba kuni maktabda konsert bor.', imageKey: 'days:Saturday' },
@@ -247,36 +276,6 @@ export const stories: Story[] = [
       { prompt: 'Lola qaysi asbobni chaladi?', choices: ['Gitara', 'Pianino', 'Baraban'], answer: 'Gitara' },
       { prompt: 'Konsert qaysi kuni?', choices: ['Shanba', 'Dushanba', 'Juma'], answer: 'Shanba' },
       { prompt: 'Lola boshida o‘zini qanday his qildi?', choices: ['Qo‘rqdi', 'Jahli chiqdi', 'Uyqusi keldi'], answer: 'Qo‘rqdi' },
-    ],
-  },
-  {
-    id: 'silk-road', age: '12-15', title: 'Registondagi kun', coverKey: 'places:Museum',
-    lines: [
-      { english: 'Last spring Madina travelled to Samarkand with her class.', uzbek: 'O‘tgan bahorda Madina sinfi bilan Samarqandga bordi.', imageKey: 'transport:Train' },
-      { english: 'They took an early train and arrived before noon.', uzbek: 'Ular ertalabki poyezdga chiqib, tushgacha yetib kelishdi.', imageKey: 'things:Clock' },
-      { english: 'The blue tiles of Registan were brighter than in the photos.', uzbek: 'Registonning ko‘k koshinlari suratdagidan yorqinroq edi.', imageKey: 'hobbies:Photography' },
-      { english: 'A guide explained that traders had met here for centuries.', uzbek: 'Gid savdogarlar bu yerda asrlar davomida uchrashganini aytdi.', imageKey: 'places:Market' },
-      { english: 'Madina decided to write about the trip in English.', uzbek: 'Madina safar haqida ingliz tilida yozishga qaror qildi.', imageKey: 'actions:Write' },
-    ],
-    questions: [
-      { prompt: 'How did the class travel?', choices: ['By train', 'By plane', 'By bus'], answer: 'By train' },
-      { prompt: 'What did Madina think about the tiles?', choices: ['They were brighter than in the photos', 'They were too old', 'They were red'], answer: 'They were brighter than in the photos' },
-      { prompt: 'What did she decide to do?', choices: ['Write about the trip', 'Become a trader', 'Stay in Samarkand'], answer: 'Write about the trip' },
-    ],
-  },
-  {
-    id: 'phone-free', age: '12-15', title: 'Telefonsiz bir kun', coverKey: 'things:Phone',
-    lines: [
-      { english: 'Jasur spent five hours a day on his phone.', uzbek: 'Jasur kuniga besh soatini telefonda o‘tkazardi.', imageKey: 'things:Phone' },
-      { english: 'One day the battery died, and he couldn’t find the charger.', uzbek: 'Bir kuni batareya tugadi, u zaryadlovchini topa olmadi.', imageKey: 'feelings:Surprised' },
-      { english: 'At first he was bored, so he went outside.', uzbek: 'Avvaliga zerikdi va tashqariga chiqdi.', imageKey: 'places:Park' },
-      { english: 'He played basketball and met two new friends.', uzbek: 'U basketbol o‘ynadi va ikki yangi do‘st orttirdi.', imageKey: 'sports:Basketball' },
-      { english: 'Now he leaves his phone at home every Sunday.', uzbek: 'Endi u har yakshanba telefonini uyda qoldiradi.', imageKey: 'days:Sunday' },
-    ],
-    questions: [
-      { prompt: 'Why did Jasur stop using his phone that day?', choices: ['The battery died', 'His mother took it', 'He sold it'], answer: 'The battery died' },
-      { prompt: 'What did he do outside?', choices: ['Played basketball', 'Went swimming', 'Bought a charger'], answer: 'Played basketball' },
-      { prompt: 'What does he do every Sunday now?', choices: ['Leaves his phone at home', 'Watches films', 'Plays phone games'], answer: 'Leaves his phone at home' },
     ],
   },
   {
@@ -293,7 +292,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'snow-day', age: '9-11', title: 'Qorli kun', coverKey: 'weather:Snowy',
+    id: 'snow-day', age: '9-12', title: 'Qorli kun', coverKey: 'weather:Snowy',
     lines: [
       { english: 'It was cold on Monday morning.', uzbek: 'Dushanba ertalab havo sovuq edi.', imageKey: 'weather:Cold' },
       { english: 'There was a lot of snow, and the bus was late.', uzbek: 'Qor ko‘p yoqqan, avtobus kechikkan edi.', imageKey: 'transport:Bus' },
@@ -307,18 +306,223 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'young-inventor', age: '12-15', title: 'Yosh ixtirochi', coverKey: 'things:Key',
+    id: 'birthday-cake', age: '6-8', title: 'Tug‘ilgan kun torti', coverKey: 'food:Cake',
     lines: [
-      { english: 'Dilnoza’s grandfather often lost his keys.', uzbek: 'Dilnozaning bobosi kalitlarini tez-tez yo‘qotardi.', imageKey: 'family:Grandfather' },
-      { english: 'She decided to build a small device that could find them.', uzbek: 'U ularni topadigan kichik qurilma yasashga qaror qildi.', imageKey: 'things:Key' },
-      { english: 'Her first three models didn’t work, but she didn’t give up.', uzbek: 'Dastlabki uchta modeli ishlamadi, lekin u taslim bo‘lmadi.', imageKey: 'feelings:Tired' },
-      { english: 'The fourth one made a sound when you clapped.', uzbek: 'To‘rtinchisi qarsak chalinganda ovoz chiqardi.', imageKey: 'music:Microphone' },
-      { english: 'Now her invention is used by many older people.', uzbek: 'Endi uning ixtirosidan ko‘p keksalar foydalanadi.', imageKey: 'family:Grandmother' },
+      { english: 'Today is Mimi’s birthday.', uzbek: 'Bugun Mimining tug‘ilgan kuni.', imageKey: 'feelings:Happy' },
+      { english: 'Her mother makes a big cake.', uzbek: 'Onasi katta tort tayyorlaydi.', imageKey: 'food:Cake' },
+      { english: 'There are six cherries on the cake.', uzbek: 'Tortda oltita gilos bor.', imageKey: 'fruits:Cherry' },
+      { english: 'Mimi gives the cake to her friends.', uzbek: 'Mimi do‘stlariga tort beradi.', imageKey: 'family:Friend' },
     ],
     questions: [
-      { prompt: 'Why did Dilnoza build the device?', choices: ['To help her grandfather', 'To win money', 'To play music'], answer: 'To help her grandfather' },
-      { prompt: 'How many models did not work?', choices: ['Three', 'One', 'Four'], answer: 'Three' },
-      { prompt: 'What made the device sound?', choices: ['Clapping', 'A phone call', 'A key'], answer: 'Clapping' },
+      { prompt: 'Bugun nima bayram?', choices: ['Tug‘ilgan kun', 'Yangi yil', 'Navro‘z'], answer: 'Tug‘ilgan kun' },
+      { prompt: 'Tortda nechta gilos bor?', choices: ['Oltita', 'Ikkita', 'O‘nta'], answer: 'Oltita' },
+    ],
+  },
+  {
+    id: 'lost-hat', age: '6-8', title: 'Shlyapa qayerda?', coverKey: 'clothes:Hat',
+    lines: [
+      { english: 'Mimi can’t find her blue hat.', uzbek: 'Mimi ko‘k shlyapasini topa olmayapti.', imageKey: 'clothes:Hat' },
+      { english: 'It is not under the bed.', uzbek: 'U karavot tagida emas.', imageKey: 'home:Bed' },
+      { english: 'It is not on the table.', uzbek: 'U stol ustida ham emas.', imageKey: 'home:Table' },
+      { english: 'Look! The hat is on the dog!', uzbek: 'Qara! Shlyapa itning boshida!', imageKey: 'animals:Dog' },
+    ],
+    questions: [
+      { prompt: 'Mimi nimani qidirdi?', choices: ['Shlyapasini', 'To‘pini', 'Kitobini'], answer: 'Shlyapasini' },
+      { prompt: 'Shlyapa kimda edi?', choices: ['Itda', 'Qushda', 'Onasida'], answer: 'Itda' },
+    ],
+  },
+  {
+    id: 'rainy-day', age: '6-8', title: 'Yomg‘irli kun', coverKey: 'weather:Rainy',
+    lines: [
+      { english: 'It is rainy today.', uzbek: 'Bugun havo yomg‘irli.', imageKey: 'weather:Rainy' },
+      { english: 'Mimi can’t go to the park.', uzbek: 'Mimi bog‘ga bora olmaydi.', imageKey: 'places:Park' },
+      { english: 'She reads a book at home.', uzbek: 'U uyda kitob o‘qiydi.', imageKey: 'things:Book' },
+      { english: 'Now the sun is out!', uzbek: 'Mana, quyosh chiqdi!', imageKey: 'nature:Sun' },
+    ],
+    questions: [
+      { prompt: 'Bugun ob-havo qanday edi?', choices: ['Yomg‘irli', 'Qorli', 'Shamolli'], answer: 'Yomg‘irli' },
+      { prompt: 'Mimi uyda nima qildi?', choices: ['Kitob o‘qidi', 'Uxladi', 'Tort yedi'], answer: 'Kitob o‘qidi' },
+    ],
+  },
+  {
+    id: 'school-garden', age: '9-12', title: 'Maktab bog‘i', coverKey: 'vegetables:Carrot',
+    lines: [
+      { english: 'Our class has a small garden behind the school.', uzbek: 'Sinfimizning maktab orqasida kichik bog‘i bor.', imageKey: 'nature:Tree' },
+      { english: 'On Monday we put the carrot seeds in the ground.', uzbek: 'Dushanba kuni yerga sabzi urug‘ini ekdik.', imageKey: 'vegetables:Carrot' },
+      { english: 'Every day one student gives them water.', uzbek: 'Har kuni bitta o‘quvchi ularni sug‘oradi.', imageKey: 'weather:Rainy' },
+      { english: 'After three months the carrots were big and orange.', uzbek: 'Uch oydan keyin sabzilar katta va to‘q sariq bo‘ldi.', imageKey: 'feelings:Surprised' },
+      { english: 'We made soup for the whole school.', uzbek: 'Biz butun maktabga sho‘rva pishirdik.', imageKey: 'food:Soup' },
+    ],
+    questions: [
+      { prompt: 'Bolalar nima ekishdi?', choices: ['Sabzi', 'Pomidorlar', 'Gullar'], answer: 'Sabzi' },
+      { prompt: 'Sabzilar qancha vaqtda o‘sdi?', choices: ['Uch oyda', 'Uch kunda', 'Bir yilda'], answer: 'Uch oyda' },
+      { prompt: 'Sabzidan nima tayyorlashdi?', choices: ['Sho‘rva', 'Tort', 'Sharbat'], answer: 'Sho‘rva' },
+    ],
+  },
+  {
+    id: 'big-match', age: '9-12', title: 'Katta o‘yin', coverKey: 'sports:Football',
+    lines: [
+      { english: 'Today our team plays an important match.', uzbek: 'Bugun jamoamiz muhim o‘yin o‘ynaydi.', imageKey: 'sports:Football' },
+      { english: 'Jasur is the smallest boy in the team, but he is very fast.', uzbek: 'Jasur jamoadagi eng kichkina bola, lekin u juda tez.', imageKey: 'sports:Running' },
+      { english: 'In the last minute he gets the ball and runs.', uzbek: 'Oxirgi daqiqada u to‘pni oladi va yuguradi.', imageKey: 'things:Clock' },
+      { english: 'Goal! Everybody shouts his name.', uzbek: 'Gol! Hamma uning ismini aytib qichqiradi.', imageKey: 'feelings:Excited' },
+      { english: 'After the match he is tired but very happy.', uzbek: 'O‘yindan keyin u charchagan, lekin juda xursand.', imageKey: 'feelings:Happy' },
+    ],
+    questions: [
+      { prompt: 'Jasur qanday bola?', choices: ['Kichkina, lekin tez', 'Katta va kuchli', 'Baland, lekin sekin'], answer: 'Kichkina, lekin tez' },
+      { prompt: 'U golni qachon urdi?', choices: ['Oxirgi daqiqada', 'O‘yin boshida', 'Tanaffusda'], answer: 'Oxirgi daqiqada' },
+      { prompt: 'O‘yindan keyin u o‘zini qanday his qildi?', choices: ['Charchagan, lekin xursand edi', 'U xafa edi', 'Jahli chiqqan edi'], answer: 'Charchagan, lekin xursand edi' },
+    ],
+  },
+  {
+    id: 'night-train', age: '9-12', title: 'Tungi poyezd', coverKey: 'transport:Train',
+    lines: [
+      { english: 'Laylo and her father are on the train to Khiva.', uzbek: 'Laylo otasi bilan Xivaga ketayotgan poyezdda.', imageKey: 'transport:Train' },
+      { english: 'It is night, and she can see many stars.', uzbek: 'Tun, u ko‘p yulduzlarni ko‘ryapti.', imageKey: 'nature:Star' },
+      { english: 'An old woman gives them warm bread and tea.', uzbek: 'Bir keksa ayol ularga issiq non va choy beradi.', imageKey: 'food:Bread' },
+      { english: 'Laylo sleeps, and in the morning they are in Khiva.', uzbek: 'Laylo uxlaydi, ertalab esa ular Xivada bo‘ladi.', imageKey: 'nature:Sun' },
+      { english: 'The old city is more beautiful than in the pictures.', uzbek: 'Eski shahar rasmlardagidan ham chiroyli.', imageKey: 'places:Museum' },
+    ],
+    questions: [
+      { prompt: 'Laylo kim bilan sayohat qildi?', choices: ['Otasi bilan', 'Buvisi bilan', 'Sinfi bilan'], answer: 'Otasi bilan' },
+      { prompt: 'Keksa ayol ularga nima berdi?', choices: ['Non va choy', 'Meva', 'Shirinlik'], answer: 'Non va choy' },
+      { prompt: 'Ular Xivaga qachon yetib bordi?', choices: ['Ertasi kuni ertalab', 'Shu kuni kechqurun', 'Tushda'], answer: 'Ertasi kuni ertalab' },
+    ],
+  },
+  {
+    id: 'cooking-contest', age: '9-12', title: 'Oshpazlar bellashuvi', coverKey: 'jobs:Chef',
+    lines: [
+      { english: 'Madina entered a cooking contest at her school.', uzbek: 'Madina maktabidagi pazandalik tanlovida qatnashdi.', imageKey: 'jobs:Chef' },
+      { english: 'She wanted to make her grandmother’s soup.', uzbek: 'U buvisining sho‘rvasini pishirmoqchi edi.', imageKey: 'food:Soup' },
+      { english: 'Ten minutes before the end she dropped the pot.', uzbek: 'Tugashiga o‘n daqiqa qolganda u qozonni tushirib yubordi.', imageKey: 'things:Clock' },
+      { english: 'She didn’t cry, she took bread, cheese and tomatoes.', uzbek: 'U yig‘lamadi, non, pishloq va pomidor oldi.', imageKey: 'food:Cheese' },
+      { english: 'Her simple sandwich won the second prize.', uzbek: 'Uning oddiy sendvichi ikkinchi o‘rinni oldi.', imageKey: 'food:Sandwich' },
+      { english: 'The judges said, “You never gave up.”', uzbek: 'Hakamlar: «Sen taslim bo‘lmading», deyishdi.', imageKey: 'feelings:Happy' },
+    ],
+    questions: [
+      { prompt: 'What did Madina want to cook first?', choices: ['Her grandmother’s soup', 'A sandwich', 'A cake'], answer: 'Her grandmother’s soup' },
+      { prompt: 'What happened ten minutes before the end?', choices: ['She dropped the pot', 'She won a prize', 'She went home'], answer: 'She dropped the pot' },
+      { prompt: 'Why did the judges like her?', choices: ['She didn’t give up', 'She was the oldest', 'She cooked the most food'], answer: 'She didn’t give up' },
+    ],
+  },
+  {
+    id: 'lion-mouse', age: '6-8', title: 'Sher va sichqon', coverKey: 'animals:Lion',
+    lines: [
+      { english: 'A big lion catches a little mouse.', uzbek: 'Katta sher kichkina sichqonni tutib oladi.', imageKey: 'animals:Lion' },
+      { english: 'The mouse says, “Please let me go!”', uzbek: 'Sichqon: «Iltimos, qo‘yib yubor!» deydi.', imageKey: 'feelings:Scared' },
+      { english: 'The lion is kind and lets the mouse go.', uzbek: 'Sher mehribon, u sichqonni qo‘yib yuboradi.', imageKey: 'feelings:Happy' },
+      { english: 'One day the lion can’t walk. He is in a net.', uzbek: 'Bir kuni sher yura olmaydi. U to‘rga tushgan.', imageKey: 'feelings:Sad' },
+      { english: 'The little mouse cuts the net, and they are friends.', uzbek: 'Kichkina sichqon to‘rni kesadi, ular do‘st bo‘ladi.', imageKey: 'family:Friend' },
+    ],
+    questions: [
+      { prompt: 'Sher kimni tutib oldi?', choices: ['Sichqonni', 'Quyonni', 'Qushni'], answer: 'Sichqonni' },
+      { prompt: 'Sherga kim yordam berdi?', choices: ['Kichkina sichqon', 'Katta ayiq', 'Oq qo‘y'], answer: 'Kichkina sichqon' },
+    ],
+  },
+  {
+    id: 'rabbit-turtle', age: '6-8', title: 'Quyon va toshbaqa', coverKey: 'animals:Rabbit',
+    lines: [
+      { english: 'The rabbit is fast. The turtle is slow.', uzbek: 'Quyon tez. Toshbaqa sekin.', imageKey: 'animals:Rabbit' },
+      { english: 'They run to the big tree.', uzbek: 'Ular katta daraxtgacha yugurishadi.', imageKey: 'nature:Tree' },
+      { english: 'The rabbit sleeps under a flower.', uzbek: 'Quyon gul tagida uxlab qoladi.', imageKey: 'feelings:Sleepy' },
+      { english: 'The turtle walks and walks. She is first!', uzbek: 'Toshbaqa yuradi, yuradi. U birinchi keladi!', imageKey: 'sea:Turtle' },
+    ],
+    questions: [
+      { prompt: 'Kim uxlab qoldi?', choices: ['Quyon', 'Toshbaqa', 'It'], answer: 'Quyon' },
+      { prompt: 'Kim birinchi keldi?', choices: ['Toshbaqa', 'Quyon', 'Mushuk'], answer: 'Toshbaqa' },
+    ],
+  },
+  {
+    id: 'clever-bird', age: '9-12', title: 'Aqlli qush', coverKey: 'animals:Bird',
+    lines: [
+      { english: 'It was a hot summer day, and a bird was very thirsty.', uzbek: 'Issiq yoz kuni edi, bir qush juda chanqagan edi.', imageKey: 'weather:Hot' },
+      { english: 'She found a tall jug with a little water in it.', uzbek: 'U ichida ozgina suvi bor baland ko‘za topdi.', imageKey: 'animals:Bird' },
+      { english: 'The water was too low for her.', uzbek: 'Suv juda pastda edi, u yeta olmadi.', imageKey: 'feelings:Sad' },
+      { english: 'She put small stones into the jug, one after another.', uzbek: 'U ko‘zaga birin-ketin kichik toshlar tashladi.', imageKey: 'nature:Mountain' },
+      { english: 'The water came up, and the clever bird drank it.', uzbek: 'Suv ko‘tarildi va aqlli qush uni ichdi.', imageKey: 'feelings:Happy' },
+    ],
+    questions: [
+      { prompt: 'Qush nimani xohlardi?', choices: ['Suv ichishni', 'Uxlashni', 'Uchishni'], answer: 'Suv ichishni' },
+      { prompt: 'U ko‘zaga nima tashladi?', choices: ['Kichik toshlar', 'Barglar', 'Mevalar'], answer: 'Kichik toshlar' },
+      { prompt: 'Nega suv ko‘tarildi?', choices: ['Toshlar sababli', 'Yomg‘ir yog‘di', 'Qush suv quydi'], answer: 'Toshlar sababli' },
+    ],
+  },
+  {
+    id: 'ant-grasshopper', age: '9-12', title: 'Chumoli va chigirtka', coverKey: 'insects:Ant',
+    lines: [
+      { english: 'All summer the grasshopper sang and danced.', uzbek: 'Chigirtka butun yoz kuylab, raqsga tushdi.', imageKey: 'insects:Grasshopper' },
+      { english: 'The ant carried food to her house every day.', uzbek: 'Chumoli har kuni uyiga ovqat tashidi.', imageKey: 'insects:Ant' },
+      { english: 'Then winter came, and there was snow everywhere.', uzbek: 'Keyin qish keldi, hamma yoq qor bo‘ldi.', imageKey: 'weather:Snowy' },
+      { english: 'The grasshopper was cold and had no food.', uzbek: 'Chigirtka sovqotdi, ovqati ham yo‘q edi.', imageKey: 'weather:Cold' },
+      { english: 'The ant gave him some bread and said, “Next summer we will work together.”', uzbek: 'Chumoli unga non berib: «Kelasi yozda birga ishlaymiz», dedi.', imageKey: 'food:Bread' },
+    ],
+    questions: [
+      { prompt: 'Yozda chigirtka nima qildi?', choices: ['Kuyladi va raqsga tushdi', 'Ovqat tashidi', 'Uy qurdi'], answer: 'Kuyladi va raqsga tushdi' },
+      { prompt: 'Qishda chigirtkaga nima yetmadi?', choices: ['Ovqat', 'Suv', 'Do‘stlar'], answer: 'Ovqat' },
+      { prompt: 'Chumoli nima qildi?', choices: ['Unga non berdi', 'Eshikni yopdi', 'Uxlab qoldi'], answer: 'Unga non berdi' },
+    ],
+  },
+  {
+    id: 'wind-sun', age: '9-12', title: 'Shamol va quyosh', coverKey: 'weather:Windy',
+    lines: [
+      { english: 'The wind and the sun saw a man in a long coat.', uzbek: 'Shamol va quyosh uzun palto kiygan odamni ko‘rdi.', imageKey: 'clothes:Coat' },
+      { english: '“I am stronger than you,” said the wind.', uzbek: '«Men sendan kuchliroqman», dedi shamol.', imageKey: 'weather:Windy' },
+      { english: 'The wind blew hard, but the man held his coat.', uzbek: 'Shamol qattiq esdi, lekin odam paltosini ushlab oldi.', imageKey: 'weather:Cold' },
+      { english: 'Then the sun smiled, and the day became warm.', uzbek: 'Keyin quyosh jilmaydi, kun isib ketdi.', imageKey: 'nature:Sun' },
+      { english: 'The man took off his coat, and the wind went away.', uzbek: 'Odam paltosini yechdi, shamol esa ketib qoldi.', imageKey: 'weather:Sunny' },
+    ],
+    questions: [
+      { prompt: 'Odam nima kiygan edi?', choices: ['Uzun palto', 'Qizil shlyapa', 'Oq ko‘ylak'], answer: 'Uzun palto' },
+      { prompt: 'Shamol esganda odam nima qildi?', choices: ['Paltosini ushladi', 'Paltosini yechdi', 'Uyga kirdi'], answer: 'Paltosini ushladi' },
+      { prompt: 'Kim yutdi?', choices: ['Quyosh', 'Shamol', 'Hech kim'], answer: 'Quyosh' },
+    ],
+  },
+  {
+    id: 'boy-wolf', age: '9-12', title: 'Yolg‘onchi cho‘pon', coverKey: 'farm:Sheep',
+    lines: [
+      { english: 'A boy looked after the sheep of his village.', uzbek: 'Bir bola qishlog‘ining qo‘ylarini boqardi.', imageKey: 'farm:Sheep' },
+      { english: 'He was bored, so he shouted, “A wolf! A wolf!”', uzbek: 'U zerikib: «Bo‘ri! Bo‘ri!» deb qichqirdi.', imageKey: 'music:Microphone' },
+      { english: 'Everybody ran to help him, but there was no wolf.', uzbek: 'Hamma yordamga yugurdi, lekin bo‘ri yo‘q edi.', imageKey: 'sports:Running' },
+      { english: 'He laughed and did the same thing the next day.', uzbek: 'U kuldi va ertasi kuni yana shunday qildi.', imageKey: 'feelings:Happy' },
+      { english: 'Then a real wolf came, and he shouted again.', uzbek: 'Keyin haqiqiy bo‘ri keldi, u yana qichqirdi.', imageKey: 'feelings:Scared' },
+      { english: 'This time nobody believed him, and nobody came.', uzbek: 'Bu safar unga hech kim ishonmadi, hech kim kelmadi.', imageKey: 'feelings:Sad' },
+    ],
+    questions: [
+      { prompt: 'Why did the boy shout the first time?', choices: ['He was bored', 'He saw a wolf', 'He was hungry'], answer: 'He was bored' },
+      { prompt: 'What did the people do the first time?', choices: ['They ran to help', 'They laughed', 'They stayed at home'], answer: 'They ran to help' },
+      { prompt: 'Why did nobody come in the end?', choices: ['They didn’t believe him', 'They were asleep', 'They were afraid of the wolf'], answer: 'They didn’t believe him' },
+    ],
+  },
+  {
+    id: 'golden-egg', age: '9-12', title: 'Oltin tuxum', coverKey: 'food:Egg',
+    lines: [
+      { english: 'A poor farmer had a very unusual goose.', uzbek: 'Bir kambag‘al dehqonning juda g‘alati g‘ozi bor edi.', imageKey: 'jobs:Farmer' },
+      { english: 'Every morning there was a golden egg under it.', uzbek: 'Har kuni ertalab uning tagida bitta oltin tuxum bo‘lardi.', imageKey: 'food:Egg' },
+      { english: 'The farmer became rich, but he wanted more.', uzbek: 'Dehqon boyib ketdi, lekin ko‘proq narsa xohladi.', imageKey: 'feelings:Excited' },
+      { english: '“If I sell the goose to the king, I will get a lot of money today,” he thought.', uzbek: '«G‘ozni shohga sotsam, bugunoq ko‘p pul olaman», deb o‘yladi u.', imageKey: 'places:Market' },
+      { english: 'In the king’s house the goose never made a golden egg again.', uzbek: 'Shohning uyida g‘oz boshqa hech qachon oltin tuxum qo‘ymadi.', imageKey: 'things:House' },
+      { english: 'The farmer spent all his money and had nothing left.', uzbek: 'Dehqon hamma pulini sarfladi va hech vaqosi qolmadi.', imageKey: 'feelings:Sad' },
+    ],
+    questions: [
+      { prompt: 'What was special about the goose?', choices: ['It made golden eggs', 'It could speak', 'It was very big'], answer: 'It made golden eggs' },
+      { prompt: 'Why did the farmer sell the goose?', choices: ['He wanted more money', 'He was ill', 'He didn’t like birds'], answer: 'He wanted more money' },
+      { prompt: 'What did the farmer have at the end?', choices: ['Nothing', 'A new goose', 'A big house'], answer: 'Nothing' },
+    ],
+  },
+  {
+    id: 'bear-friends', age: '9-12', title: 'Ikki do‘st va ayiq', coverKey: 'animals:Bear',
+    lines: [
+      { english: 'Two friends were walking through a forest when they saw a bear.', uzbek: 'Ikki do‘st o‘rmonda ketayotib, ayiqni ko‘rib qoldi.', imageKey: 'animals:Bear' },
+      { english: 'One of them climbed a tree and didn’t help his friend.', uzbek: 'Bittasi daraxtga chiqib oldi va do‘stiga yordam bermadi.', imageKey: 'nature:Tree' },
+      { english: 'The other lay down on the ground and didn’t move.', uzbek: 'Ikkinchisi yerga yotib, qimirlamay turdi.', imageKey: 'feelings:Scared' },
+      { english: 'The bear smelled his face and slowly walked away.', uzbek: 'Ayiq uning yuzini hidladi va sekin ketib qoldi.', imageKey: 'body:Nose' },
+      { english: '“What did the bear tell you?” asked the first friend.', uzbek: '«Ayiq senga nima dedi?» deb so‘radi birinchi do‘sti.', imageKey: 'body:Ear' },
+      { english: '“It said that a real friend doesn’t run away.”', uzbek: '«Haqiqiy do‘st qochib ketmaydi, dedi».', imageKey: 'family:Friend' },
+    ],
+    questions: [
+      { prompt: 'Where did the first friend go?', choices: ['Up a tree', 'Into a river', 'Back home'], answer: 'Up a tree' },
+      { prompt: 'What did the second friend do?', choices: ['He didn’t move', 'He ran away', 'He shouted'], answer: 'He didn’t move' },
+      { prompt: 'What does the story teach us?', choices: ['Real friends help each other', 'Bears can talk', 'Trees are dangerous'], answer: 'Real friends help each other' },
     ],
   },
 ];

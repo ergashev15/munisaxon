@@ -1,4 +1,4 @@
-/** `definition` is a simple English explanation, used by the 12–15 path for words without a picture. */
+/** `definition` is a simple English explanation, for words without a picture. */
 export type Word = { english: string; uzbek: string; color: string; definition?: string };
 export type Lesson = { id: string; title: string; color: string; words: Word[] };
 
@@ -40,6 +40,19 @@ export const lessons: Lesson[] = [
       { english: 'Six', uzbek: 'Olti', color: '#4FAD83' },
       { english: 'Seven', uzbek: 'Yetti', color: '#4FAD83' },
       { english: 'Eight', uzbek: 'Sakkiz', color: '#4FAD83' },
+    ],
+  },
+  {
+    id: 'more', title: 'Sonlar va ranglar', color: '#DDF3E9',
+    words: [
+      { english: 'Nine', uzbek: 'To‘qqiz', color: '#4FAD83' },
+      { english: 'Ten', uzbek: 'O‘n', color: '#4FAD83' },
+      { english: 'Eleven', uzbek: 'O‘n bir', color: '#4FAD83' },
+      { english: 'Twelve', uzbek: 'O‘n ikki', color: '#4FAD83' },
+      { english: 'White', uzbek: 'Oq', color: '#C9CFC4' },
+      { english: 'Brown', uzbek: 'Jigarrang', color: '#94613D' },
+      { english: 'Grey', uzbek: 'Kulrang', color: '#9AA0A6' },
+      { english: 'Gold', uzbek: 'Tilla rang', color: '#D9A521' },
     ],
   },
   {
@@ -394,58 +407,6 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'technology', title: 'Texnologiya', color: '#E3EBFB',
-    words: [
-      { english: 'Password', uzbek: 'Parol', color: '#E3EBFB', definition: 'A secret word that opens your account.' },
-      { english: 'Screen', uzbek: 'Ekran', color: '#E3EBFB', definition: 'The part of a phone or computer that you look at.' },
-      { english: 'Keyboard', uzbek: 'Klaviatura', color: '#E3EBFB', definition: 'You press its keys to write on a computer.' },
-      { english: 'Download', uzbek: 'Yuklab olish', color: '#E3EBFB', definition: 'To copy a file from the internet to your device.' },
-      { english: 'Battery', uzbek: 'Batareya', color: '#E3EBFB', definition: 'It gives power to your phone.' },
-      { english: 'Search', uzbek: 'Qidirish', color: '#E3EBFB', definition: 'To look for information.' },
-      { english: 'Message', uzbek: 'Xabar', color: '#E3EBFB', definition: 'A short text that you send to someone.' },
-      { english: 'Website', uzbek: 'Veb-sayt', color: '#E3EBFB', definition: 'A group of pages on the internet.' },
-    ],
-  },
-  {
-    id: 'travel', title: 'Sayohat', color: '#FDEBD6',
-    words: [
-      { english: 'Passport', uzbek: 'Pasport', color: '#FDEBD6', definition: 'A document you need to visit another country.' },
-      { english: 'Ticket', uzbek: 'Chipta', color: '#FDEBD6', definition: 'You buy it before you get on a train.' },
-      { english: 'Luggage', uzbek: 'Yuk', color: '#FDEBD6', definition: 'The bags you take on a trip.' },
-      { english: 'Airport', uzbek: 'Aeroport', color: '#FDEBD6', definition: 'A place where planes take off and land.' },
-      { english: 'Hotel', uzbek: 'Mehmonxona', color: '#FDEBD6', definition: 'A building where travellers sleep.' },
-      { english: 'Map', uzbek: 'Xarita', color: '#FDEBD6', definition: 'A picture that shows roads and cities.' },
-      { english: 'Border', uzbek: 'Chegara', color: '#FDEBD6', definition: 'A line between two countries.' },
-      { english: 'Journey', uzbek: 'Safar', color: '#FDEBD6', definition: 'A long trip from one place to another.' },
-    ],
-  },
-  {
-    id: 'environment', title: 'Atrof-muhit', color: '#E2F3E3',
-    words: [
-      { english: 'Pollution', uzbek: 'Ifloslanish', color: '#E2F3E3', definition: 'Dirty air, water or land.' },
-      { english: 'Recycle', uzbek: 'Qayta ishlash', color: '#E2F3E3', definition: 'To use old paper or plastic to make new things.' },
-      { english: 'Forest', uzbek: 'O‘rmon', color: '#E2F3E3', definition: 'A large area with many trees.' },
-      { english: 'Climate', uzbek: 'Iqlim', color: '#E2F3E3', definition: 'The usual weather of a place over many years.' },
-      { english: 'Energy', uzbek: 'Energiya', color: '#E2F3E3', definition: 'Power that makes light and heat.' },
-      { english: 'Waste', uzbek: 'Chiqindi', color: '#E2F3E3', definition: 'Things that people throw away.' },
-      { english: 'Drought', uzbek: 'Qurg‘oqchilik', color: '#E2F3E3', definition: 'A long time without rain.' },
-      { english: 'Protect', uzbek: 'Himoya qilish', color: '#E2F3E3', definition: 'To keep something safe.' },
-    ],
-  },
-  {
-    id: 'character', title: 'Fe’l-atvor', color: '#FBE4EA',
-    words: [
-      { english: 'Honest', uzbek: 'Rostgo‘y', color: '#FBE4EA', definition: 'Always tells the truth.' },
-      { english: 'Brave', uzbek: 'Jasur', color: '#FBE4EA', definition: 'Not afraid of danger.' },
-      { english: 'Lazy', uzbek: 'Dangasa', color: '#FBE4EA', definition: 'Does not like to work.' },
-      { english: 'Polite', uzbek: 'Xushmuomala', color: '#FBE4EA', definition: 'Speaks to people with respect.' },
-      { english: 'Curious', uzbek: 'Qiziquvchan', color: '#FBE4EA', definition: 'Wants to know and learn new things.' },
-      { english: 'Generous', uzbek: 'Saxiy', color: '#FBE4EA', definition: 'Happy to share with other people.' },
-      { english: 'Patient', uzbek: 'Sabrli', color: '#FBE4EA', definition: 'Can wait without getting angry.' },
-      { english: 'Creative', uzbek: 'Ijodkor', color: '#FBE4EA', definition: 'Has many new and interesting ideas.' },
-    ],
-  },
-  {
     id: 'subjects', title: 'Maktab fanlari', color: '#D9E8F7',
     words: [
       { english: 'Maths', uzbek: 'Matematika', color: '#D9E8F7', definition: 'You learn about numbers.' },
@@ -485,55 +446,29 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'health', title: 'Sog‘liq', color: '#FFE3CC',
+    id: 'cooking', title: 'Oshxonada', color: '#DDEAF5',
     words: [
-      { english: 'Healthy', uzbek: 'Sog‘lom', color: '#FFE3CC', definition: 'Strong and not ill.' },
-      { english: 'Medicine', uzbek: 'Dori', color: '#FFE3CC', definition: 'You take it when you are ill.' },
-      { english: 'Headache', uzbek: 'Bosh og‘rig‘i', color: '#FFE3CC', definition: 'A pain in your head.' },
-      { english: 'Exercise', uzbek: 'Jismoniy mashq', color: '#FFE3CC', definition: 'You do it to keep your body strong.' },
-      { english: 'Injury', uzbek: 'Jarohat', color: '#FFE3CC', definition: 'Damage to your body.' },
-      { english: 'Fever', uzbek: 'Isitma', color: '#FFE3CC', definition: 'When your body is too hot.' },
-      { english: 'Rest', uzbek: 'Dam', color: '#FFE3CC', definition: 'Time when you relax and do nothing.' },
-      { english: 'Diet', uzbek: 'Ovqatlanish tartibi', color: '#FFE3CC', definition: 'The food that you usually eat.' },
+      { english: 'Recipe', uzbek: 'Retsept', color: '#5B8DB8', definition: 'A text that tells you how to cook something.' },
+      { english: 'Ingredient', uzbek: 'Masalliq', color: '#5B8DB8', definition: 'One of the foods you need to make a dish.' },
+      { english: 'Boil', uzbek: 'Qaynatmoq', color: '#5B8DB8', definition: 'To heat water until it is very hot and moves.' },
+      { english: 'Fry', uzbek: 'Qovurmoq', color: '#5B8DB8', definition: 'To cook in hot oil.' },
+      { english: 'Bake', uzbek: 'Tandir yoki pechda pishirmoq', color: '#5B8DB8', definition: 'To cook bread or cakes in an oven.' },
+      { english: 'Slice', uzbek: 'To‘g‘ramoq', color: '#5B8DB8', definition: 'To cut food into thin pieces.' },
+      { english: 'Taste', uzbek: 'Tatib ko‘rmoq', color: '#5B8DB8', definition: 'To try a little food in your mouth.' },
+      { english: 'Spicy', uzbek: 'Achchiq', color: '#5B8DB8', definition: 'With a hot, strong taste, like pepper.' },
     ],
   },
   {
-    id: 'money', title: 'Pul va xaridlar', color: '#EFEDB9',
+    id: 'city', title: 'Shahar hayoti', color: '#DDEAF5',
     words: [
-      { english: 'Price', uzbek: 'Narx', color: '#EFEDB9', definition: 'How much something costs.' },
-      { english: 'Cheap', uzbek: 'Arzon', color: '#EFEDB9', definition: 'It does not cost much.' },
-      { english: 'Expensive', uzbek: 'Qimmat', color: '#EFEDB9', definition: 'It costs a lot of money.' },
-      { english: 'Discount', uzbek: 'Chegirma', color: '#EFEDB9', definition: 'When the price becomes lower.' },
-      { english: 'Customer', uzbek: 'Xaridor', color: '#EFEDB9', definition: 'A person who buys things.' },
-      { english: 'Receipt', uzbek: 'Chek', color: '#EFEDB9', definition: 'The paper you get after you pay.' },
-      { english: 'Save', uzbek: 'Jamg‘armoq', color: '#EFEDB9', definition: 'To keep money for the future.' },
-      { english: 'Spend', uzbek: 'Sarflamoq', color: '#EFEDB9', definition: 'To use money to buy things.' },
-    ],
-  },
-  {
-    id: 'media', title: 'Axborot va media', color: '#D9E8F7',
-    words: [
-      { english: 'News', uzbek: 'Yangiliklar', color: '#D9E8F7', definition: 'Information about what is happening now.' },
-      { english: 'Journalist', uzbek: 'Jurnalist', color: '#D9E8F7', definition: 'A person who writes for a newspaper.' },
-      { english: 'Article', uzbek: 'Maqola', color: '#D9E8F7', definition: 'A text in a newspaper or magazine.' },
-      { english: 'Interview', uzbek: 'Intervyu', color: '#D9E8F7', definition: 'A talk where one person asks questions.' },
-      { english: 'Opinion', uzbek: 'Fikr', color: '#D9E8F7', definition: 'What you think about something.' },
-      { english: 'Fact', uzbek: 'Fakt', color: '#D9E8F7', definition: 'Something that is true.' },
-      { english: 'Audience', uzbek: 'Tomoshabinlar', color: '#D9E8F7', definition: 'The people who watch a show.' },
-      { english: 'Advertisement', uzbek: 'Reklama', color: '#D9E8F7', definition: 'It tries to make you buy something.' },
-    ],
-  },
-  {
-    id: 'future-study', title: 'Ta’lim va kelajak', color: '#D8EBDD',
-    words: [
-      { english: 'University', uzbek: 'Universitet', color: '#D8EBDD', definition: 'You can study there after school.' },
-      { english: 'Degree', uzbek: 'Ilmiy daraja', color: '#D8EBDD', definition: 'You get it when you finish university.' },
-      { english: 'Skill', uzbek: 'Ko‘nikma', color: '#D8EBDD', definition: 'Something that you can do well.' },
-      { english: 'Goal', uzbek: 'Maqsad', color: '#D8EBDD', definition: 'Something that you want to achieve.' },
-      { english: 'Knowledge', uzbek: 'Bilim', color: '#D8EBDD', definition: 'What you know about things.' },
-      { english: 'Success', uzbek: 'Muvaffaqiyat', color: '#D8EBDD', definition: 'When you achieve what you wanted.' },
-      { english: 'Scholarship', uzbek: 'Stipendiya', color: '#D8EBDD', definition: 'Money that helps a good student to study.' },
-      { english: 'Career', uzbek: 'Kasbiy yo‘l', color: '#D8EBDD', definition: 'The jobs you do during your life.' },
+      { english: 'Traffic', uzbek: 'Yo‘l harakati', color: '#5B8DB8', definition: 'All the cars that are on the road.' },
+      { english: 'Crowded', uzbek: 'Gavjum', color: '#5B8DB8', definition: 'Full of people.' },
+      { english: 'Pavement', uzbek: 'Yo‘lak', color: '#5B8DB8', definition: 'The part of the road for people who walk.' },
+      { english: 'Neighbour', uzbek: 'Qo‘shni', color: '#5B8DB8', definition: 'A person who lives next to you.' },
+      { english: 'Building', uzbek: 'Bino', color: '#5B8DB8', definition: 'A thing with walls and a roof.' },
+      { english: 'Bridge', uzbek: 'Ko‘prik', color: '#5B8DB8', definition: 'It takes you over a river.' },
+      { english: 'Corner', uzbek: 'Burchak', color: '#5B8DB8', definition: 'The place where two streets meet.' },
+      { english: 'Suburb', uzbek: 'Shahar cheti', color: '#5B8DB8', definition: 'A place with houses outside the centre of a city.' },
     ],
   },
 ];

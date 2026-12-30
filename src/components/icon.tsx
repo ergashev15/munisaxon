@@ -2,7 +2,7 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { theme } from '@/theme';
 
 type IconName = 'arrow' | 'chevron' | 'speaker' | 'check' | 'play' | 'grid' | 'list' |
-  'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat';
+  'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat' | 'gear' | 'person' | 'bell';
 
 export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; size?: number; color?: string }) {
   return (
@@ -18,6 +18,7 @@ export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; s
           <Circle cx={12} cy={10} r={5} />
           <Path d="M2.8 26v-1.5c0-4.1 4.4-6.5 9.2-6.5s9.2 2.4 9.2 6.5V26M22 5.8a4.6 4.6 0 0 1 0 8.8m2 4q5.2 1.4 5.2 6.4v1" />
         </G>}
+        {name === 'bell' && <Path strokeWidth={2.3} d="M16 4a8 8 0 0 0-8 8c0 7-3 9-3 11h22c0-2-3-4-3-11a8 8 0 0 0-8-8Zm-3 23q3 3 6 0" />}
         {name === 'calendar' && <G strokeWidth={2.3}>
           <Rect x={4} y={6} width={24} height={22} rx={5} />
           <Path d="M10 3v6m12-6v6M4 13h24m-17 7 3 3 6-6" />
@@ -61,6 +62,12 @@ export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; s
         </G>}
         {name === 'letters' && <Path d="m3 25 6.500-17L16 25M5.300 19.500h8.400M28 14.500V25m0-5.200a5 5.200 0 1 1-10 0 5 5.200 0 0 1 10 0Z" />}
         {name === 'eye' && <G><Path d="M3 16q5.500-8.500 13-8.500T29 16q-5.500 8.500-13 8.500T3 16Z" /><Circle cx={16} cy={16} r={3.800} /></G>}
+        {name === 'person' && <G strokeWidth={2.6}><Circle cx={16} cy={10.5} r={6} /><Path d="M4.5 28v-1c0-5 5.300-7.500 11.500-7.500S27.500 22 27.500 27v1" /></G>}
+        {name === 'gear' && <G strokeWidth={2.6}>
+          <Circle cx={16} cy={16} r={8.500} />
+          <Circle cx={16} cy={16} r={3} />
+          <Path d="M16 3.500v4m0 17v4M3.500 16h4m17 0h4M7.200 7.200l2.800 2.800m12 12 2.800 2.800m0-17.600L22 10M10 22l-2.800 2.800" />
+        </G>}
         {name === 'repeat' && <Path d="M6 14.500A10.500 10.500 0 0 1 25 10m1-6v6.500h-6.500M26 17.500A10.500 10.500 0 0 1 7 22m-1 6v-6.500h6.500" />}
       </G>
     </Svg>

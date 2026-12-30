@@ -1,14 +1,19 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
+import { AccountRow } from '@/components/account';
 import { Bar } from '@/components/daily-goal';
+import { Icon } from '@/components/icon';
+import { MascotFace } from '@/components/mascot';
+import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { curriculum, isNodeDone, pathNodes } from '@/data/curriculum';
+import { curriculum, isNodeDone, mainNodes, ownNodes, pathNodes } from '@/data/curriculum';
 import type { AgeGroup } from '@/data/ages';
 import { lessons } from '@/data/lessons';
 import { t } from '@/i18n';
-import { useProgress } from '@/state/progress';
-import { theme } from '@/theme';
+import { currentStreak, useProgress } from '@/state/progress';
+import { theme, ui } from '@/theme';
 
 const emblems = {
   paw: <>
@@ -71,19 +76,35 @@ function Medal({ symbol, tint, size }: { symbol: keyof typeof emblems; tint: str
 
 type Badge = { symbol: keyof typeof emblems; tint: string; title: string; detail: string; value: number; goal: number };
 
-export default function RewardsScreen() {
-  const { progress, stats, ageGroup } = useProgress();
-  const { available } = usePageLayout();
+function Fact({ icon, value, label, single }: { icon: 'flame' | 'star' | 'letters' | 'check'; value: number | string; label: string; single: boolean }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexGrow: 1, flexBasis: single ? '100%' : '45%', minWidth: 0, gap: 4, backgroundColor: theme.card, borderRadius: 16, borderWidth: 2, borderColor: theme.line, padding: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name={icon} size={22} color={theme.brand} />
+        <Text style={{ flex: 1, minWidth: 0, ...ui.type.metric, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{value}</Text>
+      </View>
+      <Text style={{ ...ui.type.label, color: theme.muted }}>{label}</Text>
+    </View>
+  );
+}
+
+/** The learner's own page: who they are, what they have done and the badges. */
+export default function ProfileScreen() {
+  const { progress, stats, age, ageGroup, start, account, canSignIn } = useProgress();
+  const { available, insets, fontScale } = usePageLayout();
   const wide = available >= 760;
-  const nodes = pathNodes(ageGroup);
+  const single = available / fontScale < 250;
+  // The introductory units are not needed for the last badge.
+  const nodes = mainNodes(ageGroup);
+  const own = ownNodes(ageGroup, start[ageGroup], { progress, stats });
   // Lessons of every age path count, so a badge that was earned stays after the age is changed.
   const finished = (Object.keys(curriculum) as AgeGroup[]).map((group) => {
     const all = pathNodes(group);
     const ids = all.filter((node) => isNodeDone(node, { progress, stats })).map((node) => node.id);
-    return { group, ids, whole: ids.length === all.length };
+    return { group, ids, whole: mainNodes(group).every((node) => ids.includes(node.id)) };
   });
   const done = new Set(finished.flatMap((path) => path.ids)).size;
-  const onPath = finished.some((path) => path.whole) ? nodes.length : finished.find((path) => path.group === ageGroup)!.ids.length;
+  const onPath = finished.some((path) => path.whole) ? nodes.length : nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
   const perfect = stats.perfect || lessons.some((lesson) => progress[lesson.id] === lesson.words.length);
   const pairs = Object.keys(stats.matched).length + (stats.games['game-pairs'] ?? 0);
   const badges: Badge[] = [
@@ -100,29 +121,56 @@ export default function RewardsScreen() {
   ];
   const earned = badges.filter((badge) => badge.value >= badge.goal).length;
 
+  const pathDone = own.filter((node) => isNodeDone(node, { progress, stats })).length;
+
   return (
-    <Screen title={t('Yutuqlarim')} detail={t('{b} ta nishondan {a} tasi ochildi.', { a: earned, b: badges.length })}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 40, rowGap: 4 }}>
-        {badges.map((badge) => {
-          const { symbol, tint, title, detail, value, goal } = badge;
-          const open = value >= goal;
-          return (
-            <View key={title} accessible accessibilityLabel={`${t(title)}. ${t(detail)}. ${Math.min(value, goal)}/${goal}`} style={{
-              width: wide ? '46%' : '100%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 16,
-              paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: theme.line,
-            }}>
-              <View style={{ opacity: open ? 1 : 0.45 }}><Medal symbol={symbol} tint={open ? tint : '#D3E0BF'} size={78} /></View>
-              <View style={{ flex: 1, gap: 5 }}>
-                <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{t(title)}</Text>
-                <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{t(detail)}</Text>
-                {!open && goal > 1 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <Screen contentContainerStyle={{ paddingTop: !account && canSignIn ? 12 : insets.top + 12 }}>
+      <View style={{ backgroundColor: theme.brand, borderRadius: 20, padding: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: theme.action, alignItems: 'center', justifyContent: 'center' }}><MascotFace size={42} /></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text accessibilityRole="header" style={{ ...ui.type.section, fontWeight: '800', color: theme.card }}>{account?.name ?? t('Mening profilim')}</Text>
+            <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.card }}>{t('{n} yosh', { n: age ?? '' })}</Text>
+          </View>
+          <Push onPress={() => router.push('/settings')} accessibilityLabel={t('Sozlamalar')} radius={14} outer={{ alignSelf: 'flex-start' }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="gear" size={23} color={theme.brand} />
+          </Push>
+        </View>
+      </View>
+
+      {canSignIn && account && <AccountRow />}
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Fact single={single} icon="flame" value={currentStreak(stats)} label={t('Ketma-ket kunlar')} />
+        <Fact single={single} icon="star" value={stats.xp} label={t('Jami XP')} />
+        <Fact single={single} icon="letters" value={Object.keys(stats.reviewSchedule).length} label={t('O‘rganilgan so‘zlar')} />
+        <Fact single={single} icon="check" value={`${pathDone}/${own.length}`} label={t('Tugatilgan darslar')} />
+      </View>
+
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+          <Text accessibilityRole="header" style={{ flex: 1, ...ui.type.section, fontWeight: '800' }}>{t('Yutuqlarim')}</Text>
+          <Text accessibilityLabel={t('{b} ta nishondan {a} tasi ochildi.', { a: earned, b: badges.length })} style={{ fontSize: 17, lineHeight: 24, fontWeight: '900', color: theme.muted }}>{earned}/{badges.length}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {badges.map(({ symbol, tint, title, detail, value, goal }) => {
+            const open = value >= goal;
+            return (
+              <View key={title} accessible accessibilityLabel={`${t(title)}. ${t(detail)}. ${Math.min(value, goal)}/${goal}`} style={{
+                flexGrow: 1, flexBasis: single ? '100%' : wide ? '18%' : '45%', minWidth: 0, alignItems: 'center', gap: 6, padding: 12,
+                borderRadius: 18, borderWidth: 2, borderColor: open ? theme.actionEdge : theme.line, backgroundColor: open ? theme.actionSoft : theme.card,
+              }}>
+                <View style={{ opacity: open ? 1 : 0.5 }}><Medal symbol={symbol} tint={open ? tint : '#D3E0BF'} size={56} /></View>
+                <Text style={{ alignSelf: 'stretch', fontSize: 16, lineHeight: 22, fontWeight: '800', textAlign: 'center' }}>{t(title)}</Text>
+                <Text style={{ alignSelf: 'stretch', flexGrow: 1, ...ui.type.label, textAlign: 'center', color: theme.muted }}>{t(detail)}</Text>
+                {!open && goal > 1 && <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                   <View style={{ flex: 1 }}><Bar value={value / goal} /></View>
-                  <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: '800', color: theme.muted }}>{value}/{goal}</Text>
+                  <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '800', color: theme.muted }}>{value}/{goal}</Text>
                 </View>}
               </View>
-            </View>
-          );
-        })}
+            );
+          })}
+        </View>
       </View>
     </Screen>
   );

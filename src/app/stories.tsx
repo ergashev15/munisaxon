@@ -10,7 +10,7 @@ const open = (id: string) => router.push({ pathname: '/lesson/[id]', params: { i
 export default function StoriesScreen() {
   const { stats, ageGroup } = useProgress();
   return (
-    <Screen title={t('Hikoyalar va suhbatlar')} detail={t('Tingla, o‘qi va savollarga javob ber.')}>
+    <Screen title={t('Hikoyalar va suhbatlar')}>
       <TileGroup title={t('Hikoyalar')}>
         {stories.filter((item) => item.age === ageGroup).map((item) => (
           <Tile key={item.id} imageKey={item.coverKey} title={t(item.title)} detail={t('{n} ta gap', { n: item.lines.length })} done={stats.stories[item.id]} onPress={() => open(`story-${item.id}`)} />

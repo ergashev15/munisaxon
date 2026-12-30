@@ -49,7 +49,7 @@ export function Mascot({ size = 180, happy = false }: { size?: number; happy?: b
 }
 
 export function MascotFace({ size }: { size: number }) {
-  // The head fills x 134–494 and y 66–352 of the 640 × 585 drawing.
+  // The head fills x 134-494 and y 66-352 of the 640 × 585 drawing.
   const scale = size / 360;
   return (
     <View style={{ width: size, height: 286 * scale, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

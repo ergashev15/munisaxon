@@ -31,11 +31,13 @@ LEAD = 'Please listen to this word.'
 
 def collect():
     texts = []
-    for name in ('lessons.ts', 'phrases.ts', 'conversations.ts', 'games.ts'):
+    for name in ('lessons.ts', 'phrases.ts', 'sentences.ts', 'conversations.ts', 'games.ts'):
         source = (DATA / name).read_text()
         # The answers of the chat game are read aloud too.
         fields = 'english|en|say|definition' + ('|answer' if name == 'games.ts' else '')
         texts += re.findall(rf"\b(?:{fields}): '([^']+)'", source)
+    # The names of the letters and their words.
+    texts += re.findall(r"\b(?:letter|word): '([^']+)'", (DATA / 'alphabet.ts').read_text())
     return list(dict.fromkeys(texts))
 
 

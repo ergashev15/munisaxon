@@ -19,11 +19,11 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
       ]
     },
     "ios": {
+      "buildNumber": "3",
       "bundleIdentifier": "uz.jajjienglish.app",
       "supportsTablet": true,
       "config": {
@@ -61,19 +61,44 @@
           "backgroundColor": "#1B5E43"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/navigation-bar",
+      "expo-image",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#1B5E43",
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
     },
     "icon": "./assets/images/icon.png",
-    "description": "6–15 yoshli o‘quvchilar uchun ingliz tili",
+    "description": "6-12 yoshli o‘quvchilar uchun ingliz tili",
     "primaryColor": "#1B5E43",
     "backgroundColor": "#EDF5D9",
     "locales": {
       "uz": "./locales/uz.json",
       "ru": "./locales/ru.json",
       "en": "./locales/en.json"
+    },
+    "owner": "sureyya_erat",
+    "extra": {
+      "eas": {
+        "projectId": "c3f3bf9d-38d6-4989-986c-c5bf073cb264"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c3f3bf9d-38d6-4989-986c-c5bf073cb264",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }

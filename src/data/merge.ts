@@ -1,3 +1,5 @@
+import type { AgeGroup } from './ages';
+import { emptyHome, type CareId, type CatHome } from './cat-home';
 import type { ReviewSchedule } from './review';
 
 export type Progress = Record<string, number>;
@@ -17,16 +19,28 @@ export type Stats = {
   dialogues: Record<string, boolean>;
   stories: Record<string, boolean>;
   perfect: boolean;
+  /** Lessons finished for the first time on `newDay`. */
+  newDay: string | null;
+  newCount: number;
+  home: CatHome;
 };
 export const initialStats: Stats = {
   xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
   todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false,
+  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, home: emptyHome,
 };
 
+export type Start = Partial<Record<AgeGroup, string>>;
+
 /** Everything that is kept in the account. */
-export type Snapshot = { progress: Progress; stats: Stats; age: number | null };
-export const emptySnapshot: Snapshot = { progress: {}, stats: initialStats, age: null };
+export type Snapshot = {
+  progress: Progress; stats: Stats; age: number | null;
+  /** The lesson each path starts from, by the learner's level. */
+  start: Start;
+  /** Marks of the last saves, only in the saved copy: they tell a device that a save arrived although its answer was lost. */
+  saves?: string[];
+};
+export const emptySnapshot: Snapshot = { progress: {}, stats: initialStats, age: null, start: {} };
 
 const dayNumber = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
@@ -41,6 +55,16 @@ function mergeStreak(a: Stats, b: Stats) {
   const [end, olderEnd] = [dayNumber(newer.lastDay!), dayNumber(older.lastDay!)];
   const [start, olderStart] = [end - newer.streak + 1, olderEnd - older.streak + 1];
   return olderEnd >= start - 1 ? end - Math.min(start, olderStart) + 1 : newer.streak;
+}
+
+/** Everything bought on either device stays; only stars spent since the last sync are added. */
+function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = emptyHome): CatHome {
+  const care = { ...r.care };
+  for (const [id, day] of Object.entries(l.care) as [CareId, string][]) if (day > (care[id] ?? '')) care[id] = day;
+  return {
+    spent: r.spent + Math.max(0, l.spent - b.spent), owned: [...new Set([...r.owned, ...l.owned])], care,
+    careCount: r.careCount + Math.max(0, l.careCount - b.careCount),
+  };
 }
 
 /**
@@ -72,17 +96,27 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
   const todayXp = l.todayDay === r.todayDay
     ? r.todayXp + added(l.todayXp, b.todayDay === l.todayDay ? b.todayXp : 0)
     : todayDay === l.todayDay ? l.todayXp : r.todayXp;
+  const newDay = later(l.newDay, r.newDay);
+  const newCount = l.newDay === r.newDay
+    ? r.newCount + added(l.newCount, b.newDay === l.newDay ? b.newCount : 0)
+    : newDay === l.newDay ? l.newCount : r.newCount;
   const streak = mergeStreak(l, r);
 
+  const start = { ...local.start, ...remote.start };
+  for (const [group, id] of Object.entries(local.start) as [AgeGroup, string][]) if (id !== base.start?.[group]) start[group] = id;
+
+  // The same order of keys as on the device: the two are compared as text.
   return {
     progress,
-    age: local.age !== null && base.age !== null && local.age !== base.age ? local.age : remote.age ?? local.age,
     stats: {
       xp: r.xp + added(l.xp, b.xp),
       streak, bestStreak: Math.max(streak, l.bestStreak, r.bestStreak), lastDay: later(l.lastDay, r.lastDay),
       matched: { ...r.matched, ...l.matched }, games, difficult: [...difficult], todayDay, todayXp,
       practiceDay: later(l.practiceDay, r.practiceDay), reviewCount: r.reviewCount + added(l.reviewCount, b.reviewCount),
-      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect,
+      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount,
+      home: mergeHome(r.home, l.home, b.home),
     },
+    age: local.age !== null && base.age !== null && local.age !== base.age ? local.age : remote.age ?? local.age,
+    start,
   };
 }

@@ -9,7 +9,7 @@ export type PhraseLesson = { id: string; title: string; description: string; pat
 
 /** Sentence and grammar lessons. Every `en` line has a recorded pronunciation (scripts/generate_speech.py). */
 export const phraseLessons: PhraseLesson[] = [
-  // 6–8 yosh
+  // 6-8 yosh
   {
     id: 'g-this-is', title: 'Bu nima?', description: 'Narsalarni ko‘rsatamiz', pattern: 'This is a ...',
     tip: 'Biror narsani ko‘rsatib «Bu ...» demoqchi bo‘lsang, «This is a ...» deb ayt.',
@@ -35,7 +35,7 @@ export const phraseLessons: PhraseLesson[] = [
     tip: '«Menda ... bor» degani «I have a ...» bo‘ladi.',
     items: [
       { en: 'I have a ball.', uz: 'Menda to‘p bor.', gap: 'have', wrong: ['is', 'are'] },
-      { en: 'I have a brother.', uz: 'Mening aka yoki ukam bor.', gap: 'brother', wrong: ['yellow', 'four'] },
+      { en: 'I have a brother.', uz: 'Mening akam bor.', gap: 'brother', wrong: ['yellow', 'four'] },
       { en: 'I have two eyes.', uz: 'Mening ikkita ko‘zim bor.', gap: 'two', wrong: ['cat', 'nose'] },
       { en: 'I have a blue hat.', uz: 'Menda ko‘k shlyapa bor.', gap: 'hat', wrong: ['happy', 'one'] },
     ],
@@ -60,9 +60,9 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'It is a white sheep.', uz: 'Bu oq qo‘y.', gap: 'sheep', wrong: ['pink', 'two'] },
     ],
   },
-  // 9–11 yosh
+  // 9-11 yosh
   {
-    id: 'g-to-be', title: 'am, is, are', description: 'Kim? Qanday? Qayerda?', pattern: 'I am · He is · They are',
+    id: 'g-to-be', title: 'to be', description: 'Kim? Qanday? Qayerda?', pattern: 'I am · He is · They are',
     tip: 'I bilan am, he, she, it bilan is, we, you, they bilan are ishlatiladi.',
     items: [
       { en: 'I am a student.', uz: 'Men o‘quvchiman.', gap: 'am', wrong: ['is', 'are'] },
@@ -112,7 +112,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'I was at home yesterday.', uz: 'Kecha uyda edim.', gap: 'was', wrong: ['am', 'were'] },
       { en: 'We were at the zoo.', uz: 'Biz hayvonot bog‘ida edik.', gap: 'were', wrong: ['was', 'is'] },
       { en: 'The film was funny.', uz: 'Kino kulgili edi.', gap: 'was', wrong: ['were', 'are'] },
-      { en: 'Were you at school on Friday?', uz: 'Juma kuni maktabda edingmi?', gap: 'Were', wrong: ['Was', 'Are'] },
+      { en: 'Were you at school on Friday?', uz: 'Juma kuni maktabda edingmi?', gap: 'Were', wrong: ['Was', 'Is'] },
       { en: 'They were very tired.', uz: 'Ular juda charchagan edi.', gap: 'were', wrong: ['was', 'am'] },
     ],
   },
@@ -138,7 +138,6 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'The lesson is on Tuesday.', uz: 'Dars seshanba kuni.', gap: 'on', wrong: ['in', 'at'] },
     ],
   },
-  // 12–15 yosh
   {
     id: 'g-now', title: 'Hozir nima bo‘lyapti?', description: 'Present Continuous', pattern: 'am / is / are + verb-ing',
     tip: 'Aynan hozir bo‘layotgan ish uchun am, is, are va fe’lning -ing shakli birga keladi.',
@@ -162,17 +161,6 @@ export const phraseLessons: PhraseLesson[] = [
     ],
   },
   {
-    id: 'g-future', title: 'Reja va va’da', description: 'going to va will', pattern: 'am going to ... · will ...',
-    tip: 'Oldindan rejalangan ish uchun going to, shu onda qabul qilingan qaror yoki taxmin uchun will ishlatiladi.',
-    items: [
-      { en: 'I am going to learn programming.', uz: 'Men dasturlashni o‘rganmoqchiman.', gap: 'going', wrong: ['go', 'goes', 'went'] },
-      { en: 'Don’t worry, I will help you.', uz: 'Xavotir olma, senga yordam beraman.', gap: 'will', wrong: ['am', 'did', 'do'] },
-      { en: 'We are going to travel by train.', uz: 'Biz poyezdda sayohat qilmoqchimiz.', gap: 'are', wrong: ['will', 'is', 'do'] },
-      { en: 'It will be sunny tomorrow.', uz: 'Ertaga havo quyoshli bo‘ladi.', gap: 'be', wrong: ['is', 'was', 'being'] },
-      { en: 'Will you come to my party?', uz: 'Bayramimga kelasanmi?', gap: 'Will', wrong: ['Are', 'Did', 'Is'] },
-    ],
-  },
-  {
     id: 'g-compare', title: 'Solishtiramiz', description: 'Comparatives va superlatives', pattern: 'faster than · the fastest',
     tip: 'Qisqa sifatga -er va -est qo‘shiladi. Uzun sifat oldidan more va the most keladi.',
     items: [
@@ -183,94 +171,104 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'It is the tallest building in the city.', uz: 'Bu shahardagi eng baland bino.', gap: 'tallest', wrong: ['taller', 'tall', 'more tall'] },
     ],
   },
+  // 6+
   {
-    id: 'g-modals', title: 'Maslahat va qoida', description: 'should va must', pattern: 'should ... · must ...',
-    tip: 'should maslahat beradi, must qat’iy qoidani bildiradi. Ulardan keyin fe’l o‘zgarmaydi.',
+    id: 'g-he-she', title: 'U xursand', description: 'He va She haqida gapiramiz', pattern: 'He is ... · She is ...',
+    tip: 'O‘g‘il bola haqida «He is ...», qiz bola haqida «She is ...» deymiz.',
     items: [
-      { en: 'You should drink more water.', uz: 'Ko‘proq suv ichishing kerak.', gap: 'should', wrong: ['are', 'did', 'have'] },
-      { en: 'We must protect the forest.', uz: 'Biz o‘rmonni asrashimiz shart.', gap: 'protect', wrong: ['protects', 'protected', 'to protect'] },
-      { en: 'You mustn’t share your password.', uz: 'Parolingni hech kimga aytma.', gap: 'mustn’t', wrong: ['aren’t', 'didn’t', 'haven’t'] },
-      { en: 'Should I call the doctor?', uz: 'Shifokorni chaqiraymi?', gap: 'call', wrong: ['calls', 'called', 'calling'] },
-      { en: 'You shouldn’t be late.', uz: 'Kechikmasliging kerak.', gap: 'be', wrong: ['are', 'is', 'been'] },
+      { en: 'He is my brother.', uz: 'U mening akam.', gap: 'He', wrong: ['She', 'They'] },
+      { en: 'She is my sister.', uz: 'U mening singlim.', gap: 'She', wrong: ['He', 'They'] },
+      { en: 'My father is happy.', uz: 'Otam xursand.', gap: 'is', wrong: ['am', 'are'] },
+      { en: 'My mother is sleepy.', uz: 'Onamning uyqusi kelgan.', gap: 'is', wrong: ['are', 'am'] },
     ],
   },
+  // 6+
   {
-    id: 'g-perfect', title: 'Hayotiy tajriba', description: 'Present Perfect', pattern: 'have / has + been, seen, done',
-    tip: 'Vaqti muhim bo‘lmagan tajriba uchun have yoki has va fe’lning uchinchi shakli keladi.',
+    id: 'g-how-many', title: 'Nechta?', description: 'Bir nechta narsani sanaymiz', pattern: 'one cat · two cats',
+    tip: 'Bittadan ko‘p narsa haqida gapirsang, so‘z oxiriga -s qo‘sh: one cat, two cats.',
     items: [
-      { en: 'I have never seen a whale.', uz: 'Men hech qachon kit ko‘rmaganman.', gap: 'seen', wrong: ['see', 'saw', 'seeing'] },
-      { en: 'She has finished her homework.', uz: 'U uy vazifasini tugatdi.', gap: 'has', wrong: ['have', 'is', 'did'] },
-      { en: 'Have you ever been to London?', uz: 'Hech Londonda bo‘lganmisan?', gap: 'been', wrong: ['be', 'was', 'being'] },
-      { en: 'We have already bought the tickets.', uz: 'Biz chiptalarni allaqachon sotib oldik.', gap: 'bought', wrong: ['buy', 'buys', 'buying'] },
-      { en: 'He hasn’t called me yet.', uz: 'U menga hali qo‘ng‘iroq qilmadi.', gap: 'hasn’t', wrong: ['haven’t', 'didn’t', 'isn’t'] },
+      { en: 'I see two cats.', uz: 'Men ikkita mushukni ko‘ryapman.', gap: 'cats', wrong: ['cat', 'the'] },
+      { en: 'I have three apples.', uz: 'Menda uchta olma bor.', gap: 'apples', wrong: ['apple', 'an'] },
+      { en: 'I see one dog.', uz: 'Men bitta itni ko‘ryapman.', gap: 'dog', wrong: ['dogs', 'are'] },
+      { en: 'We have five balls.', uz: 'Bizda beshta to‘p bor.', gap: 'balls', wrong: ['ball', 'a'] },
     ],
   },
+  // 6+
   {
-    id: 'g-if', title: 'Agar ... bo‘lsa', description: 'First Conditional', pattern: 'If + present, ... will ...',
-    tip: 'if bor qismda hozirgi zamon, natija qismida will ishlatiladi.',
+    id: 'g-i-can', title: 'Men qila olaman', description: 'Nima qila olishingni ayt', pattern: 'I can ...',
+    tip: 'Biror ishni qila olsang, «I can ...» deb ayt.',
     items: [
-      { en: 'If it rains, we will stay at home.', uz: 'Yomg‘ir yog‘sa, uyda qolamiz.', gap: 'rains', wrong: ['rain', 'will rain', 'rained'] },
-      { en: 'If you study, you will pass the exam.', uz: 'O‘qisang, imtihondan o‘tasan.', gap: 'will', wrong: ['are', 'did', 'have'] },
-      { en: 'I will call you if I have time.', uz: 'Vaqtim bo‘lsa, senga qo‘ng‘iroq qilaman.', gap: 'have', wrong: ['will have', 'had', 'has'] },
-      { en: 'If we recycle, we will save energy.', uz: 'Qayta ishlasak, energiyani tejaymiz.', gap: 'save', wrong: ['saves', 'saved', 'saving'] },
-      { en: 'What will you do if you miss the bus?', uz: 'Avtobusga ulgurmasang, nima qilasan?', gap: 'miss', wrong: ['will miss', 'missed', 'missing'] },
+      { en: 'I can jump.', uz: 'Men sakray olaman.', gap: 'can', wrong: ['is', 'are'] },
+      { en: 'I can sing a song.', uz: 'Men qo‘shiq ayta olaman.', gap: 'sing', wrong: ['sings', 'song'] },
+      { en: 'A bird can fly.', uz: 'Qush ucha oladi.', gap: 'fly', wrong: ['flies', 'wing'] },
+      { en: 'I can read this book.', uz: 'Men bu kitobni o‘qiy olaman.', gap: 'read', wrong: ['reads', 'red'] },
     ],
   },
+  // 9+
   {
-    id: 'g-quantity', title: 'Qancha va nechta?', description: 'much, many, some, any', pattern: 'many books · much time',
-    tip: 'Sanaladigan narsalar bilan many, sanalmaydigan narsalar bilan much ishlatiladi. Inkor va so‘roqda any keladi.',
+    id: 'g-my-your', title: 'Kimniki?', description: 'my, your, his, her', pattern: 'my · your · his · her · our · their',
+    tip: 'Narsa kimniki ekanini shu so‘zlar aytadi. O‘g‘il bolaniki his, qiz bolaniki her.',
     items: [
-      { en: 'How many brothers do you have?', uz: 'Nechta aka-ukang bor?', gap: 'many', wrong: ['much', 'any', 'some'] },
-      { en: 'We don’t have much time.', uz: 'Vaqtimiz ko‘p emas.', gap: 'much', wrong: ['many', 'some', 'a'] },
-      { en: 'There isn’t any milk in the fridge.', uz: 'Muzlatkichda sut yo‘q.', gap: 'any', wrong: ['some', 'many', 'no'] },
-      { en: 'I need some advice.', uz: 'Menga maslahat kerak.', gap: 'some', wrong: ['many', 'an', 'any'] },
-      { en: 'How much does this ticket cost?', uz: 'Bu chipta qancha turadi?', gap: 'much', wrong: ['many', 'any', 'long'] },
+      { en: 'My sister is looking for her book.', uz: 'Singlim o‘z kitobini qidiryapti.', gap: 'her', wrong: ['his', 'she'] },
+      { en: 'Tom is looking for his bag.', uz: 'Tom o‘z sumkasini qidiryapti.', gap: 'his', wrong: ['her', 'he'] },
+      { en: 'We love our school.', uz: 'Biz maktabimizni yaxshi ko‘ramiz.', gap: 'our', wrong: ['we', 'us'] },
+      { en: 'What is your name?', uz: 'Isming nima?', gap: 'your', wrong: ['you', 'yours'] },
+      { en: 'They are playing with their dog.', uz: 'Ular o‘z iti bilan o‘ynayapti.', gap: 'their', wrong: ['they', 'them'] },
     ],
   },
+  // 9+
   {
-    id: 'g-used-to', title: 'Ilgari qanday edi?', description: 'used to', pattern: 'used to + verb',
-    tip: 'Ilgari odat bo‘lgan, hozir esa yo‘q ish haqida used to ishlatiladi.',
+    id: 'g-this-these', title: 'Bu va bular', description: 'this, that, these, those', pattern: 'this book · these books',
+    tip: 'Yaqindagi bitta narsa this, ko‘p narsa these. Uzoqdagi bitta narsa that, ko‘p narsa those.',
     items: [
-      { en: 'I used to be afraid of dogs.', uz: 'Ilgari itlardan qo‘rqardim.', gap: 'used', wrong: ['use', 'uses', 'using'] },
-      { en: 'She used to live in Bukhara.', uz: 'U ilgari Buxoroda yashagan.', gap: 'live', wrong: ['lived', 'lives', 'living'] },
-      { en: 'We used to play here every day.', uz: 'Ilgari bu yerda har kuni o‘ynardik.', gap: 'to', wrong: ['for', 'at', 'in'] },
-      { en: 'Did you use to have long hair?', uz: 'Ilgari soching uzun edimi?', gap: 'use', wrong: ['used', 'uses', 'using'] },
-      { en: 'My father used to play the guitar.', uz: 'Otam ilgari gitara chalardi.', gap: 'play', wrong: ['played', 'plays', 'playing'] },
+      { en: 'This apple is sweet.', uz: 'Bu olma shirin.', gap: 'This', wrong: ['These', 'Those'] },
+      { en: 'These shoes are new.', uz: 'Bu poyabzallar yangi.', gap: 'These', wrong: ['This', 'That'] },
+      { en: 'Look at that plane in the sky.', uz: 'Osmondagi anavi samolyotga qara.', gap: 'that', wrong: ['those', 'these'] },
+      { en: 'Those mountains are very high.', uz: 'Anavi tog‘lar juda baland.', gap: 'Those', wrong: ['That', 'This'] },
+      { en: 'Are these your pencils?', uz: 'Bular sening qalamlaringmi?', gap: 'these', wrong: ['this', 'that'] },
     ],
   },
+  // 9+
   {
-    id: 'g-relative', title: 'Kim? Qaysi?', description: 'who, which, where', pattern: 'the girl who · the book which',
-    tip: 'Odam haqida who, narsa haqida which, joy haqida where bilan qo‘shimcha ma’lumot beramiz.',
+    id: 'g-do-you', title: 'Savol beramiz', description: 'do va does', pattern: 'Do you ...? · Does he ...?',
+    tip: 'Savolda I, you, we, they bilan do, he, she, it bilan does turadi. Fe’lga -s qo‘shilmaydi.',
     items: [
-      { en: 'The girl who won the race is my cousin.', uz: 'Poygada g‘olib bo‘lgan qiz mening qarindoshim.', gap: 'who', wrong: ['which', 'where', 'when'] },
-      { en: 'This is the book which I told you about.', uz: 'Bu senga aytgan kitobim.', gap: 'which', wrong: ['who', 'where', 'when'] },
-      { en: 'That is the school where my mother works.', uz: 'Bu onam ishlaydigan maktab.', gap: 'where', wrong: ['who', 'which', 'what'] },
-      { en: 'I like people who tell the truth.', uz: 'Rost gapiradigan odamlarni yoqtiraman.', gap: 'who', wrong: ['which', 'where', 'what'] },
-      { en: 'The phone which I bought is broken.', uz: 'Men sotib olgan telefon buzilgan.', gap: 'which', wrong: ['who', 'where', 'whose'] },
+      { en: 'Do you like ice cream?', uz: 'Muzqaymoqni yoqtirasanmi?', gap: 'Do', wrong: ['Does', 'Are'] },
+      { en: 'Does she speak English?', uz: 'U inglizcha gapiradimi?', gap: 'Does', wrong: ['Do', 'Is'] },
+      { en: 'Does your brother play chess?', uz: 'Akang shaxmat o‘ynaydimi?', gap: 'play', wrong: ['plays', 'playing'] },
+      { en: 'I don’t eat meat.', uz: 'Men go‘sht yemayman.', gap: 'don’t', wrong: ['doesn’t', 'am not'] },
+      { en: 'He doesn’t watch TV.', uz: 'U televizor ko‘rmaydi.', gap: 'doesn’t', wrong: ['don’t', 'isn’t'] },
     ],
   },
+  // 9+
   {
-    id: 'g-passive', title: 'Kim qilgani muhim emas', description: 'Passive Voice', pattern: 'is made · was built',
-    tip: 'Ishni kim qilgani muhim bo‘lmasa, to be va fe’lning uchinchi shakli ishlatiladi.',
+    id: 'g-how-often', title: 'Qanchalik tez-tez?', description: 'always, often, sometimes, never', pattern: 'always · often · sometimes · never',
+    tip: 'always doim, often tez-tez, sometimes ba’zan, never hech qachon degani. Bu so‘z fe’ldan oldin turadi.',
     items: [
-      { en: 'This bread is made at home.', uz: 'Bu non uyda tayyorlanadi.', gap: 'made', wrong: ['make', 'makes', 'making'] },
-      { en: 'The museum was built in 1970.', uz: 'Muzey 1970-yilda qurilgan.', gap: 'was', wrong: ['is', 'were', 'has'] },
-      { en: 'English is spoken in many countries.', uz: 'Ingliz tilida ko‘p mamlakatlarda gaplashiladi.', gap: 'spoken', wrong: ['speak', 'spoke', 'speaking'] },
-      { en: 'The windows were broken last night.', uz: 'Kecha tunda derazalar sindirilgan.', gap: 'were', wrong: ['was', 'is', 'are'] },
-      { en: 'The letters are sent every morning.', uz: 'Xatlar har kuni ertalab jo‘natiladi.', gap: 'sent', wrong: ['send', 'sends', 'sending'] },
+      { en: 'I always brush my teeth at night.', uz: 'Kechqurun doim tishimni yuvaman.', gap: 'always', wrong: ['never', 'sometimes'] },
+      { en: 'We sometimes eat fish.', uz: 'Biz ba’zan baliq yeymiz.', gap: 'sometimes', wrong: ['always', 'never'] },
+      { en: 'She never drinks coffee.', uz: 'U hech qachon kofe ichmaydi.', gap: 'never', wrong: ['always', 'often'] },
+      { en: 'My father often works late.', uz: 'Otam ko‘pincha kechgacha ishlaydi.', gap: 'often', wrong: ['never', 'much'] },
+      { en: 'He is never late for school.', uz: 'U maktabga hech qachon kechikmaydi.', gap: 'never', wrong: ['always', 'often'] },
     ],
   },
+  // 12+
   {
-    id: 'g-second-if', title: 'Agar men ... bo‘lsam', description: 'Second Conditional', pattern: 'If + past, ... would ...',
-    tip: 'Xayoliy vaziyatda if bilan o‘tgan zamon, natijada would ishlatiladi.',
+    id: 'g-have-to', title: 'Qilishim kerak', description: 'have to va don’t have to', pattern: 'have to + verb',
+    tip: 'Biror ishni qilish majbur bo‘lsa have to, shart bo‘lmasa don’t have to ishlatiladi. He, she bilan has to bo‘ladi.',
     items: [
-      { en: 'If I had a million dollars, I would travel.', uz: 'Million dollarim bo‘lsa, sayohat qilardim.', gap: 'had', wrong: ['have', 'has', 'will have'] },
-      { en: 'If I were you, I would say sorry.', uz: 'O‘rningda bo‘lsam, kechirim so‘rardim.', gap: 'would', wrong: ['will', 'am', 'did'] },
-      { en: 'She would help if she knew.', uz: 'Bilganida yordam berardi.', gap: 'knew', wrong: ['knows', 'know', 'will know'] },
-      { en: 'What would you do if you were a teacher?', uz: 'O‘qituvchi bo‘lsang, nima qilarding?', gap: 'were', wrong: ['are', 'be', 'will be'] },
-      { en: 'We would go out if it stopped raining.', uz: 'Yomg‘ir to‘xtasa, tashqariga chiqardik.', gap: 'stopped', wrong: ['stops', 'will stop', 'stopping'] },
+      { en: 'I have to get up early tomorrow.', uz: 'Ertaga erta turishim kerak.', gap: 'have', wrong: ['has', 'must', 'am'] },
+      { en: 'She has to wear a uniform.', uz: 'U forma kiyishi kerak.', gap: 'has', wrong: ['have', 'is', 'must'] },
+      { en: 'You don’t have to pay for children.', uz: 'Bolalar uchun to‘lash shart emas.', gap: 'don’t', wrong: ['doesn’t', 'aren’t', 'not'] },
+      { en: 'Do we have to finish it today?', uz: 'Buni bugun tugatishimiz kerakmi?', gap: 'Do', wrong: ['Does', 'Are', 'Have'] },
+      { en: 'My father had to work on Sunday.', uz: 'Otam yakshanba kuni ishlashiga to‘g‘ri keldi.', gap: 'had', wrong: ['has', 'have', 'was'] },
     ],
   },
+  // 12+
+  // 12+
+  // 12+
+  // 12+
+  // 12+
 ];
 
 export function getPhraseLesson(id: string) {

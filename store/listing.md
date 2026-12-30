@@ -4,94 +4,107 @@ Belgilar soni `python3 scripts/check_store.py` bilan tekshiriladi.
 
 ## Google Play
 
+Play’da o‘zbek tili yo‘q. O‘zbekcha matn asosiy til bo‘lgan **English (United Kingdom)** sahifasiga qo‘yiladi: tili ro‘yxatda yo‘q telefonlarga asosiy til ko‘rsatiladi. Ruscha matn Russian, inglizcha matn English (United States) sahifasiga.
+
 ### uz: nomi (30)
-Jajji English: ingliz tili
+Jajji English
 
 ### uz: qisqa tavsif (80)
-6–15 yosh uchun ingliz tili: rasm, ovoz va o‘yinlar bilan qisqa darslar
+6-12 yosh uchun ingliz tili: alifbo, so‘zlar, talaffuz, o‘yinlar va ertaklar
 
 ### uz: to‘liq tavsif (4000)
-Jajji English 6–15 yoshli maktab o‘quvchilariga ingliz tilini qisqa darslar bilan o‘rgatadi. Bola yoshini tanlaydi va shu yoshga mos yo‘lni oladi.
+Jajji English 6-12 yoshli o‘quvchilarga ingliz tilini qisqa darslar bilan o‘rgatadi. Ingliz alifbosi, so‘zlar, talaffuz, gap tuzish va grammatika: hammasi rasm, ovoz va o‘yinlar bilan. Bola yoshini tanlaydi va shu yoshga mos yo‘lni oladi.
 
-6–8 yosh: rasmlar, talaffuz va juftlash. Bir darsda to‘rtta so‘z.
-9–11 yosh: harflardan so‘z, so‘zlardan gap tuzish, suhbatlar.
-12–15 yosh: inglizcha ta’riflar, zamonlar, hikoyalar va erkin yozish.
+6-8 yosh: ingliz alifbosi, rasmlar, talaffuz va juftlash. Bir darsda to‘rtta yangi so‘z.
+9-12 yosh: harflardan so‘z, so‘zlardan gap tuzish, suhbatlar, hikoyalar, hozirgi va o‘tgan zamon.
 
 Ichida nima bor:
-• 41 ta mavzu va 328 ta so‘z
-• 24 ta grammatika darsi, 12 ta suhbat va 10 ta hikoya
+• 36 ta mavzu, 288 ta inglizcha so‘z va har bir so‘zga gap
+• 23 ta grammatika darsi, 14 ta suhbat va 22 ta hikoya, ular orasida Ezop ertaklari
 • Har bir so‘z va gapning inglizcha talaffuzi
-• Xato qilingan so‘zlarni qayta mashq qilish
+• Mushukcha uyi: darsda yulduz yig‘iladi, mushukcha inglizcha so‘ragan taom olib beriladi va uyi bezatiladi
+• So‘z o‘yinlari va xato qilingan so‘zlarni qayta mashq qilish
 • Kunlik maqsad, ketma-ket kunlar va yutuqlar
 • Ota-onalar uchun natijalar sahifasi
 
-Darslar internetsiz ishlaydi. Reklama, ro‘yxatdan o‘tish va xarid yo‘q. Natijalar faqat qurilmada saqlanadi. Tushuntirishlar o‘zbek va rus tillarida.
+Darslar internetsiz ishlaydi. Reklama va xarid yo‘q. Hisob ochish shart emas: hisobsiz natijalar qurilmada saqlanadi, Google yoki Apple bilan kirilsa, boshqa telefonda ham davom etadi. Tushuntirishlar o‘zbek va rus tillarida.
 
 ### ru: nomi (30)
-Jajji English: английский
+Jajji English
 
 ### ru: qisqa tavsif (80)
-Английский для 6–15 лет: короткие уроки с картинками, звуком и играми
+Английский язык для 6-12 лет: алфавит, слова, произношение, игры и сказки
 
 ### ru: to‘liq tavsif (4000)
-Jajji English учит школьников 6–15 лет английскому языку на коротких уроках. Ребёнок выбирает возраст и получает подходящую программу.
+Jajji English учит школьников 6-12 лет английскому языку на коротких уроках. Английский алфавит, слова, произношение, предложения и грамматика: всё с картинками, звуком и играми. Ребёнок выбирает возраст и получает подходящую программу.
 
-6–8 лет: картинки, произношение и пары. Четыре слова за урок.
-9–11 лет: слова из букв, предложения из слов, диалоги.
-12–15 лет: определения на английском, времена, истории и письмо.
+6-8 лет: английский алфавит, картинки, произношение и пары. Четыре новых слова за урок.
+9-12 лет: слова из букв, предложения из слов, диалоги, истории, настоящее и прошедшее время.
 
 Что внутри:
-• 41 тема и 328 слов
-• 24 урока грамматики, 12 диалогов и 10 историй
+• 36 тем, 288 английских слов и предложение к каждому слову
+• 23 урока грамматики, 14 диалогов и 22 истории, среди них басни Эзопа
 • Английское произношение каждого слова и предложения
-• Повторение слов, в которых были ошибки
+• Дом котёнка: за уроки ребёнок получает звёзды, покупает еду, которую котёнок просит по-английски, и обставляет его дом
+• Игры со словами и повторение слов, в которых были ошибки
 • Цель на день, серия дней и награды
 • Страница результатов для родителей
 
-Уроки работают без интернета. Нет рекламы, регистрации и покупок. Результаты хранятся только на устройстве. Объяснения на русском и узбекском языках.
+Уроки работают без интернета. Нет рекламы и покупок. Аккаунт не обязателен: без него результаты хранятся на устройстве, а после входа через Google или Apple продолжаются и на другом телефоне. Объяснения на русском и узбекском языках.
 
 ### en: nomi (30)
-Jajji English for Kids
+Jajji English
 
 ### en: qisqa tavsif (80)
-English for ages 6–15, taught in Uzbek and Russian with pictures and games
+English for ages 6-12 in Uzbek and Russian: alphabet, words, games, stories
 
 ### en: to‘liq tavsif (4000)
-Jajji English teaches school pupils aged 6–15 in short lessons, with explanations in Uzbek and Russian. The child picks an age and gets a path made for it.
+Jajji English teaches school pupils aged 6-12 in short lessons, with explanations in Uzbek and Russian. The alphabet, words, pronunciation, sentences and grammar all come with pictures, sound and games. The child picks an age and gets a path made for it.
 
-Ages 6–8: pictures, sound and matching. Four words in a lesson.
-Ages 9–11: spelling, building sentences and conversations.
-Ages 12–15: English definitions, tenses, stories and free typing.
+Ages 6-8: the English alphabet, pictures, sound and matching. Four new words in a lesson.
+Ages 9-12: spelling, building sentences, conversations, stories, the present and the past.
 
 Inside:
-• 41 topics and 328 words
-• 24 grammar lessons, 12 conversations and 10 stories
+• 36 topics, 288 words and a sentence for every word
+• 23 grammar lessons, 14 conversations and 22 stories, with fables by Aesop among them
 • Recorded pronunciation for every word and sentence
-• Practice for the words that went wrong
+• The kitten’s home: lessons earn stars, the stars buy the food the kitten asks for in English and things for its room
+• Word games, and practice for the words that went wrong
 • A daily goal, a day streak and badges
 • A results page for parents
 
-Lessons work offline. No adverts, no sign-up, no purchases. Results stay on the device.
+Lessons work offline. No adverts, no purchases. An account is optional: without one, results stay on the device; after signing in with Google or Apple they continue on another phone.
 
 ## App Store
 
+App Store’da ham o‘zbek tili yo‘q. O‘zbekiston do‘koni **English (U.K.)** sahifasini ko‘rsatadi, shuning uchun o‘zbekcha matn va o‘zbekcha rasmlar o‘sha yerga qo‘yiladi. To‘liq tavsiflar Google Play’dagi bilan bir xil. Kalit so‘zlar nom va qo‘shimcha nomdagi so‘zlarni takrorlamaydi.
+
+### uz: nomi (30)
+Jajji English
+
+### uz: subtitle (30)
+6-12 yosh: alifbo va so‘zlar
+
+### uz: keywords (100)
+ingliz,tili,inglizcha,bolalar,grammatika,talaffuz,maktab,lugat,tarjima,ertak,oyin,английский,дети
+
 ### ru: nomi (30)
-Jajji English: английский
+Jajji English
 
 ### ru: subtitle (30)
-Уроки для школьников 6–15 лет
+Уроки для школьников 6-12 лет
 
 ### ru: keywords (100)
-узбекский,школа,дети,слова,грамматика,произношение,игры,учить,перевод,словарь,урок
+английский,язык,дети,алфавит,слова,грамматика,произношение,игры,сказки,словарь,перевод,узбекский
 
 ### en: nomi (30)
-Jajji English for Kids
+Jajji English
 
 ### en: subtitle (30)
 Learn in Uzbek and Russian
 
 ### en: keywords (100)
-uzbek,russian,school,vocabulary,grammar,pronunciation,spelling,stories,lessons,words,ages 6-15
+kids,children,alphabet,vocabulary,grammar,pronunciation,spelling,stories,lessons,words,school,esl
 
 ### en: tekshiruvchiga izoh (4000)
-No account is needed. On first launch choose a language (O‘zbekcha or Русский), then an age. The age decides which lessons are shown: try 7, 10 and 14. The microphone is used only in the "Talaffuz" exercise (second tab, last game); the recording stays on the device and is only played back. The app makes no network requests of its own, has no adverts, analytics, purchases or external links. The privacy policy is in the app under the people icon at the top right.
+No account is needed and every lesson is open without one. Signing in with Apple or Google is optional: it is offered once after the first finished lesson and in Settings (gear icon at the top right). A multiplication question for a grown-up comes before signing in. Signing in only saves the learning results; the account and its data can be deleted in Settings > "Hisob" / «Аккаунт» with "Hisobni o‘chirish" / «Удалить аккаунт» (see the attached video). On first launch choose a language (O‘zbekcha or Русский), then an age. The age decides which lessons are shown: try 7 and 10. The microphone is used only in the "Ovozimni eshitaman" exercise (second tab, last game); the recording stays on the device and is only played back. The app contacts our server only to see which sign-in buttons work and, after signing in, to save the results. The Expo update service is asked at launch whether there is new lesson content. The stars in the shop (third tab) are earned only in lessons; they cannot be bought. Things in the shop open after their words have been learned in a lesson. Reminders are optional: they are planned on the device, at most one a day, and only after the user agrees. It has no adverts, analytics or purchases. The privacy policy is in Settings.

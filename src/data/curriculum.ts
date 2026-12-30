@@ -1,5 +1,6 @@
 import { t } from '@/i18n';
 import type { AgeGroup } from './ages';
+import { letterGroup, letterRange } from './alphabet';
 import { conversations, stories } from './conversations';
 import { getLesson } from './lessons';
 import { getPhraseLesson } from './phrases';
@@ -7,7 +8,7 @@ import { getPhraseLesson } from './phrases';
 export type Node = {
   /** Also the /lesson/[id] address and the key under which the best result is stored. */
   id: string;
-  kind: 'words' | 'phrases' | 'story' | 'talk';
+  kind: 'letters' | 'words' | 'phrases' | 'sentences' | 'story' | 'talk' | 'check';
   coverKey?: string;
 };
 export type Unit = { id: string; title: string; detail: string; tone: number; nodes: Node[] };
@@ -16,9 +17,7 @@ const PART_SIZE = 4;
 
 /** Covers for topics whose own words are explained with a definition instead of a picture. */
 const covers: Record<string, string> = {
-  technology: 'things:Phone', travel: 'transport:Plane', environment: 'nature:Tree', character: 'feelings:Happy',
-  subjects: 'things:Book', time: 'things:Clock', seasons: 'weather:Snowy', health: 'jobs:Doctor', money: 'places:Market',
-  media: 'music:Microphone', 'future-study': 'places:Library',
+  subjects: 'things:Book', time: 'things:Clock', seasons: 'weather:Snowy', cooking: 'home:Kitchen', city: 'transport:Bus',
 };
 
 function words(lessonId: string, split: boolean): Node[] {
@@ -48,6 +47,15 @@ export function describeNode(node: Node): { title: string; detail: string } {
     const lesson = getPhraseLesson(node.id)!;
     return { title: t(lesson.title), detail: t(lesson.description) };
   }
+  if (node.kind === 'letters') {
+    const group = letterGroup(node.id);
+    return { title: t('{list} harflari', { list: letterRange(group) }), detail: t('Harflar: {list}', { list: group.map((item) => item.letter).join(', ') }) };
+  }
+  if (node.kind === 'check') return { title: t('Bo‘lim yakuni'), detail: t('Shu bo‘limda o‘rganganlaringni takrorlaysan') };
+  if (node.kind === 'sentences') {
+    const topic = getLesson(node.id.slice(node.id.indexOf('-') + 1))!;
+    return { title: t('{title}: gaplar', { title: t(topic.title) }), detail: t('So‘zlarni gap ichida ishlatamiz') };
+  }
   const [id, part] = node.id.split('~');
   const lesson = getLesson(id)!;
   if (!part) return { title: t(lesson.title), detail: t('{n} ta yangi so‘z', { n: lesson.words.length }) };
@@ -55,59 +63,106 @@ export function describeNode(node: Node): { title: string; detail: string } {
   return { title: `${t(lesson.title)} ${part}`, detail: lesson.words.slice(start, start + PART_SIZE).map((word) => word.english).join(', ') };
 }
 
-function unit(id: string, title: string, detail: string, tone: number, nodes: Node[][]): Unit {
-  return { id, title, detail, tone, nodes: nodes.flat() };
+/** The five letter lessons of the youngest path. */
+const letters: Node[] = [1, 2, 3, 4, 5].map((part) => ({ id: `abc-${part}`, kind: 'letters' }));
+
+/**
+ * After each topic its words come back in whole sentences. That lesson is not placed right behind the topic
+ * but after the next one, so that the words have to be remembered; every unit ends with a lesson that mixes everything.
+ */
+function unit(id: string, title: string, detail: string, tone: number, groups: Node[][]): Unit {
+  const nodes: Node[] = [];
+  const waiting: { from: number; node: Node }[] = [];
+  groups.forEach((group, index) => {
+    nodes.push(...group);
+    while (waiting.length && waiting[0].from < index) nodes.push(waiting.shift()!.node);
+    if (group[0].kind !== 'words') return;
+    const [lessonId, half] = group[0].id.split('~');
+    for (const part of half ? ['1', '2'] : ['']) {
+      waiting.push({ from: index + (part === '2' ? 1 : 0), node: { id: `say${part}-${lessonId}`, kind: 'sentences', coverKey: group[part === '2' ? 1 : 0].coverKey } });
+    }
+  });
+  nodes.push(...waiting.map((item) => item.node), { id: `check-${id}`, kind: 'check' });
+  return { id, title, detail, tone, nodes };
 }
 
 export const curriculum: Record<AgeGroup, Unit[]> = {
   '6-8': [
+    { id: 'a0', title: 'Alifbo', detail: 'Harflarni taniymiz va eshitamiz', tone: 3, nodes: letters },
     unit('a1', 'Birinchi so‘zlar', 'Salomlashamiz va ranglarni o‘rganamiz', 0,
       [small('greetings'), talk('greeting'), small('colors'), phrases('g-this-is')]),
-    unit('a2', 'Sanaymiz va o‘ynaymiz', 'Sonlar, shakllar va buyumlar', 1,
-      [small('numbers'), small('shapes'), small('things'), phrases('g-what-colour'), story('school-day')]),
-    unit('a3', 'Oilam va men', 'Yaqinlarimiz, tana a’zolari va kiyimlar', 2,
-      [small('family'), talk('family'), small('body'), phrases('g-i-have'), small('clothes')]),
-    unit('a4', 'Mazali taomlar', 'Mevalar, sabzavotlar va dasturxon', 3,
-      [small('fruits'), talk('fruit'), small('food'), phrases('g-i-like'), small('vegetables'), story('market')]),
-    unit('a5', 'Jonivorlar', 'Uyda, fermada va o‘tloqda', 4,
-      [small('animals'), small('farm'), story('farm-day'), small('insects')]),
-    unit('a6', 'Uyimiz va bog‘', 'Uydagi narsalar qayerda turadi?', 0,
+    unit('a2', 'Sanaymiz', 'Sonlar va yana ranglar', 1,
+      [small('numbers'), phrases('g-how-many'), small('more')]),
+    unit('a3', 'Atrofimdagi narsalar', 'Shakllar va buyumlar', 2,
+      [small('shapes'), phrases('g-what-colour'), small('things'), story('school-day')]),
+    unit('a4', 'Oilam va men', 'Yaqinlarimiz va tana a’zolari', 3,
+      [small('family'), talk('family'), phrases('g-he-she'), small('body'), phrases('g-i-have')]),
+    unit('a5', 'Kiyinamiz', 'Kiyimlar va kayfiyat', 4,
+      [small('clothes'), story('lost-hat'), small('feelings')]),
+    unit('a6', 'Mazali taomlar', 'Mevalar va dasturxon', 0,
+      [small('fruits'), talk('fruit'), phrases('g-i-like'), small('food'), story('birthday-cake')]),
+    unit('a7', 'Bozorga boramiz', 'Sabzavotlar va transport', 1,
+      [small('vegetables'), talk('snack'), small('transport'), story('market')]),
+    unit('a8', 'Jonivorlar', 'Uyda, fermada va o‘tloqda', 2,
+      [small('animals'), talk('pet'), small('farm'), story('farm-day'), story('lion-mouse')]),
+    unit('a9', 'Mitti va suvdagi jonivorlar', 'Hasharotlar va dengiz olami', 3,
+      [small('insects'), story('rabbit-turtle'), small('sea')]),
+    unit('a10', 'Uyimiz va bog‘', 'Uydagi narsalar qayerda turadi?', 4,
       [small('home'), phrases('g-where'), talk('toy'), small('nature'), story('park')]),
+    unit('a11', 'Bugun nima qilamiz?', 'Ob-havo va harakatlar', 0,
+      [small('weather'), story('rainy-day'), small('actions'), phrases('g-i-can')]),
   ],
-  '9-11': [
+  '9-12': [
+    unit('b01', 'Ilk so‘zlar', 'Salomlashish, sonlar va ranglar', 2,
+      [full('greetings'), full('colors'), full('numbers'), phrases('g-how-many'), full('more')]),
+    unit('b02', 'Uy va oila', 'Yaqinlarimiz va uyimiz', 0,
+      [full('family'), phrases('g-i-have'), full('home'), phrases('g-my-your'), full('clothes'), story('wind-sun')]),
     unit('b1', 'Maktab hayoti', 'O‘quv buyumlari, fanlar va do‘stlar', 3,
-      [full('school'), phrases('g-to-be'), full('subjects'), talk('school'), full('feelings')]),
+      [full('school'), phrases('g-to-be'), full('subjects'), talk('school'), full('feelings'), phrases('g-this-these'), story('school-garden')]),
     unit('b2', 'Kun va hafta', 'Vaqtni aytamiz, odatlarni gapiramiz', 1,
-      [full('days'), full('time'), phrases('g-time'), phrases('g-present-simple'), talk('birthday')]),
+      [full('days'), full('time'), phrases('g-time'), phrases('g-present-simple'), talk('birthday'), phrases('g-how-often')]),
     unit('b3', 'Shahar bo‘ylab', 'Joylar, transport va yo‘l so‘rash', 0,
       [full('places'), phrases('g-there-is'), full('transport'), talk('directions'), full('jobs'), story('lost-dog')]),
+    unit('b31', 'Dasturxon', 'Taomlar va xaridlar', 4,
+      [full('food'), phrases('g-do-you'), full('fruits'), talk('shop'), full('vegetables'), story('night-train')]),
     unit('b4', 'Faol hayot', 'Sport, harakatlar va qobiliyatlar', 2,
-      [full('sports'), phrases('g-can'), full('actions'), full('hobbies'), phrases('g-wh')]),
+      [full('sports'), phrases('g-can'), full('actions'), talk('sports-club'), full('hobbies'), phrases('g-wh'), story('big-match')]),
     unit('b5', 'Yil fasllari', 'Ob-havo, tabiat va o‘tgan kunlar', 4,
       [full('seasons'), full('weather'), talk('weather'), phrases('g-was'), story('snow-day')]),
+    unit('b51', 'Tirik tabiat', 'Hayvonlar, tabiat va tanamiz', 1,
+      [full('animals'), full('nature'), story('clever-bird'), full('body'), story('ant-grasshopper')]),
     unit('b6', 'Musiqa va dengiz', 'Ta’riflaymiz va hikoya o‘qiymiz', 3,
       [full('music'), story('first-concert'), full('sea'), full('opposites')]),
-  ],
-  '12-15': [
-    unit('c1', 'Raqamli dunyo', 'Texnologiya va hozirgi zamon', 3,
-      [full('technology'), phrases('g-now'), full('hobbies'), phrases('g-quantity'), story('phone-free')]),
-    unit('c2', 'Yo‘lga chiqamiz', 'Sayohat va o‘tgan zamon', 0,
-      [full('travel'), phrases('g-past'), talk('airport'), phrases('g-used-to'), story('silk-road')]),
-    unit('c3', 'Odamlar', 'Fe’l-atvor, kasblar va solishtirish', 1,
-      [full('character'), phrases('g-compare'), full('jobs'), phrases('g-relative'), talk('weekend')]),
-    unit('c4', 'Sog‘lom hayot', 'Salomatlik, maslahat va qoidalar', 2,
-      [full('health'), phrases('g-modals'), talk('doctor'), phrases('g-perfect')]),
-    unit('c5', 'Pul va media', 'Xaridlar, yangiliklar va passiv gaplar', 4,
-      [full('money'), talk('cafe'), full('media'), phrases('g-passive'), story('young-inventor')]),
-    unit('c6', 'Sayyoramiz', 'Atrof-muhit, koinot va shart gaplar', 3,
-      [full('environment'), phrases('g-if'), full('space'), phrases('g-second-if')]),
-    unit('c7', 'Kelajagim', 'Ta’lim, reja va maqsadlar', 1,
-      [full('future-study'), phrases('g-future')]),
+    unit('b7', 'Koinot sari', 'Hozir va kecha nima bo‘ldi?', 0,
+      [full('space'), phrases('g-now'), talk('weekend'), phrases('g-past'), story('bear-friends'), phrases('g-compare'), story('golden-egg')]),
+    unit('b8', 'Shahar va oshxona', 'Ko‘chalar, taom tayyorlash va vazifalar', 2,
+      [full('city'), phrases('g-have-to'), full('cooking'), talk('cafe'), story('cooking-contest'), story('boy-wolf')]),
   ],
 };
 
 export function pathNodes(group: AgeGroup) {
   return curriculum[group].flatMap((item) => item.nodes);
+}
+
+/** Where the main paths begin; the units before it are for learners who are new to English. */
+const MAIN_START: Partial<Record<AgeGroup, string>> = { '9-12': 'school' };
+
+const indexOfStart = (group: AgeGroup, start?: string) => Math.max(0, pathNodes(group).findIndex((node) => node.id === (start ?? MAIN_START[group])));
+
+/** The path without the introductory units. */
+export const mainNodes = (group: AgeGroup) => pathNodes(group).slice(indexOfStart(group));
+
+/** The lessons that count for this learner: from their own start on, and any earlier one they have finished. */
+export function ownNodes(group: AgeGroup, start: string | undefined, done: Done) {
+  const from = indexOfStart(group, start);
+  return pathNodes(group).filter((node, index) => index >= from || isNodeDone(node, done));
+}
+
+/** The lesson that comes next: the first unfinished one from the start, then anything skipped before it. */
+export function nextNode(group: AgeGroup, start: string | undefined, done: Done, except?: string) {
+  const nodes = pathNodes(group);
+  const open = (node: Node) => node.id !== except && !isNodeDone(node, done);
+  return nodes.slice(indexOfStart(group, start)).find(open) ?? nodes.find(open);
 }
 
 type Done = { progress: Record<string, number>; stats: { stories: Record<string, boolean>; dialogues: Record<string, boolean> } };

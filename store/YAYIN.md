@@ -1,10 +1,14 @@
 # Mağazaya yükleme listesi
 
-Metinler `listing.md`, görseller `graphics/` ve `screenshots/` içinde.
+Metinler `listing.md`, afişler `screenshots/`, Play kapağı ve simge `graphics/`, inceleme ekibi için hesap silme (`delete-*`) videoları `videos/` içinde. Tanıtım videosu kullanılmıyor.
+
+Dosya adları dile göre: `uz` App Store'da English (U.K.), Play'de varsayılan dil sayfasına; `ru` Russian; `en` English (U.S.). Türkçe sonraki sürümde eklenecek.
+
+App Store'a her yeni pakette `app.json` içindeki `buildNumber` bir artırılır.
 
 ## Senin yapman gerekenler
 
-1. Gizlilik adresi yayında olmalı: site güncellenince `https://munisaxon-omega.vercel.app/privacy.html`.
+1. Gizlilik adresi yayında olmalı: site güncellenince `https://jajji-english.vercel.app/privacy.html`.
 2. Mağaza sayfasında görünecek bir iletişim e-postası seç.
 3. Google Play Console ve App Store Connect'te uygulamayı oluştur. Kimlik ikisinde de `uz.jajjienglish.app`; yayından sonra değişmez.
 4. Yeni kişisel Google Play hesaplarında yayından önce kapalı test istenir. Güncel şart Play Console'da yazar.
@@ -24,12 +28,17 @@ npx eas-cli submit --platform ios --latest
 | Soru | Cevap |
 | --- | --- |
 | Reklam | Yok |
-| Uygulama erişimi | Kısıtlama yok, giriş gerekmez |
-| Hedef yaş | 6–8, 9–12, 13–15 |
-| Aile politikası | Reklam ve izleme SDK'sı yok, dış bağlantı yok |
-| Veri güvenliği: veri toplanıyor mu | Hayır |
+| Uygulama erişimi | Kısıtlama yok; giriş isteğe bağlı, bütün dersler girişsiz açık |
+| Hedef yaş | 6-8, 9-12 |
+| Aile politikası | Reklam ve izleme SDK'sı yok. Girişten önce yetişkin sorusu çıkar |
+| Veri güvenliği: veri toplanıyor mu | Evet. Kişisel bilgi yalnızca isteyerek giriş yapanlardan |
+| Toplanan türler | Kişisel bilgi: ad, e-posta, kullanıcı kimliği. Uygulama etkinliği: ders sonuçları. Diğer bilgi: seçilen yaş. Cihaz veya diğer kimlikler: Expo güncelleme hizmetinin rastgele kurulum numarası (giriş yapmayanlarda da) |
+| Amaç | Uygulama işlevi, hesap yönetimi. Hepsi isteğe bağlı |
+| Aktarımda şifreleme | Evet |
+| Veri silme | Evet. Uygulamada Ayarlar > Hisob > Hisobni o‘chirish; web adresi `https://jajji-english.vercel.app/account` |
 | Veri güvenliği: paylaşılıyor mu | Hayır |
 | Mikrofon izni | Yalnızca telaffuz alıştırması; kayıt cihazdan çıkmaz |
+| Bildirim izni | İsteğe bağlı günlük ders hatırlatması. Telefonun içinde planlanır, sunucudan bildirim gönderilmez |
 | Kategori | Eğitim |
 
 ## App Store Connect
@@ -37,14 +46,16 @@ npx eas-cli submit --platform ios --latest
 | Soru | Cevap |
 | --- | --- |
 | Kategori | Education |
-| App Privacy | Data Not Collected |
+| App Privacy | Data Collected, Linked to You, izleme yok: Name, Email Address, User ID, Product Interaction (ders sonuçları), Other Data (yaş). Not Linked to You: Device ID (Expo güncelleme numarası). Amaç: App Functionality |
+| Hesap silme | Uygulama içinde: Ayarlar > Hisob > Hisobni o‘chirish |
+| Apple ile giriş | Var (Google girişi sunulduğu için zorunlu) |
 | Şifreleme | Yok, `app.json` içinde belirtildi |
 | Yaş sınırı soruları | Şiddet, kumar, sohbet, serbest web erişimi: hepsi yok |
-| Kids Category | İsteğe bağlı. Seçilirse yaş aralığı 6–8 veya 9–11 olur; sonradan kaldırmak zordur |
+| Kids Category | Seçilmez, kategori Education. Kids Category tek yaş aralığı ister (6-8 veya 9-11), sonradan çıkmak zordur ve üçüncü taraflara cihaz bilgisi gitmesini yasaklar; Expo güncelleme hizmeti IP ve kurulum numarası görür. Bu yüzden adda ve metinde "for Kids" yazılmaz |
 | İnceleme notu | `listing.md` sonunda |
 
 ## Görsel ve ses hakları
 
 - Yazı tipi Nunito: SIL Open Font License.
 - Telaffuzlar: Kokoro-82M, Apache License 2.0. macOS `say` sesleri mağaza uygulamasında kullanılamaz.
-- Resimler ve kedi: kaynağının ticari kullanıma izin verdiğini sen doğrulamalısın.
+- Resimler ve kedi: ticari kullanıma izin veren bir yapay zekâ aracıyla üretildi.

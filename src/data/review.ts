@@ -21,6 +21,10 @@ function studiedCards(progress: Record<string, number>, schedule: ReviewSchedule
     .map((word) => ({ lessonId: lesson.id, word })));
 }
 
+/** The words this learner knows from lessons, by their key. */
+export const metWords = (progress: Record<string, number>, schedule: ReviewSchedule): Record<string, true> =>
+  Object.fromEntries(studiedCards(progress, schedule).map(({ lessonId, word }) => [wordKey(lessonId, word.english), true]));
+
 export function hasStudiedWords(progress: Record<string, number>, schedule: ReviewSchedule) {
   return studiedCards(progress, schedule).length > 0;
 }

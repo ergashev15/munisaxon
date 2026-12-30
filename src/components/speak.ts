@@ -8,6 +8,12 @@ const effects = {
   finish: require('../../assets/audio/ui/finish.wav') as number,
 };
 
+/**
+ * Without this a phone switches its sound off a tenth of a second after every pause. The next word,
+ * which starts right after that pause, was then often silent until the listen button was pressed.
+ */
+const newPlayer = () => createAudioPlayer(null, { keepAudioSessionActive: true });
+
 let voice: AudioPlayer | null = null;
 let effect: AudioPlayer | null = null;
 /** Every new request or stop raises this number, which cancels the lines still waiting to be read. */
@@ -17,9 +23,8 @@ function playLine(text: string, rate: number, onEnd: () => void) {
   const source = speechAudio[text];
   if (source) {
     try {
-      const player = voice ?? createAudioPlayer(null);
+      const player = voice ?? newPlayer();
       voice = player;
-      player.pause();
       player.replace(source);
       player.setPlaybackRate(rate);
       const listener = player.addListener('playbackStatusUpdate', (status) => {
@@ -57,7 +62,7 @@ export function stopSpeaking() {
 
 export function playEffect(name: keyof typeof effects) {
   try {
-    effect ??= createAudioPlayer(null);
+    effect ??= newPlayer();
     effect.volume = 0.5;
     effect.replace(effects[name]);
     effect.play();

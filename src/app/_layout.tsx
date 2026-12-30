@@ -6,17 +6,25 @@ import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
+import { AccountNewsPage, SignInNotice } from '@/components/account';
+import { ProfileName } from '@/components/profile-name';
+import { GoalStrip } from '@/components/daily-goal';
 import { MascotFace } from '@/components/mascot';
 import { MenuIcon } from '@/components/menu-icon';
+import { Placement } from '@/components/placement';
 import { usePageLayout } from '@/components/screen';
 import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
 import { Welcome } from '@/components/welcome';
-import { countDueReviews } from '@/data/review';
+import { isNodeDone, pathNodes } from '@/data/curriculum';
+import { levelChecks } from '@/data/level';
+import { cheapestFood, isCaredFor, starsLeft } from '@/data/cat-home';
+import { countDueReviews, metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { ProgressProvider, useProgress } from '@/state/progress';
+import { followReminders } from '@/state/reminders';
 import { theme } from '@/theme';
 
 // The opening picture stays until the letters and the saved progress are ready.
@@ -27,8 +35,9 @@ export const unstable_settings = { anchor: 'index' };
 const menu = [
   { path: '/', label: 'Darslar', icon: 'home', color: theme.action },
   { path: '/practice', label: 'Mashq', icon: 'review', color: '#BFE0A8' },
+  { path: '/cat', label: 'Uycha', icon: 'paw', color: '#FFD9A8' },
   { path: '/stories', label: 'Hikoyalar', icon: 'book', color: '#FFB3CB' },
-  { path: '/rewards', label: 'Yutuqlar', icon: 'trophy', color: theme.action },
+  { path: '/rewards', label: 'Profil', icon: 'face', color: theme.action },
 ] as const;
 
 function Menu({ side }: { side: boolean }) {
@@ -40,9 +49,11 @@ function Menu({ side }: { side: boolean }) {
       {menu.map(({ path, label, icon, color }) => {
         const active = pathname === path;
         const count = path === '/practice' ? due : 0;
+        // The hungry kitten shows a dot once there are stars to buy it food.
+        const hungry = path === '/cat' && !isCaredFor(stats.home, 'food') && starsLeft(stats.xp, stats.home) >= cheapestFood(metWords(progress, stats.reviewSchedule));
         return (
           <Pressable key={path} accessibilityRole="tab" aria-selected={active}
-            accessibilityLabel={count ? `${t(label)}, ${t('{n} ta so‘z', { n: count })}` : t(label)}
+            accessibilityLabel={count ? `${t(label)}, ${t('{n} ta so‘z', { n: count })}` : hungry ? `${t(label)}, ${t('Qornim och.')}` : t(label)}
             onPress={() => { if (!active) router.replace(path); }}
             style={{
               flex: side ? undefined : 1, minHeight: side ? 54 : 56, borderRadius: 16, alignItems: 'center', justifyContent: side ? 'flex-start' : 'center',
@@ -50,10 +61,11 @@ function Menu({ side }: { side: boolean }) {
               backgroundColor: active ? theme.brandSoft : 'transparent',
             }}>
             <View>
-              <MenuIcon name={icon} color={color} size={side ? 31 : 28} />
+              {icon === 'face' ? <View style={{ height: side ? 31 : 28, justifyContent: 'center' }}><MascotFace size={side ? 36 : 33} /></View> : <MenuIcon name={icon} color={color} size={side ? 31 : 28} />}
+              {hungry && <View style={{ position: 'absolute', top: -3, right: -7, width: 13, height: 13, borderRadius: 7, backgroundColor: theme.berry }} />}
               {count > 0 && <Text style={{ position: 'absolute', top: -6, right: -12, paddingHorizontal: 5, borderRadius: 10, minWidth: 19, fontSize: 11, lineHeight: 19, textAlign: 'center', fontWeight: '900', color: theme.card, backgroundColor: theme.berry }}>{count > 99 ? '99+' : count}</Text>}
             </View>
-            <Text numberOfLines={1} style={{ fontSize: side ? 18 : 13, lineHeight: side ? 25 : 18, fontWeight: active ? '900' : '800', color: active ? theme.brand : theme.muted }}>{t(label)}</Text>
+            <Text style={{ alignSelf: side ? undefined : 'stretch', flexShrink: 1, fontSize: side ? 17 : 12, lineHeight: side ? 24 : 17, textAlign: side ? 'left' : 'center', fontWeight: active ? '900' : '700', color: active ? theme.brand : theme.muted }}>{t(label)}</Text>
           </Pressable>
         );
       })}
@@ -64,11 +76,19 @@ function Menu({ side }: { side: boolean }) {
 function App() {
   const pathname = usePathname();
   const { insets, side, rail, gutter } = usePageLayout();
-  const { ready, age, language } = useProgress();
-  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  const { ready, age, ageGroup, language, progress, stats, start, account, syncState, canSignIn } = useProgress();
+  const open = ready && age !== null && language !== null;
+  const path = useRef(pathname);
+  path.current = pathname;
+  useEffect(() => (open ? followReminders(() => path.current.startsWith('/lesson/')) : undefined), [open]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: theme.ground }} />;
   if (age === null || language === null) return <Welcome />;
+  // Asked once per path, before its first lesson; results that are still arriving may already hold the answer.
+  if (pathname === '/' && levelChecks[ageGroup] && !start[ageGroup] && !(account && syncState === 'loading')
+    && !pathNodes(ageGroup).some((node) => isNodeDone(node, { progress, stats }))) return <Placement />;
   const tabs = menu.some((item) => item.path === pathname);
+  // On the other pages the reminder waits until there is something to save.
+  const reminder = tabs && !account && canSignIn && (stats.xp > 0 || pathname === '/rewards');
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.ground }}>
@@ -80,8 +100,11 @@ function App() {
         <Menu side />
       </View>}
       <View style={{ flex: 1 }}>
-        {tabs && !(rail && pathname === '/') && <View style={{ paddingTop: insets.top + 8, paddingBottom: 8, paddingHorizontal: gutter, borderBottomWidth: 2, borderBottomColor: theme.line, backgroundColor: theme.wash, zIndex: 2 }}>
-          <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center' }}><StatusRow /></View>
+        {reminder && <View style={{ paddingTop: insets.top + 6, paddingBottom: 4, paddingHorizontal: gutter, backgroundColor: theme.wash }}>
+          <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center' }}><SignInNotice /></View>
+        </View>}
+        {tabs && pathname !== '/rewards' && !(rail && pathname === '/') && <View style={{ paddingTop: reminder ? 4 : insets.top + 6, paddingBottom: 6, paddingHorizontal: gutter, borderBottomWidth: 2, borderBottomColor: theme.line, backgroundColor: theme.wash, zIndex: 2 }}>
+          <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center', gap: 8 }}><StatusRow />{pathname === '/' && <GoalStrip />}</View>
         </View>}
         {/* A new key on language change redraws every screen in that language. */}
         <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.ground } }}>
@@ -91,6 +114,12 @@ function App() {
           ))}
           <Stack.Screen name="lesson/[id]" options={{ title: 'Jajji English', gestureEnabled: false }} />
           <Stack.Screen name="age" options={{ title: `${t('Yoshing nechada?')} | Jajji English` }} />
+          <Stack.Screen name="settings" options={{ title: `${t('Sozlamalar')} | Jajji English` }} />
+          <Stack.Screen name="account" options={{ title: `${t('Hisob')} | Jajji English` }} />
+          <Stack.Screen name="level" options={{ title: `${t('Daraja')} | Jajji English` }} />
+          <Stack.Screen name="cat" options={{ title: `${t('Mushukcha uyi')} | Jajji English` }} />
+          <Stack.Screen name="shop" options={{ title: `${t('Do‘kon')} | Jajji English` }} />
+          <Stack.Screen name="alphabet" options={{ title: `${t('Ingliz alifbosi')} | Jajji English` }} />
           <Stack.Screen name="privacy" options={{ title: `${t('Maxfiylik siyosati')} | Jajji English` }} />
           <Stack.Screen name="parent" options={{ title: `${t('Ota-ona uchun')} | Jajji English` }} />
         </Stack>
@@ -98,6 +127,19 @@ function App() {
           <Menu side={false} />
         </View>}
       </View>
+    </View>
+  );
+}
+
+/** The app, with news about the account and the nickname page over it. */
+function Shell() {
+  const { news, ready, naming } = useProgress();
+  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  return (
+    <View style={{ flex: 1 }}>
+      <View aria-hidden={!!news || (ready && naming)} style={{ flex: 1 }}><App /></View>
+      {ready && naming && <ProfileName />}
+      <AccountNewsPage />
     </View>
   );
 }
@@ -110,5 +152,5 @@ export default function RootLayout() {
       { path: Nunito_800ExtraBold, weight: 800 }, { path: Nunito_900Black, weight: 900 },
     ],
   }]);
-  return <ProgressProvider><StatusBar style="dark" />{(loaded || error) && <App />}</ProgressProvider>;
+  return <ProgressProvider><StatusBar style="dark" />{(loaded || error) && <Shell />}</ProgressProvider>;
 }

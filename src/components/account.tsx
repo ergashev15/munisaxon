@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { Icon } from '@/components/icon';
+import { Mascot } from '@/components/mascot';
 import { Button, Push } from '@/components/push';
+import { useTyping } from '@/components/screen';
 import { Text } from '@/components/text';
 import { t } from '@/i18n';
 import type { Provider } from '@/state/cloud';
 import { useProgress } from '@/state/progress';
-import { theme } from '@/theme';
-
-/** Younger learners need a grown-up before an account is opened. */
-const ADULT_HELP_UNDER = 13;
+import { theme, ui } from '@/theme';
 
 function GoogleMark() {
   return (
@@ -33,8 +35,8 @@ function AppleMark() {
 
 const newSum = () => ({ a: 6 + Math.floor(Math.random() * 4), b: 12 + Math.floor(Math.random() * 7) });
 
-/** The sign-in buttons with a question for a grown-up in front of them for children. `onStart` runs right before Google or Apple opens. */
-export function SignIn({ age, onStart }: { age: number; onStart?: () => void }) {
+/** The sign-in buttons with a question for a grown-up in front of them. `onStart` runs right before Google or Apple opens. */
+export function SignIn({ onStart }: { onStart?: () => void }) {
   const { signIn, providers } = useProgress();
   /** The button that was pressed; the question for a grown-up leads on to it. */
   const [chosen, setChosen] = useState<Provider>('google');
@@ -60,19 +62,25 @@ export function SignIn({ age, onStart }: { age: number; onStart?: () => void }) 
 
   function press(provider: Provider) {
     setChosen(provider);
-    if (age < ADULT_HELP_UNDER) { setError(''); setSum(newSum()); } else void open(provider);
+    setError('');
+    setSum(newSum());
   }
 
   return (
     <View style={{ gap: 12 }}>
       {sum ? <>
         <Text style={{ fontSize: 18, lineHeight: 26, fontWeight: '800' }}>{t('Ota-onangni chaqir. Bu savolga kattalar javob beradi: {a} × {b} = ?', sum)}</Text>
+        {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
+        {/* Side by side, so that a phone's keyboard never leaves the field without its button. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <TextInput value={value} onChangeText={(text) => setValue(text.replace(/\D/g, ''))} onSubmitEditing={answer} autoFocus keyboardType="number-pad" inputMode="numeric" maxLength={4}
           accessibilityLabel={t('Javob')} placeholder={t('Javob')} placeholderTextColor={theme.muted}
-          style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 18 }} />
-        <Button label={t('Davom etish')} disabled={!value} onPress={answer} />
+          style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, width: 116, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 18 }} />
+        <View style={{ flex: 1 }}><Button label={t('Davom etish')} disabled={!value} onPress={answer} /></View>
+        </View>
         <Button label={t('Bekor qilish')} look="quiet" onPress={() => { setSum(null); setError(''); setValue(''); }} />
-      </> : providers.map((provider) => {
+      </> : <>
+        {providers.map((provider) => {
         const apple = provider === 'apple';
         const waiting = busy && chosen === provider;
         const label = apple
@@ -80,60 +88,180 @@ export function SignIn({ age, onStart }: { age: number; onStart?: () => void }) 
           : waiting ? t('Google ochilmoqda...') : t('Google bilan kirish');
         return (
           <Push key={provider} disabled={busy} onPress={() => press(provider)}
-            face={apple ? '#000000' : theme.card} edge={apple ? '#4A4A4A' : theme.line} border={apple ? '#000000' : theme.line}
-            style={{ minHeight: 56, flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
+            face={apple ? '#000000' : theme.card} border={apple ? '#000000' : theme.line}
+            style={{ minHeight: 48, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10 }}>
             {apple ? <AppleMark /> : <GoogleMark />}
-            <Text style={{ fontSize: 18, lineHeight: 24, fontWeight: '900', color: apple ? '#FFFFFF' : theme.ink }}>{label}</Text>
+            <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 17, lineHeight: 23, fontWeight: '800', textAlign: 'center', color: apple ? '#FFFFFF' : theme.ink }}>{label}</Text>
           </Push>
         );
-      })}
-      {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
+        })}
+      </>}
+      {!sum && !!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
     </View>
   );
 }
 
-/** The account part of the parents' page. */
+/** Asked once, after the first finished lesson: by then there is something worth saving. */
+export function SaveOffer({ onDone }: { onDone: () => void }) {
+  const { account } = useProgress();
+  const insets = useSafeAreaInsets();
+  const typing = useTyping();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only signing in moves on
+  useEffect(() => { if (account) onDone(); }, [!!account]);
+  return (
+    <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'web' ? undefined : 'padding'} style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', gap: typing ? 12 : 20, padding: 20, paddingBottom: Math.max(insets.bottom, 20) }}>
+        {!typing && <View style={{ alignItems: 'center' }}><Mascot size={170} happy /></View>}
+        <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Natijalaringni saqlaymizmi?')}</Text>
+        <Text style={{ fontSize: 16, lineHeight: 24, color: theme.muted }}>{t('Boshqa telefonda ham davom etasan.')}</Text>
+        <SignIn />
+        <Button label={t('Hisobsiz davom etish')} onPress={onDone} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+/** The first letter of the name in a circle, or an empty figure for a guest. */
+function Avatar({ size }: { size: number }) {
+  const { account } = useProgress();
+  const letter = (account?.name ?? account?.email ?? '').trim().charAt(0).toUpperCase();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: account ? theme.brand : theme.brandSoft }}>
+      {letter ? <Text maxFontSizeMultiplier={1} style={{ fontSize: size * 0.46, lineHeight: size * 0.62, fontWeight: '900', color: theme.card }}>{letter}</Text>
+        : <Icon name="person" size={size * 0.56} color={theme.brand} />}
+    </View>
+  );
+}
+
+/** Says at a glance whether somebody is signed in, and opens the account page. */
+export function AccountRow() {
+  const { account } = useProgress();
+  const title = account ? t('Hisobga kirilgan') : t('Hisobga kirilmagan');
+  const detail = account?.email ?? account?.name;
+  return (
+    <Push onPress={() => router.push('/account')} accessibilityRole="link" accessibilityLabel={[title, detail].filter(Boolean).join(', ')} border={theme.line} radius={18}
+      style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}>
+      <View>
+        <Avatar size={38} />
+        {account && <View style={{ position: 'absolute', right: -4, bottom: -3, width: 23, height: 23, borderRadius: 12, borderWidth: 2, borderColor: theme.card, backgroundColor: theme.success, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color={theme.card} /></View>}
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '800', color: theme.ink }}>{title}</Text>
+        {detail && <Text numberOfLines={1} style={{ fontSize: 14, lineHeight: 19, color: theme.muted }}>{detail}</Text>}
+      </View>
+      {account ? <Icon name="chevron" size={19} color={theme.muted} />
+        : <View style={{ backgroundColor: theme.action, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 }}><Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '800' }}>{t('Kirish')}</Text></View>}
+    </Push>
+  );
+}
+
+/** A small persistent reminder on the main screens, until an account is connected. */
+export function SignInNotice() {
+  const { account, canSignIn } = useProgress();
+  if (account || !canSignIn) return null;
+  return <Push onPress={() => router.push('/account')} accessibilityRole="link" accessibilityLabel={t('Natijalarni saqlash uchun kir.')} radius={12} face={theme.actionSoft}
+    style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8 }}>
+    <Icon name="person" size={20} color={theme.brand} />
+    <Text style={{ flex: 1, minWidth: 0, ...ui.type.label, fontWeight: '700' }}>{t('Natijalarni saqlash uchun kir.')}</Text>
+    <Text style={{ ...ui.type.label, fontWeight: '900', color: theme.brand }}>{t('Kirish')}</Text>
+  </Push>;
+}
+
+const card = { backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, padding: ui.space.card, gap: ui.space.group } as const;
+
+/** The whole account page: who is signed in, leaving and deleting. */
 export function AccountPanel() {
-  const { account, age, syncState, signOut, deleteAccount } = useProgress();
-  const [asking, setAsking] = useState(false);
+  const { account, providers, syncState, signOut, deleteAccount, editName } = useProgress();
+  const [asking, setAsking] = useState<'out' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function run(action: () => Promise<void>, failed: string, after?: () => void) {
+  async function run(action: () => Promise<void>, failed: string) {
     setBusy(true);
     setError('');
-    try { await action(); setAsking(false); after?.(); } catch { setError(failed); }
+    try { await action(); setAsking(null); router.replace('/'); } catch { setError(failed); }
     setBusy(false);
   }
+  const ask = (what: 'out' | 'delete' | null) => { setError(''); setAsking(what); };
 
   if (!account) {
-    return <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Natijalar hisobda saqlanadi va boshqa telefonda ham davom etadi. Kirish ixtiyoriy.')}</Text>
-      <SignIn age={age ?? 0} />
+    return <View style={card}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Avatar size={60} />
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{t('Hisobga kirilmagan')}</Text>
+      </View>
+      {providers.length > 0 ? <SignIn /> : <Text style={{ fontSize: 16, lineHeight: 23, fontWeight: '800' }}>{t('Kirish uchun internet kerak.')}</Text>}
     </View>;
   }
+  const saved = syncState === 'idle';
+  const failed = syncState === 'error';
   return (
-    <View style={{ gap: 12 }}>
-      <View>
-        {account.name && <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{account.name}</Text>}
-        {account.email && <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>{account.email}</Text>}
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>
-          {syncState === 'error' ? t('Hisobga saqlab bo‘lmadi. Natijalar shu qurilmada turibdi, internet bo‘lganda saqlanadi.')
-            : syncState === 'idle' ? t('Natijalar hisobda saqlangan.') : t('Saqlanmoqda...')}
-        </Text>
+    <View style={{ gap: 18 }}>
+      <View style={card}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Avatar size={60} />
+          <View style={{ flex: 1 }}>
+            {account.name && <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{account.name}</Text>}
+            {account.email && <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>{account.email}</Text>}
+          </View>
+        </View>
+        <View accessible accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: failed ? theme.errorSoft : saved ? theme.successSoft : theme.wash }}>
+          {saved && <Icon name="check" size={20} color={theme.success} />}
+          <Text style={{ flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '800', color: failed ? theme.error : saved ? theme.success : theme.muted }}>
+            {failed ? t('Hisobga saqlab bo‘lmadi. Internetni tekshir.')
+              : saved ? t('Natijalar saqlangan') : t('Saqlanmoqda...')}
+          </Text>
+        </View>
       </View>
-      {asking ? <>
-        <Text accessibilityRole="alert" style={{ fontSize: 17, lineHeight: 25, fontWeight: '800' }}>{t('Hisob va undagi natijalar serverdan butunlay o‘chadi. Shu qurilmadagi natijalar qoladi.')}</Text>
-        <Button label={t('Ha, hisobni o‘chirish')} look="error" disabled={busy} onPress={() => { void run(deleteAccount, t('Hisobni o‘chirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')); }} />
-        <Button label={t('Bekor qilish')} look="quiet" disabled={busy} onPress={() => setAsking(false)} />
-      </> : <>
-        <Button label={t('Hisobdan chiqish')} look="quiet" disabled={busy}
-          onPress={() => { void run(signOut, t('Chiqishdan oldin natijalarni saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.'), () => router.replace('/')); }} />
-        <Push border={theme.line} disabled={busy} onPress={() => { setError(''); setAsking(true); }} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: theme.error }}>{t('Hisobni o‘chirish')}</Text>
+      {asking ? <View style={card}>
+        <Text accessibilityRole="header" style={{ fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{asking === 'out' ? t('Hisobdan chiqasanmi?') : t('Hisob butunlay o‘chirilsinmi?')}</Text>
+        <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 24 }}>{asking === 'out'
+          ? t('Natijalaring hisobda qoladi.')
+          : t('Hisobdagi natijalar ham o‘chadi.')}</Text>
+        {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
+        {asking === 'out'
+          ? <Button label={busy ? t('Chiqilmoqda...') : t('Ha, chiqish')} disabled={busy} onPress={() => { void run(signOut, t('Chiqishdan oldin natijalarni saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')); }} />
+          : <Button label={busy ? t('O‘chirilmoqda...') : t('Ha, hisobni o‘chirish')} look="error" disabled={busy} onPress={() => { void run(deleteAccount, t('Hisobni o‘chirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')); }} />}
+        <Button label={t('Bekor qilish')} look="quiet" disabled={busy} onPress={() => ask(null)} />
+      </View> : <>
+        <Button label={account.name ? t('Ismni o‘zgartirish') : t('Ism yoki taxallus')} look="quiet" onPress={editName} />
+        <Button label={t('Hisobdan chiqish')} look="quiet" onPress={() => ask('out')} />
+        <Push face="transparent" onPress={() => ask('delete')} outer={{ alignSelf: 'center' }} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
+          <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '900', color: theme.error }}>{t('Hisobni o‘chirish')}</Text>
         </Push>
       </>}
-      {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
     </View>
+  );
+}
+
+/** Covers the screen after signing in, signing out or deleting the account, so that nobody has to guess what happened. */
+export function AccountNewsPage() {
+  const { news, closeNews, account, syncState, stats, age } = useProgress();
+  const insets = useSafeAreaInsets();
+  const typing = useTyping();
+  if (!news) return null;
+  const { kind, email } = news;
+  const loading = kind === 'in' && syncState === 'loading';
+  const title = kind === 'in' ? t('Hisobga kirding!') : kind === 'out' ? t('Hisobdan chiqding') : t('Hisob o‘chirildi');
+  return (
+    <Animated.View entering={FadeIn.duration(180)} accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10, backgroundColor: theme.ground }}>
+    <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'web' ? undefined : 'padding'} style={{ flex: 1, paddingTop: insets.top }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', gap: 18, padding: 20, paddingBottom: Math.max(insets.bottom, 20) }}>
+        {!typing && <View style={{ alignItems: 'center' }}><Mascot size={150} happy={kind === 'in'} /></View>}
+        <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
+          {email && <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '800', textAlign: 'center', color: theme.brand }}>{account?.email ?? email}</Text>}
+        </View>
+        {kind === 'in' && (loading || stats.xp > 0) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 30 }}>
+          {!loading && <Icon name="star" size={26} />}
+          <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{loading ? t('Natijalaring yuklanmoqda...') : `${stats.xp} XP`}</Text>
+        </View>}
+        {kind === 'out' ? <>
+          <SignIn />
+          <Button label={t('Hisobsiz davom etish')} look="quiet" onPress={closeNews} />
+        </> : <Button label={age === null || kind === 'in' ? t('Davom etish') : t('Darslarga qaytish')} disabled={loading} onPress={closeNews} />}
+      </ScrollView>
+    </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
