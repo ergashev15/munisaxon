@@ -3,18 +3,19 @@ import { router } from 'expo-router';
 import { AppState } from 'react-native';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { ageInfo, groupForAge, MIN_AGE, readAge, type AgeGroup } from '@/data/ages';
-import { foodPrice, isCaredFor, shopItems, starsLeft, type CareId } from '@/data/cat-home';
-import { getLesson } from '@/data/lessons';
+import { foodPrice, goods, isCaredFor, isWall, starsLeft, type CareId } from '@/data/cat-home';
+import { finishSession } from '@/data/finish';
 import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Start, type Stats } from '@/data/merge';
-import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
+import { dateKey } from '@/data/review';
 import type { Session } from '@/data/session';
-import { earn, type Earned } from '@/data/stars';
+import type { Earned } from '@/data/stars';
 import { applyLanguage, type Language } from '@/i18n';
 import { accountName, isDisplayName, normalizeDisplayName } from '@/state/account-name';
 import { loadConsent, sendConsentLetter, type Consent, type LetterState } from '@/state/consent';
 import { allowReminders, planReminders } from '@/state/reminders';
 import { cloud, deleteCloudAccount, finishWebSignIn, loadProviders, loadSnapshot, openProvider, saveSnapshot, type Provider, type User } from '@/state/cloud';
 
+export { currentStreak, newToday, xpToday } from '@/data/finish';
 export type { Stats } from '@/data/merge';
 export type Account = { name: string | null; email: string | null };
 /** What has just happened to the account; shown over the whole screen until the learner goes on. */
@@ -50,6 +51,8 @@ type ProgressContextValue = {
   feedCat: (key: string) => boolean;
   /** Buys something for the kitten's room. False when it is there already or the stars are not enough. */
   buyForCat: (key: string) => boolean;
+  /** Paints the kitten's room in a colour that is there already. */
+  paintRoom: (key: string) => void;
   /** The ways to sign in that work right now; empty while the server cannot be reached. */
   providers: Provider[];
   /** False when there is neither a way to sign in nor an open account; the account parts are then hidden. */
@@ -100,24 +103,6 @@ type Sent = { owner: string; saves: { mark: string; data: Snapshot }[] };
 /** Kept outside the component: on the web, cleaning the address before the lessons are open mounts the whole app again. */
 let openNews: AccountNews | null = null;
 const ProgressContext = createContext<ProgressContextValue | null>(null);
-
-function yesterday(now: Date) {
-  return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-}
-
-/** A streak is alive if the last lesson was today or yesterday. */
-export function currentStreak(stats: Stats, now = new Date()) {
-  return stats.lastDay === dateKey(now) || stats.lastDay === yesterday(now) ? stats.streak : 0;
-}
-
-export function xpToday(stats: Stats, now = new Date()) {
-  return stats.todayDay === dateKey(now) ? stats.todayXp : 0;
-}
-
-/** How many lessons were finished for the first time today. */
-export function newToday(stats: Stats, now = new Date()) {
-  return stats.newDay === dateKey(now) ? stats.newCount : 0;
-}
 
 function parse(saved: string | null): Record<string, unknown> | null {
   if (!saved) return null;
@@ -437,74 +422,15 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     return () => active.remove();
   }, [ready, reminders, stats.lastDay, language]);
 
-  const completeSession = ({ id, kind, keys }: Session, missed: string[]) => {
-    const now = new Date();
-    const today = dateKey(now);
-    const before = statsRef.current;
-    const next: Stats = { ...before };
-    let xp = 5;
-    let isNew = false;
-    let perfect = false;
-
-    if (kind === 'words' || kind === 'phrases' || kind === 'letters') {
-      const score = keys.filter((key) => !missed.includes(key)).length;
-      const first = progressRef.current[id] === undefined;
-      perfect = score === keys.length && (progressRef.current[id] ?? 0) < score;
-      const updated = { ...progressRef.current, [id]: Math.max(progressRef.current[id] ?? 0, score) };
-      const [lessonId, part] = id.split('~');
-      // Both halves together finish the whole topic.
-      if (part && updated[`${lessonId}~1`] !== undefined && updated[`${lessonId}~2`] !== undefined) {
-        updated[lessonId] = Math.min(getLesson(lessonId)!.words.length,
-          Math.max(updated[lessonId] ?? 0, updated[`${lessonId}~1`] + updated[`${lessonId}~2`]));
-      }
+  const completeSession = (session: Session, missed: string[]) => {
+    const { progress: updated, stats: next, earned } = finishSession({
+      progress: progressRef.current, stats: statsRef.current, session, missed, goal: ageInfo[groupForAge(age ?? MIN_AGE)].dailyXp, now: new Date(),
+    });
+    if (updated !== progressRef.current) {
       progressRef.current = updated;
       setProgress(updated);
       save(STORAGE_KEY, JSON.stringify(updated));
-      isNew = first;
-      // A long lesson at the end of a unit is worth as much as the largest topic.
-      xp = first ? 10 + Math.min(score, 8) * 2 : 5 + Math.min(score, 8);
-      next.perfect = before.perfect || score === keys.length;
-    } else if (kind === 'story') {
-      const story = id.slice('story-'.length);
-      isNew = !before.stories[story];
-      xp = isNew ? 15 : 5;
-      next.stories = { ...before.stories, [story]: true };
-    } else if (kind === 'talk') {
-      const talk = id.slice('talk-'.length);
-      isNew = !before.dialogues[talk];
-      xp = isNew ? 15 : 5;
-      next.dialogues = { ...before.dialogues, [talk]: true };
-    } else if (kind === 'review') {
-      xp = before.practiceDay === today ? 5 : 10;
-      next.practiceDay = today;
-      next.reviewCount = before.reviewCount + 1;
-    } else {
-      next.games = { ...before.games, [id]: (before.games[id] ?? 0) + 1 };
     }
-
-    if (kind === 'words' || kind === 'review') {
-      const schedule = { ...before.reviewSchedule };
-      const difficult = new Set(before.difficult);
-      for (const key of keys) {
-        const wrong = missed.includes(key);
-        if (wrong) difficult.add(key); else difficult.delete(key);
-        if (kind === 'review' || wrong || !schedule[key]) schedule[key] = nextReview(schedule[key], !wrong, now);
-      }
-      next.reviewSchedule = schedule;
-      next.difficult = [...difficult];
-    }
-
-    if (isNew) { next.newCount = newToday(before, now) + 1; next.newDay = today; }
-    next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;
-    next.bestStreak = Math.max(before.bestStreak, next.streak);
-    const earned = earn({
-      from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, perfect, today: xpToday(before, now), total: before.xp,
-      goal: ageInfo[groupForAge(age ?? MIN_AGE)].dailyXp, streak: next.streak, newDay: before.lastDay !== today,
-    });
-    next.xp = before.xp + earned.stars;
-    next.todayXp = xpToday(before, now) + earned.stars;
-    next.todayDay = today;
-    next.lastDay = today;
     statsRef.current = next;
     setStats(next);
     save(STATS_KEY, JSON.stringify(next));
@@ -530,14 +456,15 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   };
   const buyForCat = (key: string) => {
     const { xp, home } = statsRef.current;
-    const { price } = shopItems.find((item) => item.key === key)!;
+    const { price } = goods.find((item) => item.key === key)!;
     if (home.owned.includes(key) || starsLeft(xp, home) < price) return false;
-    saveHome({ ...home, spent: home.spent + price, owned: [...home.owned, key] });
+    saveHome({ ...home, spent: home.spent + price, owned: [...home.owned, key], ...(isWall(key) ? { wall: key } : null) });
     return true;
   };
+  const paintRoom = (key: string) => saveHome({ ...statsRef.current.home, wall: key });
 
   return <ProgressContext.Provider value={{
-    careForCat, feedCat, buyForCat, reminders, setReminders,
+    careForCat, feedCat, buyForCat, paintRoom, reminders, setReminders,
     progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, holdAge, start, setStart, setSounds, completeSession,
     providers, canSignIn: providers.length > 0 || !!user, syncState, signIn, signOut, deleteAccount,
     consent, askParent: async () => await checkConsent(true) ?? 'confirmed',

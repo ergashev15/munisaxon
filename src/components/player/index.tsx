@@ -129,7 +129,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
     const total = session.keys.length;
     if (offer) return <SaveOffer onDone={offer} />;
     const leave = (go: () => void) => { if (!offerAccount) { go(); return; } accountOffered(); setOffer(() => go); };
-    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
+    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onOpen={(id) => leave(() => router.replace({ pathname: '/lesson/[id]', params: { id } }))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 

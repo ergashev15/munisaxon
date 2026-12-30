@@ -13,11 +13,27 @@
 
 9 yoshdan boshlab daraja savollari qaysi darsdan boshlashni taklif qiladi. Har mavzuning so‘zlari keyinroq gaplar ichida qaytadi, har bo‘lim takrorlash bilan tugaydi. Kuniga 3 ta yangi darsdan keyin ilova dam olishni maslahat beradi.
 
-Xato javob dars oxirida yana so‘raladi; xato qilingan so‘zlar «Mashq» bo‘limiga tushadi. O‘rganilgan so‘zlar 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlanadi. Darslar, hikoyalar, suhbatlar va o‘yinlar XP va ketma-ket kunlarga qo‘shiladi. Natijalar qurilmada saqlanadi, hisobga kirilsa bulutda ham.
+Xato javob dars oxirida yana so‘raladi; xato qilingan so‘zlar «Mashq» bo‘limiga tushadi. O‘rganilgan so‘zlar 1, 3, 7, 14 va 30 kunlik oraliqlar bilan takrorlanadi. Darslar, hikoyalar, suhbatlar va o‘yinlar yulduz va ketma-ket kunlarga qo‘shiladi. Natijalar qurilmada saqlanadi, hisobga kirilsa bulutda ham.
 
 Talaffuz mashqida ovoz faqat tugma bosilganda yoziladi, qurilmada qoladi va serverga yuborilmaydi. Talaffuzga avtomatik baho berilmaydi.
 
 Telefonda harakatni kamaytirish yoqilgan bo‘lsa, rasm va mushukcha harakati to‘xtaydi.
+
+## Yulduz va darajalar
+
+Yulduz faqat mashg‘ulot bilan yig‘iladi. Uni sarflash darajani tushirmaydi.
+
+| Nima uchun | Yulduz |
+| --- | --- |
+| Yangi dars | 10, har to‘g‘ri so‘zga 2 (ko‘pi bilan 8 ta), tuzatilgan har xatoga 1 |
+| Yangi hikoya yoki suhbat | 15 |
+| Kunning birinchi takrorlashi | 10, keyingilari 2 va har eslangan so‘zga 1 (ko‘pi bilan 10) |
+| O‘yin yoki tugatilgan darsni qayta qilish | kuniga 3 marta 5, keyin 1; qayta qilishda har yaxshilangan so‘zga yana 1 |
+| Birinchi marta xatosiz dars | 5 |
+| Kunlik maqsad (6–8 yosh: 20, 9–12 yosh: 25) | 5 |
+| 3 kun ketma-ket; har 7 kun | 10; 20 |
+
+2-darajaga 50 yulduz kerak, har keyingisiga 20 tadan ko‘proq, lekin bir darajaga 200 dan oshmaydi. Yangi daraja o‘yin, hikoya, suhbat yoki nishon ochadi (`src/data/level-gifts.ts`). Qoidalar: `src/data/stars.ts` va `src/data/finish.ts`, narxlar: `src/data/cat-home.ts`, testlar: `node --test scripts/*.test.mjs`.
 
 ## Mazmunni o‘zgartirish
 

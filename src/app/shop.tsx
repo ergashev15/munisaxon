@@ -8,7 +8,7 @@ import { Button, Push } from '@/components/push';
 import { Screen } from '@/components/screen';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cares, cheapestFood, lessonBefore, lessonFor, lessonName, nameChoices, shopItems, starsLeft, thing } from '@/data/cat-home';
+import { cares, cheapestFood, goods, isWall, lessonBefore, lessonFor, lessonName, nameChoices, starsLeft, thing, wallOf, walls } from '@/data/cat-home';
 import { describeNode, isOpen, pathNodes } from '@/data/curriculum';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -17,14 +17,16 @@ import { theme, ui } from '@/theme';
 
 /** Things for the kitten's room. Only things whose words have been learned are for sale; the others are shadows that lead to their lesson. Whoever finds the English name may buy it; the stars come only from lessons. */
 export default function ShopScreen() {
-  const { progress, stats, sounds, ageGroup, start, buyForCat } = useProgress();
+  const { progress, stats, sounds, ageGroup, start, buyForCat, paintRoom } = useProgress();
   const stars = starsLeft(stats.xp, stats.home);
   const met = metWords(progress, stats.reviewSchedule);
   const cheapest = cheapestFood(met);
   const foodLesson = lessonBefore('food', ageGroup, met);
-  const forSale = shopItems.filter((item) => met[item.key] || stats.home.owned.includes(item.key));
-  const closed = new Map<string, typeof shopItems>();
-  for (const item of shopItems) {
+  const forSale = goods.filter((item) => met[item.key] || stats.home.owned.includes(item.key));
+  /** The first colour comes back into the list once there is another one to change it for. */
+  const shown = stats.home.owned.some(isWall) ? [walls[0], ...forSale] : forSale;
+  const closed = new Map<string, typeof goods>();
+  for (const item of goods) {
     if (forSale.includes(item)) continue;
     const lesson = lessonFor(item.key, ageGroup);
     closed.set(lesson, [...(closed.get(lesson) ?? []), item]);
@@ -48,7 +50,7 @@ export default function ShopScreen() {
 
   return (
     <Screen back maxWidth={620} title="Shop" detail={t('Do‘kon')}>
-      {stars < Math.min(cheapest, shopItems[0].price) && <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
+      {stars < Math.min(cheapest, goods[0].price) && <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
       <View accessible accessibilityLabel={t('{n} yulduz', { n: stars })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="star" size={28} /><Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900' }}>{stars}</Text>
       </View>
@@ -69,17 +71,19 @@ export default function ShopScreen() {
         <Icon name="chevron" size={20} color={theme.brand} />
       </Push>
       <View style={{ gap: 10 }}>
-        {forSale.map((item) => {
+        {shown.map((item) => {
           const word = thing(item.key);
-          const owned = stats.home.owned.includes(item.key);
+          const owned = !item.price || stats.home.owned.includes(item.key);
+          /** The colour the room has now; another one is put on with a tap. */
+          const worn = isWall(item.key) && wallOf(stats.home).key === item.key;
           const poor = !owned && stars < item.price;
           const asking = open?.key === item.key;
           return (
-            <View key={item.key} style={{ backgroundColor: theme.card, borderWidth: 2, borderColor: asking ? theme.action : theme.line, borderRadius: 18, overflow: 'hidden' }}>
-              <Push disabled={poor} onPress={() => { if (owned) { speak(word.english); return; } setBought(null); setOpen(asking ? null : { key: item.key, names: nameChoices(item.key, met), wrong: [] }); }}
-                accessibilityLabel={`${asking ? '' : `${word.english}, `}${t(word.uzbek)}, ${owned ? t('Sotib olingan') : t('{n} yulduz', { n: item.price })}`} accessibilityState={{ expanded: asking, disabled: poor }}
+            <View key={item.key} style={{ backgroundColor: theme.card, borderWidth: 2, borderColor: asking || (worn && owned) ? theme.action : theme.line, borderRadius: 18, overflow: 'hidden' }}>
+              <Push disabled={poor} onPress={() => { if (owned) { speak(word.english); if (isWall(item.key) && !worn) paintRoom(item.key); return; } setBought(null); setOpen(asking ? null : { key: item.key, names: nameChoices(item.key, met), wrong: [] }); }}
+                accessibilityLabel={`${asking ? '' : `${word.english}, `}${t(word.uzbek)}, ${owned ? t('Sotib olingan') : t('{n} yulduz', { n: item.price })}`} accessibilityState={{ expanded: asking, disabled: poor, selected: worn && owned }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
-                <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60, opacity: poor ? 0.55 : 1 }} />
+                <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60, borderRadius: isWall(item.key) ? 12 : 0, opacity: poor ? 0.55 : 1 }} />
                 {/* The English name hides while it is being asked for. */}
                 <View style={{ flex: 1, minWidth: 0 }}><Both english={asking ? '?' : word.english} own={t(word.uzbek)} style={{ color: poor ? theme.muted : theme.ink }} /></View>
                 {owned ? <Icon name="check" size={22} color={theme.success} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -111,7 +115,7 @@ export default function ShopScreen() {
           const ready = isOpen(ageGroup, start[ageGroup], { progress, stats }, lesson);
           return <Push key={lesson} disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
             <View style={{ flexDirection: 'row', gap: 4 }}>
-              {items.map((item) => <Image key={item.key} source={item.image} accessible={false} resizeMode="contain" style={{ width: items.length > 2 ? 34 : 44, height: 44, tintColor: '#A9BA93' }} />)}
+              {items.map((item) => <Image key={item.key} source={item.image} accessible={false} resizeMode="contain" style={{ width: items.length > 2 ? 34 : 44, height: 44, ...(isWall(item.key) ? { borderRadius: 10, opacity: 0.45 } : { tintColor: '#A9BA93' }) }} />)}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}><Both english={lessonName(lesson)} own={describeNode({ id: lesson, kind: 'words' }).title} /></View>
             <Icon name={ready ? 'chevron' : 'lock'} size={20} color={ready ? theme.brand : theme.muted} />

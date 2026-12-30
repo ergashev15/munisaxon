@@ -10,6 +10,8 @@ export type CatHome = {
   /** The last day of each kind of care. */
   care: Partial<Record<CareId, string>>;
   careCount: number;
+  /** The colour of the room, once one was bought. */
+  wall?: string;
 };
 export const emptyHome: CatHome = { spent: 0, owned: [], care: {}, careCount: 0 };
 
@@ -59,6 +61,20 @@ export const shopItems: { key: string; price: number; x: number; bottom: number;
   { key: 'home:Sofa', price: 120, x: 0.81, bottom: 0.24, width: 0.34, image: require('../../assets/images/room/sofa.png') as number },
   { key: 'home:Bed', price: 150, x: 0.17, bottom: 0.24, width: 0.38, image: require('../../assets/images/room/bed.png') as number },
 ];
+
+/** Colours for the room. Their words come in the first lessons, so the first stars already have a use. Green is there from the start. */
+export const walls: { key: string; price: number; image: number }[] = [
+  { key: 'colors:Green', price: 0, image: require('../../assets/images/room/living.jpg') as number },
+  { key: 'colors:Blue', price: 40, image: require('../../assets/images/room/wall_blue.jpg') as number },
+  { key: 'colors:Yellow', price: 60, image: require('../../assets/images/room/wall_yellow.jpg') as number },
+  { key: 'colors:Pink', price: 80, image: require('../../assets/images/room/wall_pink.jpg') as number },
+  { key: 'colors:Purple', price: 120, image: require('../../assets/images/room/wall_purple.jpg') as number },
+  { key: 'more:Gold', price: 250, image: require('../../assets/images/room/wall_gold.jpg') as number },
+];
+export const isWall = (key: string) => walls.some((item) => item.key === key);
+export const wallOf = (home: CatHome) => walls.find((item) => item.key === home.wall) ?? walls[0];
+/** Everything that stars can buy for the room, the cheapest first. */
+export const goods: { key: string; price: number; image: number }[] = [...shopItems, ...walls.slice(1)].sort((a, b) => a.price - b.price);
 
 export type Thing = { key: string; english: string; uzbek: string };
 const wordsOf = (lessonId: string): Thing[] => getLesson(lessonId)!.words.map((word) => ({ key: wordKey(lessonId, word.english), english: word.english, uzbek: word.uzbek }));
@@ -125,6 +141,6 @@ export function nameChoices(key: string, met: Met): string[] {
   return mix([thing(key).english, ...mix(known.length > 1 ? known : words).slice(0, 2).map((item) => item.english)]);
 }
 
-const lessonNames: Record<string, string> = { things: 'Things', farm: 'Farm', school: 'School', home: 'Home', animals: 'Animals', transport: 'Transport', fruits: 'Fruits', body: 'Body' };
+const lessonNames: Record<string, string> = { things: 'Things', farm: 'Farm', school: 'School', home: 'Home', animals: 'Animals', transport: 'Transport', fruits: 'Fruits', body: 'Body', colors: 'Colours', more: 'Numbers and colours' };
 /** The English name of a lesson the shop leads to: "Fruits 1". */
 export const lessonName = (lesson: string) => { const [id, part] = lesson.split('~'); return part ? `${lessonNames[id]} ${part}` : lessonNames[id]; };

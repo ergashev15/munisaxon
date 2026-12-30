@@ -11,6 +11,13 @@ test('levels start at 50, 120, 210 and 320 stars', () => {
   assert.deepEqual(learnerLevel(60), { level: 2, have: 10, need: 70 });
 });
 
+test('no level takes more than 200 stars, and nobody has a lower level than before', () => {
+  const before = (stars) => { let level = 1; while (stars >= 10 * level * (level + 4)) level += 1; return level; };
+  for (let level = 1; level < 60; level++) assert.ok(levelStart(level + 1) - levelStart(level) <= 200);
+  for (let stars = 0; stars < 12000; stars++) assert.ok(learnerLevel(stars).level >= before(stars), `${stars}`);
+  assert.deepEqual([9, 10, 11].map(levelStart), [960, 1160, 1360]);
+});
+
 test('each extra comes only when it is earned', () => {
   assert.equal(parts({}), 'lesson+22');
   assert.equal(parts({ perfect: true }), 'lesson+22 perfect+5');

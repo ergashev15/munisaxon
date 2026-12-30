@@ -50,6 +50,7 @@ const emblems = {
     <Path d="M54 61c-19 0-20-19-10-28q0 5 3 7c5-6 7-12 5-18q13 7 12 19l4-5c6 12 0 25-14 25Z" />
     <Path fill={theme.action} d="M54 60q-12-2 1-17 11 15-1 17Z" />
   </>,
+  star: <Path strokeWidth={1.9} transform="translate(34 23) scale(1.13)" d="M13.8 4a2.5 2.5 0 0 1 4.4 0l3.5 6.3 6.8 1.3q3.6 1 1.1 4l-4.8 5 .8 6.4q.5 3.6-3 2.3L16 26.1l-6.6 3.2q-3.5 1.3-3-2.3l.8-6.4-4.8-5q-2.5-3 1.1-4l6.8-1.3Z" />,
   bolt: <Path d="M55 23 38 46h13l-3 16 22-26H57l6-13Z" />,
   pair: <>
     <Path d="m34 33 21-6 7 26-21 6Z" />
@@ -108,6 +109,7 @@ export default function ProfileScreen() {
   const onPath = finished.some((path) => path.whole) ? nodes.length : nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
   const perfect = stats.perfect || lessons.some((lesson) => progress[lesson.id] === lesson.words.length);
   const pairs = Object.keys(stats.matched).length + (stats.games['game-pairs'] ?? 0);
+  const { level } = learnerLevel(stats.xp);
   const badges: Badge[] = [
     { symbol: 'paw', tint: '#FFD0B0', title: 'Birinchi qadam', detail: 'Birinchi darsni tugat', value: done, goal: 1 },
     { symbol: 'target', tint: '#FFB3CB', title: 'Xatosiz dars', detail: 'Bir darsni birorta xatosiz tugat', value: perfect ? 1 : 0, goal: 1 },
@@ -118,6 +120,10 @@ export default function ProfileScreen() {
     { symbol: 'cap', tint: '#FFB3CB', title: 'Zo‘r o‘quvchi', detail: '15 ta darsni tugat', value: done, goal: 15 },
     { symbol: 'flame', tint: '#FFB3CB', title: 'Haftalik olov', detail: '7 kun ketma-ket shug‘ullan', value: stats.bestStreak, goal: 7 },
     { symbol: 'bolt', tint: '#B5D3F2', title: '1000 yulduz', detail: '1000 yulduz to‘pla', value: stats.xp, goal: 1000 },
+    { symbol: 'star', tint: '#FFD0B0', title: '5-daraja', detail: '5-darajaga chiq', value: level, goal: 5 },
+    { symbol: 'star', tint: '#BFE0A8', title: '10-daraja', detail: '10-darajaga chiq', value: level, goal: 10 },
+    { symbol: 'star', tint: '#B5D3F2', title: '20-daraja', detail: '20-darajaga chiq', value: level, goal: 20 },
+    { symbol: 'star', tint: theme.action, title: '30-daraja', detail: '30-darajaga chiq', value: level, goal: 30 },
     { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Yoshingga mos barcha darslarni tugat', value: onPath, goal: nodes.length },
   ];
   const earned = badges.filter((badge) => badge.value >= badge.goal).length;
@@ -126,7 +132,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen contentContainerStyle={{ paddingTop: !account && canSignIn ? 12 : insets.top + 12 }}>
-      <Push onPress={() => openSheet('settings')} accessibilityLabel={[account?.name ?? t('Mening profilim'), t('{n} yosh', { n: age ?? '' }), account && t('Hisobga kirilgan'), t('{n}-daraja', { n: learnerLevel(stats.xp).level }), t('Sozlamalar')].filter(Boolean).join(', ')}
+      <Push onPress={() => openSheet('settings')} accessibilityLabel={[account?.name ?? t('Mening profilim'), t('{n} yosh', { n: age ?? '' }), account && t('Hisobga kirilgan'), t('{n}-daraja', { n: level }), t('Sozlamalar')].filter(Boolean).join(', ')}
         face={theme.brand} radius={20} style={{ padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View>

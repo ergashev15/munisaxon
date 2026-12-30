@@ -4,14 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { Icon } from '@/components/icon';
 import { Kitten, SadKitten } from '@/components/kitten';
-import { LevelBar } from '@/components/level-bar';
+import { giftName, LevelBar } from '@/components/level-bar';
 import { Reveal } from '@/components/player/parts';
 import { Button, Push } from '@/components/push';
 import { playEffect } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cheapestFood, isCaredFor, shopItems, starsLeft, thing } from '@/data/cat-home';
+import { WordPicture } from '@/components/word-picture';
+import { cheapestFood, goods, isCaredFor, starsLeft, thing } from '@/data/cat-home';
+import { nextNode } from '@/data/curriculum';
+import { levelGifts, type Gift } from '@/data/level-gifts';
 import { metWords } from '@/data/review';
-import type { Earned, StarPart } from '@/data/stars';
+import { learnerLevel, type Earned, type StarPart } from '@/data/stars';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme, tones, ui } from '@/theme';
@@ -48,11 +51,11 @@ function CatInvite({ onCat }: { onCat: () => void }) {
   const met = metWords(progress, reviewSchedule);
   const stars = starsLeft(xp, home);
   const hungry = !isCaredFor(home, 'food') && stars >= cheapestFood(met);
-  const item = shopItems.find(({ key, price }) => met[key] && !home.owned.includes(key) && price <= stars);
+  const item = goods.find(({ key, price }) => met[key] && !home.owned.includes(key) && price <= stars);
   if (!hungry && !item) return null;
   return (
     <Push onPress={onCat} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
-      {hungry || !item ? <SadKitten height={64} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60 }} />}
+      {hungry || !item ? <SadKitten height={64} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60, borderRadius: 12 }} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{hungry || !item ? 'I am hungry.' : thing(item.key).english}</Text>
         <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{hungry ? t('Yulduzlaringga menga taom ol!') : t('Mushukcha uyiga olasanmi?')}</Text>
@@ -62,8 +65,31 @@ function CatInvite({ onCat }: { onCat: () => void }) {
   );
 }
 
+const giftLabel = (kind: Gift['kind']) => ({ game: t('Yangi o‘yin'), story: t('Yangi hikoya'), talk: t('Yangi suhbat'), badge: t('Yangi nishon') })[kind];
+
+/** What the new level has opened; it can be tried at once. */
+function Gifts({ gifts, onOpen }: { gifts: Gift[]; onOpen: (id: string) => void }) {
+  return (
+    <View style={{ width: '100%', maxWidth: 440, gap: 10 }}>
+      {gifts.map((gift) => {
+        const badge = gift.kind === 'badge';
+        const row = <>
+          {badge ? <Icon name="star" size={48} /> : <WordPicture imageKey={gift.coverKey} size={56} />}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.muted }}>{giftLabel(gift.kind)}</Text>
+            <Text style={{ ...ui.type.card, fontWeight: '900' }}>{badge ? t('Yutuqlarim') : giftName(gift)}</Text>
+          </View>
+        </>;
+        const style = { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 } as const;
+        return badge ? <View key="badge" accessible style={{ ...style, borderRadius: 18, borderWidth: 2, borderColor: theme.actionEdge, backgroundColor: theme.actionSoft }}>{row}</View>
+          : <Push key={gift.id} onPress={() => onOpen(gift.id)} accessibilityLabel={`${giftLabel(gift.kind)}: ${giftName(gift)}`} border={theme.actionEdge} face={theme.actionSoft} style={style}>{row}<Icon name="chevron" size={20} color={theme.brand} /></Push>;
+      })}
+    </View>
+  );
+}
+
 const partName = (from: StarPart['from'], streak: number) => ({
-  lesson: t('Dars'), review: t('Takrorlash mashqi'), game: t('O‘yin'), perfect: t('Xatosiz dars'), goal: t('Bugungi maqsad'), streak: t('Ketma-ket {n} kun', { n: streak }),
+  lesson: t('Dars'), review: t('Takrorlash mashqi'), game: t('O‘yin'), fixed: t('Tuzatilgan xatolar'), perfect: t('Xatosiz dars'), goal: t('Bugungi maqsad'), streak: t('Ketma-ket {n} kun', { n: streak }),
 })[from];
 
 /** Says what the stars were for, once there is more than the lesson itself. */
@@ -82,13 +108,17 @@ function Parts({ parts, streak }: { parts: StarPart[]; streak: number }) {
   );
 }
 
-export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, next, enough }: {
-  earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
+export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough }: {
+  earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; /** Starts what the new level has opened. */ onOpen: (id: string) => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
 }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   /** The list of extra stars needs the room of the picture on a phone. */
   const small = earned.parts.length > 1 && height < 850;
+  const { progress, stats, ageGroup, start } = useProgress();
+  const learner = { group: ageGroup, start: start[ageGroup], progress, stats };
+  const from = learnerLevel(stats.xp - earned.stars).level;
+  const gifts = earned.level ? Array.from({ length: earned.level - from }, (_, index) => levelGifts(from + 1 + index, learner)).flat().slice(0, 2) : [];
   useEffect(() => { if (sounds) playEffect('finish'); }, [sounds]);
   const facts = [
     { icon: 'star' as const, value: `+${earned.stars}`, label: t('Yulduzlar') },
@@ -102,8 +132,10 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
         <View style={{ marginTop: small ? 14 : 30 }}><Kitten height={small ? 110 : height < 700 ? 140 : 180} mood={enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: small ? 28 : 33, lineHeight: small ? 35 : 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
+          {earned.tired && !!nextNode(ageGroup, start[ageGroup], { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
           {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
+        {gifts.length > 0 && <Gifts gifts={gifts} onOpen={onOpen} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 12 }}>
           {facts.map((fact, index) => (
             <Reveal key={fact.label} delay={200 + index * 70}>
@@ -121,7 +153,7 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
           <Parts parts={earned.parts} streak={streak} />
           <LevelBar />
         </View>
-        <CatInvite onCat={onCat} />
+        {!gifts.length && <CatInvite onCat={onCat} />}
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20, gap: 10 }}>
         {/* After enough new lessons, resting comes first; going on stays possible. */}

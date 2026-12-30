@@ -22,12 +22,15 @@ export type Stats = {
   /** Lessons finished for the first time on `newDay`. */
   newDay: string | null;
   newCount: number;
+  /** Games and repeated lessons finished on `extraDay`; a copy saved by an older version has none. */
+  extraDay: string | null;
+  extraCount: number;
   home: CatHome;
 };
 export const initialStats: Stats = {
   xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
   todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, home: emptyHome,
+  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, home: emptyHome,
 };
 
 export type Start = Partial<Record<AgeGroup, string>>;
@@ -61,9 +64,12 @@ function mergeStreak(a: Stats, b: Stats) {
 function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = emptyHome): CatHome {
   const care = { ...r.care };
   for (const [id, day] of Object.entries(l.care) as [CareId, string][]) if (day > (care[id] ?? '')) care[id] = day;
+  // An older version drops the wall from the saved copy; it stays on the device that chose it.
+  const wall = l.wall !== b.wall ? l.wall : r.wall ?? l.wall;
   return {
     spent: r.spent + Math.max(0, l.spent - b.spent), owned: [...new Set([...r.owned, ...l.owned])], care,
     careCount: r.careCount + Math.max(0, l.careCount - b.careCount),
+    ...(wall ? { wall } : null),
   };
 }
 
@@ -100,6 +106,10 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
   const newCount = l.newDay === r.newDay
     ? r.newCount + added(l.newCount, b.newDay === l.newDay ? b.newCount : 0)
     : newDay === l.newDay ? l.newCount : r.newCount;
+  const extraDay = later(l.extraDay, r.extraDay);
+  const extraCount = l.extraDay === r.extraDay
+    ? r.extraCount + added(l.extraCount, b.extraDay === l.extraDay ? b.extraCount : 0)
+    : extraDay === l.extraDay ? l.extraCount : r.extraCount;
   const streak = mergeStreak(l, r);
 
   const start = { ...local.start, ...remote.start };
@@ -113,7 +123,7 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
       streak, bestStreak: Math.max(streak, l.bestStreak, r.bestStreak), lastDay: later(l.lastDay, r.lastDay),
       matched: { ...r.matched, ...l.matched }, games, difficult: [...difficult], todayDay, todayXp,
       practiceDay: later(l.practiceDay, r.practiceDay), reviewCount: r.reviewCount + added(l.reviewCount, b.reviewCount),
-      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount,
+      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount, extraDay, extraCount,
       home: mergeHome(r.home, l.home, b.home),
     },
     age: local.age !== null && base.age !== null && local.age !== base.age ? local.age : remote.age ?? local.age,

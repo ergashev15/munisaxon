@@ -8,7 +8,7 @@ import { Button, Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cares, CARES_A_LEVEL, catLevel, catStage, cheapestFood, isCaredFor, lessonBefore, lessonName, nextCare, shopItems, starsLeft, thing, TOP_LEVEL } from '@/data/cat-home';
+import { cares, CARES_A_LEVEL, catLevel, catStage, cheapestFood, isCaredFor, lessonBefore, lessonName, nextCare, shopItems, starsLeft, thing, TOP_LEVEL, wallOf } from '@/data/cat-home';
 import { describeNode } from '@/data/curriculum';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -26,7 +26,7 @@ function Room({ width }: { width: number }) {
   useEffect(() => { if (!petted) return; const timer = setTimeout(() => setPetted(false), 2700); return () => clearTimeout(timer); }, [petted]);
   return (
     <View style={{ width, height: width, borderRadius: 24, overflow: 'hidden' }}>
-      <Image source={require('../../assets/images/room/living.jpg') as number} accessible={false} style={{ position: 'absolute', width, height: width }} />
+      <Image source={wallOf(home).image} accessible={false} style={{ position: 'absolute', width, height: width }} />
       {[...shopItems].sort((a, b) => b.bottom - a.bottom).filter((item) => home.owned.includes(item.key)).map((item) => {
         const side = width * item.width;
         return (
@@ -77,8 +77,8 @@ export default function CatScreen() {
       <View style={{ position: 'absolute', bottom: -8, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />
       </View>
       <Room width={width} />
-      <View accessible accessibilityLabel={t('{n}-daraja', { n: level })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Text style={{ ...ui.type.body, fontWeight: '800' }}>{`Level ${level} - ${t('{n}-daraja', { n: level })}`}</Text>
+      <View accessible accessibilityLabel={t('Mushukcha: {n}-daraja', { n: level })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Both english={`Kitten: level ${level}`} own={t('Mushukcha: {n}-daraja', { n: level })} />
         <View style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: theme.line, overflow: 'hidden' }}>
           <View style={{ height: 12, borderRadius: 6, backgroundColor: theme.action, width: `${level === TOP_LEVEL ? 100 : home.careCount % CARES_A_LEVEL / CARES_A_LEVEL * 100}%` }} />
         </View>

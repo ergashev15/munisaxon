@@ -17,7 +17,7 @@ export const ageInfo: Record<AgeGroup, { title: string; samples: string[]; daily
     samples: ['Ranglar', 'Hayvonlar', 'Oila', 'Mevalar'],
   },
   '9-12': {
-    title: 'So‘zdan gapga', dailyXp: 30, dailyLessons: 3,
+    title: 'So‘zdan gapga', dailyXp: 25, dailyLessons: 3,
     samples: ['Maktab', 'Shahar', 'Sport', 'to be'],
   },
 };
