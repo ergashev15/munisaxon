@@ -10,6 +10,7 @@ import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
 import type { Session } from '@/data/session';
 import { applyLanguage, type Language } from '@/i18n';
 import { accountName, isDisplayName, normalizeDisplayName } from '@/state/account-name';
+import { loadConsent, sendConsentLetter, type Consent, type LetterState } from '@/state/consent';
 import { allowReminders, planReminders } from '@/state/reminders';
 import { cloud, deleteCloudAccount, finishWebSignIn, loadProviders, loadSnapshot, openProvider, saveSnapshot, type Provider, type User } from '@/state/cloud';
 
@@ -65,8 +66,12 @@ type ProgressContextValue = {
   offerAccount: boolean;
   accountOffered: () => void;
   syncState: SyncState;
+  /** The parent's permission for this account, `checking` until the server has answered. Nothing about the learner leaves the device without it. */
+  consent: Consent | 'checking';
+  /** Sends the parent the letter again. */
+  askParent: () => Promise<LetterState>;
   signIn: (provider: Provider) => Promise<void>;
-  /** Saves first, then clears this device. Throws when the results could not be saved. */
+  /** Saves first, then clears this device. Throws when the results could not be saved. Without the parent's permission the results stay here. */
   signOut: () => Promise<void>;
   /** Deletes the account and its saved copy; the results stay on this device. */
   deleteAccount: () => Promise<void>;
@@ -86,6 +91,8 @@ const START_KEY = 'jajji-english-start-v1';
 const OFFER_KEY = 'jajji-english-offer-v1';
 /** The account that has already been asked for a nickname here. */
 const NAMED_KEY = 'jajji-english-named-v1';
+/** The account a parent has given permission for, so that it also counts without internet. */
+const CONSENT_KEY = 'jajji-english-consent-v1';
 const SOUNDS_KEY = 'jajji-english-sounds-v1';
 const REMINDERS_KEY = 'jajji-english-reminders-v1';
 type Sent = { owner: string; saves: { mark: string; data: Snapshot }[] };
@@ -140,6 +147,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const [named, setNamedState] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [language, setLanguageState] = useState<Language | null>(null);
+  const languageRef = useRef<Language>('uz');
   const progressRef = useRef<Progress>({});
   const statsRef = useRef<Stats>(initialStats);
   const ageRef = useRef<number | null>(null);
@@ -150,6 +158,10 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [news, setNewsState] = useState<AccountNews | null>(openNews);
   const userRef = useRef<User | null>(null);
+  const [consent, setConsentState] = useState<Consent | 'checking'>('checking');
+  const consentRef = useRef<Consent | 'checking'>('checking');
+  /** The account whose permission was saved on this device. */
+  const allowedRef = useRef<string | null>(null);
   const baseRef = useRef<{ owner: string; data: Snapshot } | null>(null);
   const sentRef = useRef<Sent | null>(null);
   /** What this device held when the app was opened, until its first sync. A second open tab starts from the same results. */
@@ -172,8 +184,9 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const snapshot = (): Snapshot => ({ progress: progressRef.current, stats: statsRef.current, age: ageRef.current, start: startRef.current });
 
   useEffect(() => {
-    Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY, SYNC_KEY, OFFER_KEY, SENT_KEY, START_KEY, NAMED_KEY, REMINDERS_KEY].map((key) => AsyncStorage.getItem(key)))
-      .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage, savedSync, savedOffer, savedSent, savedStart, savedNamed, savedReminders]) => {
+    Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY, SYNC_KEY, OFFER_KEY, SENT_KEY, START_KEY, NAMED_KEY, REMINDERS_KEY, CONSENT_KEY].map((key) => AsyncStorage.getItem(key)))
+      .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage, savedSync, savedOffer, savedSent, savedStart, savedNamed, savedReminders, savedConsent]) => {
+        allowedRef.current = savedConsent;
         progressRef.current = (parse(savedProgress) ?? {}) as Progress;
         const restored = { ...initialStats, ...parse(savedStats) } as Stats;
         restored.bestStreak = Math.max(restored.bestStreak, restored.streak);
@@ -193,7 +206,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
         setOffered(savedOffer === 'yes');
         setNamedState(savedNamed);
         setRemindersState(savedReminders ? savedReminders === 'on' : null);
-        if (savedLanguage === 'uz' || savedLanguage === 'ru') { applyLanguage(savedLanguage); setLanguageState(savedLanguage); }
+        if (savedLanguage === 'uz' || savedLanguage === 'ru') { applyLanguage(savedLanguage); languageRef.current = savedLanguage; setLanguageState(savedLanguage); }
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -281,7 +294,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       do {
         state.again = false;
         const owner = userRef.current?.id;
-        if (!owner) break;
+        if (!owner || consentRef.current !== 'given') break;
         setSyncState((now) => (now === 'loading' ? now : 'syncing'));
         try { await alone(() => syncOnce(owner)); ok = true; } catch { ok = false; }
       } while (state.again && ok);
@@ -294,6 +307,34 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     return state.running;
   }
 
+  const setConsent = (value: Consent | 'checking') => { consentRef.current = value; setConsentState(value); };
+  const allow = (owner: string) => {
+    setConsent('given');
+    allowedRef.current = owner;
+    save(CONSENT_KEY, owner);
+    setSyncState('loading');
+    void sync();
+  };
+  /** Asks the server whether the parent has answered; the first time, or when `again` is set, the letter goes out. */
+  async function checkConsent(again = false): Promise<LetterState | null> {
+    const owner = userRef.current?.id;
+    if (!owner || consentRef.current === 'given') return null;
+    const mine = () => userRef.current?.id === owner && consentRef.current !== 'given';
+    try {
+      const found = await loadConsent(owner);
+      if (!mine()) return null;
+      if (found === 'given') { allow(owner); return 'confirmed'; }
+      const letter = !found || again ? await sendConsentLetter(languageRef.current) : null;
+      if (!mine()) return null;
+      if (letter === 'confirmed') allow(owner); else setConsent('asking');
+      return letter;
+    } catch (error) {
+      if (mine()) setConsent(consentRef.current === 'asking' ? 'asking' : 'unknown');
+      if (again) throw error;
+      return null;
+    }
+  }
+
   useEffect(() => {
     if (!cloud || !ready) return;
     const { data } = cloud.auth.onAuthStateChange((event, session) => {
@@ -303,7 +344,16 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       setUser(next);
       if (!next) { setSyncState('idle'); return; }
       // Supabase waits for this callback, so its own requests have to start after it.
-      if (changed) { setSyncState('loading'); setTimeout(() => { void sync(); }, 0); }
+      if (!changed) return;
+      if (allowedRef.current === next.id) {
+        setConsent('given');
+        setSyncState('loading');
+        setTimeout(() => { void sync(); }, 0);
+      } else {
+        setConsent('checking');
+        setSyncState('idle');
+        setTimeout(() => { void checkConsent(); }, 0);
+      }
     });
     const askServer = () => { void loadProviders().then((found) => { askedAt.current = Date.now(); setProviders(found); }).catch(() => { askedAt.current = 0; }); };
     const stale = (time: number) => Date.now() - time > FRESH_MS;
@@ -314,7 +364,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       router.replace('/');
     }).catch(() => {});
     const active = AppState.addEventListener('change', (state) => {
-      if (state === 'active') { void cloud!.auth.startAutoRefresh(); if (stale(syncedAt.current)) void sync(); if (stale(askedAt.current)) askServer(); } else void cloud!.auth.stopAutoRefresh();
+      if (state === 'active') { void cloud!.auth.startAutoRefresh(); if (consentRef.current !== 'given') void checkConsent(); else if (stale(syncedAt.current)) void sync(); if (stale(askedAt.current)) askServer(); } else void cloud!.auth.stopAutoRefresh();
     });
     return () => { data.subscription.unsubscribe(); active.remove(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions only read refs
@@ -329,7 +379,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const saveName = async (value: string) => {
     const name = normalizeDisplayName(value);
     const owner = userRef.current?.id;
-    if (!cloud || !owner || !isDisplayName(name)) throw new Error('Invalid display name');
+    if (!cloud || !owner || consentRef.current !== 'given' || !isDisplayName(name)) throw new Error('Invalid display name');
     const { data, error } = await cloud.auth.updateUser({ data: { display_name: name } });
     if (error) throw error;
     if (!data.user || data.user.id !== owner || userRef.current?.id !== owner) throw new Error('Account changed');
@@ -339,9 +389,12 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   };
   const signOut = async () => {
     const email = userRef.current?.email ?? null;
-    if (!await sync()) throw new Error('Not saved');
+    const saved = consentRef.current === 'given';
+    if (saved && !await sync()) throw new Error('Not saved');
     const { error } = await cloud!.auth.signOut({ scope: 'local' });
     if (error) throw error;
+    // Nothing was saved in the account, so this device must not lose it.
+    if (!saved) { setNews({ kind: 'out', email }); return; }
     setBase(null);
     setSent(null);
     // The first-run page follows when the learner closes the news.
@@ -365,7 +418,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     save(START_KEY, JSON.stringify(startRef.current));
     void sync();
   };
-  const setLanguage = (value: Language) => { applyLanguage(value); setLanguageState(value); save(LANGUAGE_KEY, value); };
+  const setLanguage = (value: Language) => { applyLanguage(value); languageRef.current = value; setLanguageState(value); save(LANGUAGE_KEY, value); };
   const accountOffered = () => { setOffered(true); save(OFFER_KEY, 'yes'); };
   const setSounds = (on: boolean) => { setSoundsState(on); save(SOUNDS_KEY, on ? 'on' : 'off'); };
 
@@ -480,11 +533,12 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     careForCat, feedCat, buyForCat, reminders, setReminders,
     progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, holdAge, start, setStart, setSounds, completeSession,
     providers, canSignIn: providers.length > 0 || !!user, syncState, signIn, signOut, deleteAccount,
+    consent, askParent: async () => await checkConsent(true) ?? 'confirmed',
     offerAccount: !offered && !user && providers.length > 0, accountOffered,
     news, closeNews: () => { setNews(null); showAge(); },
     account: user && { name: accountName(user.user_metadata), email: user.email ?? null },
     // Results that are still arriving come first; without internet nobody is held up here for long, because the page can be skipped.
-    naming: !!user && !news && (renaming || (syncState !== 'loading' && named !== user.id && !isDisplayName(user.user_metadata.display_name))),
+    naming: !!user && !news && consent === 'given' && (renaming || (syncState !== 'loading' && named !== user.id && !isDisplayName(user.user_metadata.display_name))),
     editName: () => setRenaming(true), skipName, saveName,
   }}>{children}</ProgressContext.Provider>;
 }

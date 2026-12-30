@@ -30,7 +30,7 @@ npx eas-cli submit --platform ios --latest
 | Reklam | Yok |
 | Uygulama erişimi | Kısıtlama yok; giriş isteğe bağlı, bütün dersler girişsiz açık |
 | Hedef yaş | 6-8, 9-12 |
-| Aile politikası | Reklam ve izleme SDK'sı yok. Girişten önce yetişkin sorusu çıkar |
+| Aile politikası | Reklam ve izleme SDK'sı yok. Girişten önce yetişkin sorusu çıkar; çocuğun verisi ancak ebeveyn e-postadaki bağlantıyla izin verince sunucuya gider |
 | Veri güvenliği: veri toplanıyor mu | Evet. Kişisel bilgi yalnızca isteyerek giriş yapanlardan |
 | Toplanan türler | Kişisel bilgi: ad, e-posta, kullanıcı kimliği. Uygulama etkinliği: ders sonuçları. Diğer bilgi: seçilen yaş. Cihaz veya diğer kimlikler: Expo güncelleme hizmetinin rastgele kurulum numarası (giriş yapmayanlarda da) |
 | Amaç | Uygulama işlevi, hesap yönetimi. Hepsi isteğe bağlı |
@@ -40,6 +40,12 @@ npx eas-cli submit --platform ios --latest
 | Mikrofon izni | Yalnızca telaffuz alıştırması; kayıt cihazdan çıkmaz |
 | Bildirim izni | İsteğe bağlı günlük ders hatırlatması. Telefonun içinde planlanır, sunucudan bildirim gönderilmez |
 | Kategori | Eğitim |
+
+## Ebeveyn izni
+
+Sıra önemli: önce `supabase/consent.sql`, sonra Vercel ayarları ve site, sonra yeni uygulama sürümleri. `supabase/consent-gate.sql` ancak izinsiz eski sürüm kullanımdan kalkınca çalıştırılır; daha önce çalışırsa eski sürüm sonuç kaydedemez.
+
+Vercel ayarları: `MAIL_USER`, `MAIL_APP_PASSWORD` (Gmail uygulama şifresi), `CRON_SECRET`. Apple'ın gizli e-posta adreslerine mektup gitmesi için gönderen adres Apple Developer'da "Sign in with Apple for Email Communication" bölümüne eklenir.
 
 ## App Store Connect
 

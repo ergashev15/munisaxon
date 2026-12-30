@@ -70,12 +70,13 @@ export function SignIn({ onStart }: { onStart?: () => void }) {
     <View style={{ gap: 12 }}>
       {sum ? <>
         <Text style={{ fontSize: 18, lineHeight: 26, fontWeight: '800' }}>{t('Ota-onangni chaqir. Bu savolga kattalar javob beradi: {a} × {b} = ?', sum)}</Text>
+        <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Ota-ona o‘z hisobi bilan kiradi va pochtasiga kelgan xatda ruxsat beradi.')}</Text>
         {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
         {/* Side by side, so that a phone's keyboard never leaves the field without its button. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <TextInput value={value} onChangeText={(text) => setValue(text.replace(/\D/g, ''))} onSubmitEditing={answer} autoFocus keyboardType="number-pad" inputMode="numeric" maxLength={4}
           accessibilityLabel={t('Javob')} placeholder={t('Javob')} placeholderTextColor={theme.muted}
-          style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, width: 116, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 18 }} />
+          style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, width: 92, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 12 }} />
         <View style={{ flex: 1 }}><Button label={t('Davom etish')} disabled={!value} onPress={answer} /></View>
         </View>
         <Button label={t('Bekor qilish')} look="quiet" onPress={() => { setSum(null); setError(''); setValue(''); }} />
@@ -133,13 +134,13 @@ function Avatar({ size }: { size: number }) {
   );
 }
 
-/** Says at a glance whether somebody is signed in, and opens the account page. */
+/** Says at a glance whether somebody is signed in, and opens the settings, where the account is. */
 export function AccountRow() {
   const { account } = useProgress();
   const title = account ? t('Hisobga kirilgan') : t('Hisobga kirilmagan');
   const detail = account?.email ?? account?.name;
   return (
-    <Push onPress={() => router.push('/account')} accessibilityRole="link" accessibilityLabel={[title, detail].filter(Boolean).join(', ')} border={theme.line} radius={18}
+    <Push onPress={() => router.push('/settings')} accessibilityRole="link" accessibilityLabel={[title, detail].filter(Boolean).join(', ')} border={theme.line} radius={18}
       style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}>
       <View>
         <Avatar size={38} />
@@ -167,14 +168,25 @@ export function SignInNotice() {
   </Push>;
 }
 
-const card = { backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, padding: ui.space.card, gap: ui.space.group } as const;
+const card = { backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, overflow: 'hidden' } as const;
 
-/** The whole account page: who is signed in, leaving and deleting. */
+/** The whole account in one card: who is signed in, the name, leaving and deleting. */
 export function AccountPanel() {
-  const { account, providers, syncState, signOut, deleteAccount, editName } = useProgress();
+  const { account, providers, syncState, consent, askParent, signOut, deleteAccount, editName } = useProgress();
   const [asking, setAsking] = useState<'out' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [letter, setLetter] = useState('');
+
+  async function askAgain() {
+    setBusy(true);
+    setLetter('');
+    try {
+      const state = await askParent();
+      if (state !== 'confirmed') setLetter(state === 'no-email' ? t('Bu hisobda pochta manzili yo‘q.') : t('Xat yuborilgan. Spam papkasini ham tekshir.'));
+    } catch { setLetter(t('Xat yuborilmadi. Birozdan keyin qayta urinib ko‘r.')); }
+    setBusy(false);
+  }
 
   async function run(action: () => Promise<void>, failed: string) {
     setBusy(true);
@@ -185,38 +197,41 @@ export function AccountPanel() {
   const ask = (what: 'out' | 'delete' | null) => { setError(''); setAsking(what); };
 
   if (!account) {
-    return <View style={card}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar size={60} />
-        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{t('Hisobga kirilmagan')}</Text>
+    return <View style={[card, { padding: 14, gap: 14 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Avatar size={46} />
+        <Text style={{ flex: 1, fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{t('Hisobga kirilmagan')}</Text>
       </View>
       {providers.length > 0 ? <SignIn /> : <Text style={{ fontSize: 16, lineHeight: 23, fontWeight: '800' }}>{t('Kirish uchun internet kerak.')}</Text>}
     </View>;
   }
-  const saved = syncState === 'idle';
   const failed = syncState === 'error';
+  /** The same row as in the groups under it in the settings. */
+  const action = (icon: 'exit' | 'trash' | 'repeat', label: string, onPress: () => void, danger = false) => (
+    <Push radius={0} disabled={busy} onPress={onPress} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 8 }}>
+      <Icon name={icon} size={24} color={danger ? theme.error : theme.brand} />
+      <Text style={{ flex: 1, minWidth: 0, ...ui.type.body, fontWeight: '700', color: danger ? theme.error : theme.ink }}>{label}</Text>
+    </Push>
+  );
   return (
-    <View style={{ gap: 18 }}>
-      <View style={card}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Avatar size={60} />
-          <View style={{ flex: 1 }}>
-            {account.name && <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{account.name}</Text>}
-            {account.email && <Text selectable style={{ fontSize: 16, lineHeight: 23 }}>{account.email}</Text>}
-          </View>
+    <View style={card}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+        <Avatar size={46} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {account.name && <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{account.name}</Text>}
+          {account.email && <Text selectable style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{account.email}</Text>}
+          {syncState !== 'idle' && <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, lineHeight: 21, fontWeight: '800', color: failed ? theme.error : theme.muted }}>
+            {failed ? t('Hisobga saqlab bo‘lmadi. Internetni tekshir.') : t('Saqlanmoqda...')}
+          </Text>}
         </View>
-        <View accessible accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: failed ? theme.errorSoft : saved ? theme.successSoft : theme.wash }}>
-          {saved && <Icon name="check" size={20} color={theme.success} />}
-          <Text style={{ flex: 1, fontSize: 16, lineHeight: 22, fontWeight: '800', color: failed ? theme.error : saved ? theme.success : theme.muted }}>
-            {failed ? t('Hisobga saqlab bo‘lmadi. Internetni tekshir.')
-              : saved ? t('Natijalar saqlangan') : t('Saqlanmoqda...')}
-          </Text>
-        </View>
+        {consent === 'given' && <Push radius={24} face="transparent" onPress={editName} accessibilityLabel={account.name ? t('Ismni o‘zgartirish') : t('Ism yoki taxallus')} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="edit" size={22} color={theme.brand} />
+        </Push>}
       </View>
-      {asking ? <View style={card}>
-        <Text accessibilityRole="header" style={{ fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{asking === 'out' ? t('Hisobdan chiqasanmi?') : t('Hisob butunlay o‘chirilsinmi?')}</Text>
+      {asking ? <View style={{ borderTopWidth: 1, borderColor: theme.line, padding: 14, gap: 12 }}>
+        <Text accessibilityRole="header" style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{asking === 'out' ? t('Hisobdan chiqasanmi?') : t('Hisob butunlay o‘chirilsinmi?')}</Text>
         <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 24 }}>{asking === 'out'
-          ? t('Natijalaring hisobda qoladi.')
+          ? consent === 'given' ? t('Natijalaring hisobda qoladi.') : t('Natijalaring shu qurilmada qoladi.')
           : t('Hisobdagi natijalar ham o‘chadi.')}</Text>
         {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
         {asking === 'out'
@@ -224,11 +239,18 @@ export function AccountPanel() {
           : <Button label={busy ? t('O‘chirilmoqda...') : t('Ha, hisobni o‘chirish')} look="error" disabled={busy} onPress={() => { void run(deleteAccount, t('Hisobni o‘chirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.')); }} />}
         <Button label={t('Bekor qilish')} look="quiet" disabled={busy} onPress={() => ask(null)} />
       </View> : <>
-        <Button label={account.name ? t('Ismni o‘zgartirish') : t('Ism yoki taxallus')} look="quiet" onPress={editName} />
-        <Button label={t('Hisobdan chiqish')} look="quiet" onPress={() => ask('out')} />
-        <Push face="transparent" onPress={() => ask('delete')} outer={{ alignSelf: 'center' }} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
-          <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '900', color: theme.error }}>{t('Hisobni o‘chirish')}</Text>
-        </Push>
+        <View style={{ height: 1, backgroundColor: theme.line }} />
+        {consent !== 'given' && consent !== 'checking' && <>
+          <View accessibilityLiveRegion="polite" style={{ backgroundColor: theme.actionSoft, paddingHorizontal: 16, paddingVertical: 12 }}>
+            <Text style={{ ...ui.type.body, fontWeight: '800' }}>{t('Ota-ona ruxsati kutilmoqda')}</Text>
+            {!!letter && <Text style={{ fontSize: 15, lineHeight: 21 }}>{letter}</Text>}
+          </View>
+          {action('repeat', t('Xatni qayta yuborish'), () => { void askAgain(); })}
+          <View style={{ height: 1, marginLeft: 54, backgroundColor: theme.line }} />
+        </>}
+        {action('exit', t('Hisobdan chiqish'), () => ask('out'))}
+        <View style={{ height: 1, marginLeft: 54, backgroundColor: theme.line }} />
+        {action('trash', t('Hisobni o‘chirish'), () => ask('delete'), true)}
       </>}
     </View>
   );
@@ -236,13 +258,15 @@ export function AccountPanel() {
 
 /** Covers the screen after signing in, signing out or deleting the account, so that nobody has to guess what happened. */
 export function AccountNewsPage() {
-  const { news, closeNews, account, syncState, stats, age } = useProgress();
+  const { news, closeNews, account, syncState, consent, stats, age } = useProgress();
   const insets = useSafeAreaInsets();
   const typing = useTyping();
   if (!news) return null;
   const { kind, email } = news;
-  const loading = kind === 'in' && syncState === 'loading';
-  const title = kind === 'in' ? t('Hisobga kirding!') : kind === 'out' ? t('Hisobdan chiqding') : t('Hisob o‘chirildi');
+  const loading = kind === 'in' && (syncState === 'loading' || consent === 'checking');
+  /** The results are saved only after the parent has answered the letter. */
+  const asking = kind === 'in' && !loading && consent !== 'given';
+  const title = asking ? t('Ota-onang ruxsati kerak') : kind === 'in' ? t('Hisobga kirding!') : kind === 'out' ? t('Hisobdan chiqding') : t('Hisob o‘chirildi');
   return (
     <Animated.View entering={FadeIn.duration(180)} accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10, backgroundColor: theme.ground }}>
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'web' ? undefined : 'padding'} style={{ flex: 1, paddingTop: insets.top }}>
@@ -252,7 +276,10 @@ export function AccountNewsPage() {
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
           {email && <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '800', textAlign: 'center', color: theme.brand }}>{account?.email ?? email}</Text>}
         </View>
-        {kind === 'in' && (loading || stats.xp > 0) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 30 }}>
+        {asking && <Text style={{ fontSize: 17, lineHeight: 25, textAlign: 'center' }}>{consent === 'asking'
+          ? t('Shu manzilga xat yubordik. Ota-onang undagi tugmani bossa, natijalaring saqlanadi.')
+          : t('Xat yuborilmadi. «Sozlamalar»da qayta yuborsa bo‘ladi.')}</Text>}
+        {kind === 'in' && !asking && (loading || stats.xp > 0) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 30 }}>
           {!loading && <Icon name="star" size={26} />}
           <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{loading ? t('Natijalaring yuklanmoqda...') : `${stats.xp} XP`}</Text>
         </View>}

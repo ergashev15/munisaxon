@@ -18,6 +18,7 @@
       ]
     }
   ],
+  "crons": [{ "path": "/api/cleanup", "schedule": "0 3 * * *" }],
   "rewrites": [
     { "source": "/((?!_expo/|assets/).*)", "destination": "/index.html" }
   ]

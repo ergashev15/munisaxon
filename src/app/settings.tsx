@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Switch, View } from 'react-native';
-import { AccountRow } from '@/components/account';
+import { AccountPanel } from '@/components/account';
 import { Icon } from '@/components/icon';
 import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
@@ -15,10 +15,10 @@ import { theme, ui } from '@/theme';
 
 type RowIcon = 'calendar' | 'letters' | 'speaker' | 'chat' | 'parent' | 'eye' | 'bell';
 
-function Group({ title, bare, children }: { title: string; bare?: boolean; children: ReactNode }) {
+function Group({ title, bare, children }: { title?: string; bare?: boolean; children: ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 16, lineHeight: 22, fontWeight: '800', color: theme.muted, paddingLeft: 4 }}>{title}</Text>
+      {title && <Text accessibilityRole="header" style={{ fontSize: 16, lineHeight: 22, fontWeight: '800', color: theme.muted, paddingLeft: 4 }}>{title}</Text>}
       {bare ? children : <View style={{ backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, overflow: 'hidden' }}>{children}</View>}
     </View>
   );
@@ -26,7 +26,7 @@ function Group({ title, bare, children }: { title: string; bare?: boolean; child
 
 function RowBody({ icon, title, detail, end }: { icon: RowIcon; title: string; detail?: string; end: ReactNode }) {
   return <>
-    <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: theme.brandSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} color={theme.brand} /></View>
+    <Icon name={icon} size={24} color={theme.brand} />
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text style={{ ...ui.type.body, fontWeight: '700' }}>{title}</Text>
       {detail && <Text style={{ fontSize: 14, lineHeight: 19, color: theme.muted }}>{detail}</Text>}
@@ -35,8 +35,8 @@ function RowBody({ icon, title, detail, end }: { icon: RowIcon; title: string; d
   </>;
 }
 
-const row = { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8 } as const;
-const divider = <View style={{ height: 1, marginLeft: 56, backgroundColor: theme.line }} />;
+const row = { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 8 } as const;
+const divider = <View style={{ height: 1, marginLeft: 54, backgroundColor: theme.line }} />;
 
 function LinkRow({ icon, title, detail, value, onPress }: { icon: RowIcon; title: string; detail?: string; value?: string; onPress: () => void }) {
   return (
@@ -53,12 +53,15 @@ export default function SettingsScreen() {
   const { age, ageGroup, sounds, setSounds, language, setLanguage, canSignIn, reminders, setReminders } = useProgress();
   const { available } = usePageLayout();
   const wide = available >= 820;
+  /** Whether the list of languages is open. */
+  const [choosing, setChoosing] = useState(false);
+  const languageName = languages.find(({ id }) => id === language)?.name ?? '';
   return (
     <Screen back title={t('Sozlamalar')}>
-      {canSignIn && <Group title={t('Hisob')} bare><AccountRow /></Group>}
+      {canSignIn && <Group title={t('Hisob')} bare><AccountPanel /></Group>}
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 24 : 16 }}>
         <View style={{ flex: wide ? 1 : undefined }}>
-          <Group title={t('Darslar')}>
+          <Group>
             <LinkRow icon="calendar" title={t('Yosh')} value={String(age ?? '')} onPress={() => router.push('/age')} />
             {levelChecks[ageGroup] && <>{divider}<LinkRow icon="letters" title={t('Daraja')} onPress={() => router.push('/level')} /></>}
             {divider}
@@ -72,22 +75,26 @@ export default function SettingsScreen() {
                   trackColor={{ true: theme.success, false: '#A9BA93' }} thumbColor={theme.card} />} />
               </View></>}
             {divider}
-            <View style={{ ...row, flexWrap: 'wrap' }}>
-              <RowBody icon="chat" title={t('Til')} end={null} />
-              <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 4 }}>
-                {languages.map(({ id, name }) => (
-                  <Push key={id} onPress={() => setLanguage(id)} accessibilityState={{ selected: language === id }} radius={12} outer={{ flexGrow: 1, flexBasis: 120 }}
-                    face={language === id ? theme.actionSoft : theme.card} border={language === id ? theme.actionEdge : theme.line}
-                    style={{ minHeight: 48, paddingHorizontal: 8, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ ...ui.type.body, fontWeight: '800', textAlign: 'center' }}>{name}</Text>
-                  </Push>
-                ))}
-              </View>
-            </View>
+            <Push onPress={() => setChoosing(!choosing)} accessibilityLabel={`${t('Til')}: ${languageName}`} accessibilityState={{ expanded: choosing }} radius={0} style={row}>
+              <RowBody icon="chat" title={t('Til')} end={<>
+                <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '800', color: theme.muted }}>{languageName}</Text>
+                <View style={{ transform: [{ rotate: choosing ? '180deg' : '0deg' }] }}><Icon name="down" size={19} color={theme.muted} /></View>
+              </>} />
+            </Push>
+            {choosing && <View accessibilityRole="radiogroup" accessibilityLabel={t('Til')}>
+              {languages.map(({ id, name }) => <Fragment key={id}>
+                {divider}
+                <Push onPress={() => { setLanguage(id); setChoosing(false); }} accessibilityRole="radio" accessibilityState={{ checked: language === id }} radius={0}
+                  face={language === id ? theme.actionSoft : theme.card} style={{ ...row, minHeight: 52, paddingLeft: 54 }}>
+                  <Text style={{ flex: 1, minWidth: 0, ...ui.type.body, fontWeight: language === id ? '800' : '600' }}>{name}</Text>
+                  {language === id && <Icon name="check" size={20} color={theme.success} />}
+                </Push>
+              </Fragment>)}
+            </View>}
           </Group>
         </View>
         <View style={{ flex: wide ? 1 : undefined }}>
-          <Group title={t('Ma’lumot')}>
+          <Group>
             <LinkRow icon="parent" title={t('Ota-ona uchun')} onPress={() => router.push('/parent')} />
             {divider}
             <LinkRow icon="eye" title={t('Maxfiylik siyosati')} onPress={() => router.push('/privacy')} />
