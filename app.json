@@ -23,7 +23,7 @@
       ]
     },
     "ios": {
-      "buildNumber": "3",
+      "buildNumber": "4",
       "bundleIdentifier": "uz.jajjienglish.app",
       "supportsTablet": true,
       "config": {
@@ -87,6 +87,9 @@
     },
     "owner": "sureyya_erat",
     "extra": {
+      "updates": {
+        "assetPatternsToBeBundled": ["assets/images/kitten/*.webp"]
+      },
       "eas": {
         "projectId": "c3f3bf9d-38d6-4989-986c-c5bf073cb264"
       }

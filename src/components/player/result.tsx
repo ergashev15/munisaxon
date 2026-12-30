@@ -129,7 +129,7 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 18) }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: small ? 16 : 22, padding: 20 }}>
-        <View style={{ marginTop: small ? 14 : 30 }}><Kitten height={small ? 110 : height < 700 ? 140 : 180} mood={enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
+        <View style={{ marginTop: small ? 14 : 30 }}><Kitten height={small ? 110 : height < 700 ? 140 : 180} mood={earned.level ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: small ? 28 : 33, lineHeight: small ? 35 : 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
           {earned.tired && !!nextNode(ageGroup, start[ageGroup], { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}

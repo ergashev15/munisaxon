@@ -29,6 +29,12 @@ test('each extra comes only when it is earned', () => {
   assert.equal(parts({ streak: 14 }), 'lesson+22 streak+20');
 });
 
+test('the streak grows only with the first session of a next day', () => {
+  assert.equal(earn(base).streakGrew, undefined);
+  assert.equal(earn({ ...base, streak: 2 }).streakGrew, true);
+  assert.equal(earn({ ...base, streak: 2, newDay: false }).streakGrew, undefined);
+});
+
 test('a new level is reported once, with the extras counted', () => {
   assert.equal(earn({ ...base, total: 24 }).level, undefined);
   assert.equal(earn({ ...base, total: 24, perfect: true }).level, 2);

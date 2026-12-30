@@ -4,6 +4,7 @@ export type StarPart = { from: 'lesson' | 'review' | 'game' | 'fixed' | 'perfect
 export type Earned = {
   stars: number; parts: StarPart[]; level?: number;
   /** The games and repeats of today have already brought their stars. */ tired?: boolean;
+  /** The day streak grew with this session. */ streakGrew?: true;
 };
 
 /** Games and lessons done again bring 5 stars this many times a day, then 1: enough to play, not enough to replace a lesson. */
@@ -44,5 +45,5 @@ export function earn({ from, stars, fixed = 0, perfect, today, goal, total, stre
   if (newDay && streak === 3) parts.push({ from: 'streak', stars: 10 });
   if (newDay && streak % 7 === 0) parts.push({ from: 'streak', stars: 20 });
   const { level } = learnerLevel(total + sum());
-  return { stars: sum(), parts, ...(level > learnerLevel(total).level ? { level } : null) };
+  return { stars: sum(), parts, ...(level > learnerLevel(total).level ? { level } : null), ...(newDay && streak > 1 ? { streakGrew: true as const } : null) };
 }
