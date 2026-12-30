@@ -14,7 +14,7 @@ export default function PrivacyScreen() {
     [t('Eslatmalar'), t('Eslatmani telefonning o‘zi ko‘rsatadi, serverga hech narsa yuborilmaydi. Ruxsat berilsagina ishlaydi va «Sozlamalar»da o‘chiriladi.')],
     [t('Yangilanishlar'), t('Telefondagi ilova ochilganda Expo xizmatidan yangi darslar bor-yo‘qligini tekshiradi. Expo IP manzil, qurilma turi va ilovaning tasodifiy raqamini ko‘radi. Ism, yosh va natijalar unga yuborilmaydi.')],
     [t('Bolalar'), t('Ilova 6-12 yoshli bolalar uchun. Hisobga kirishdan oldin kattalarga savol beriladi. Google va Apple’ning kirish sahifalaridan boshqa tashqi havola, suhbat xonasi yoki boshqa odamlar bilan aloqa yo‘q.')],
-    [t('Ma’lumotni o‘chirish'), t('Hisob va undagi ma’lumotlar «Sozlamalar» → «Hisob» sahifasidagi «Hisobni o‘chirish» tugmasi bilan darhol o‘chadi. Ilovani o‘chirsangiz, qurilmadagi natijalar o‘chadi, hisob esa qoladi.')],
+    [t('Ma’lumotni o‘chirish'), t('Hisob va undagi ma’lumotlar «Sozlamalar» → «Hisob» sahifasidagi «Hisobni o‘chirish» tugmasi bilan darhol o‘chadi. Ilovani o‘chirsangiz, qurilmadagi natijalar o‘chadi, hisob esa qoladi. Kundalik zaxira nusxalarida ma’lumotlar yana 30 kungacha turishi mumkin.')],
     [t('Savollar'), t('Ilovaning do‘kondagi sahifasida ko‘rsatilgan manzilga yozing.')],
   ];
   return (

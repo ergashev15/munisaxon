@@ -4,7 +4,8 @@
 # Bağlantı bilgisi dosyada durmaz: her çalışmada Vercel projesinden okunur ve yalnızca bellekte kalır.
 # Bu yüzden "vercel login" yapılmış olmalı ve bu klasör jajji-english projesine bağlı olmalı.
 # Yedekler repo dışındadır, içlerinde e-posta adresleri vardır: ~/Munisaxon/db-backups
-# 30 günden eski yedekler silinmez, Çöp Kutusu'na taşınır.
+# Yedek en çok 30 gün durur, sonra kalıcı silinir (delete.html ve privacy.html bunu söylüyor).
+# Silme yalnızca yeni yedek başarıyla alındıktan sonra çalışır.
 #
 # Elle:     zsh scripts/backup-db.sh
 # Otomatik: ~/Library/LaunchAgents/uz.jajjienglish.db-backup.plist (her gün 21:15)
@@ -45,6 +46,6 @@ done
 mv "$TMP" "$OUT"
 log "tamam: ${OUT:t} ($(du -h "$OUT" | cut -f1 | tr -d ' '))"
 
-find "$ROOT" -name 'jajji-*.dump' -mtime +30 -print0 | while IFS= read -r -d '' old; do
-  mv "$old" "$HOME/.Trash/" && log "Çöp Kutusu'na taşındı: ${old:t}"
+find "$ROOT" -name 'jajji-*.dump' -mtime +28 -print0 | while IFS= read -r -d '' old; do
+  rm -f -- "$old" && log "süresi doldu, silindi: ${old:t}"
 done

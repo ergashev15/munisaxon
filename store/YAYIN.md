@@ -2,7 +2,7 @@
 
 Metinler `listing.md`, afişler `screenshots/`, Play kapağı ve simge `graphics/`, inceleme ekibi için hesap silme (`delete-*`) videoları `videos/` içinde. Tanıtım videosu kullanılmıyor.
 
-Dosya adları dile göre: `uz` App Store'da English (U.K.), Play'de varsayılan dil sayfasına; `ru` Russian; `en` English (U.S.). Türkçe sonraki sürümde eklenecek.
+Play afişleri 9:16: `android-phone`, `android-tablet`. Dosya adları dile göre: `uz` App Store'da English (U.K.), Play'de varsayılan dil sayfasına; `ru` Russian; `en` English (U.S.). Türkçe sonraki sürümde eklenecek.
 
 App Store'a her yeni pakette `app.json` içindeki `buildNumber` bir artırılır.
 
@@ -35,7 +35,7 @@ npx eas-cli submit --platform ios --latest
 | Toplanan türler | Kişisel bilgi: ad, e-posta, kullanıcı kimliği. Uygulama etkinliği: ders sonuçları. Diğer bilgi: seçilen yaş. Cihaz veya diğer kimlikler: Expo güncelleme hizmetinin rastgele kurulum numarası (giriş yapmayanlarda da) |
 | Amaç | Uygulama işlevi, hesap yönetimi. Hepsi isteğe bağlı |
 | Aktarımda şifreleme | Evet |
-| Veri silme | Evet. Uygulamada Ayarlar > Hisob > Hisobni o‘chirish; web adresi `https://jajji-english.vercel.app/account` |
+| Veri silme | Evet. Uygulamada Ayarlar > Hisob > Hisobni o‘chirish; web adresi `https://jajji-english.vercel.app/delete.html` |
 | Veri güvenliği: paylaşılıyor mu | Hayır |
 | Mikrofon izni | Yalnızca telaffuz alıştırması; kayıt cihazdan çıkmaz |
 | Bildirim izni | İsteğe bağlı günlük ders hatırlatması. Telefonun içinde planlanır, sunucudan bildirim gönderilmez |

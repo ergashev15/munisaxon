@@ -740,7 +740,7 @@ export const ru: Record<string, string> = {
   'Bolalar': 'Дети',
   'Ilova 6-12 yoshli bolalar uchun. Hisobga kirishdan oldin kattalarga savol beriladi. Google va Apple’ning kirish sahifalaridan boshqa tashqi havola, suhbat xonasi yoki boshqa odamlar bilan aloqa yo‘q.': 'Приложение сделано для детей 6-12 лет. Перед входом в аккаунт задаётся вопрос для взрослых. Кроме страниц входа Google и Apple, нет ссылок наружу, чатов и общения с другими людьми.',
   'Ma’lumotni o‘chirish': 'Удаление данных',
-  'Hisob va undagi ma’lumotlar «Sozlamalar» → «Hisob» sahifasidagi «Hisobni o‘chirish» tugmasi bilan darhol o‘chadi. Ilovani o‘chirsangiz, qurilmadagi natijalar o‘chadi, hisob esa qoladi.': 'Аккаунт и его данные сразу удаляет кнопка «Удалить аккаунт» на странице «Настройки» → «Аккаунт». Если удалить приложение, результаты на устройстве исчезнут, а аккаунт останется.',
+  'Hisob va undagi ma’lumotlar «Sozlamalar» → «Hisob» sahifasidagi «Hisobni o‘chirish» tugmasi bilan darhol o‘chadi. Ilovani o‘chirsangiz, qurilmadagi natijalar o‘chadi, hisob esa qoladi. Kundalik zaxira nusxalarida ma’lumotlar yana 30 kungacha turishi mumkin.': 'Аккаунт и его данные сразу удаляет кнопка «Удалить аккаунт» на странице «Настройки» → «Аккаунт». Если удалить приложение, результаты на устройстве исчезнут, а аккаунт останется. В ежедневных резервных копиях данные могут храниться ещё до 30 дней.',
   'Savollar': 'Вопросы',
   'Ilovaning do‘kondagi sahifasida ko‘rsatilgan manzilga yozing.': 'Напишите по адресу, указанному на странице приложения в магазине.',
   'Hisob': 'Аккаунт',
