@@ -9,6 +9,17 @@ export type PhraseLesson = { id: string; title: string; description: string; pat
 
 /** Sentence and grammar lessons. Every `en` line has a recorded pronunciation (scripts/generate_speech.py). */
 export const phraseLessons: PhraseLesson[] = [
+  // 6+
+  {
+    id: 'g-name-age', title: 'Isming nima?', description: 'Ism va yoshni so‘raymiz', pattern: 'My name is ... · I am ...',
+    tip: 'Ismingni «My name is ...» deb, yoshingni «I am ...» deb ayt.',
+    items: [
+      { en: 'What is your name?', uz: 'Isming nima?', gap: 'name', wrong: ['hello', 'red'] },
+      { en: 'My name is Mimi.', uz: 'Mening ismim Mimi.', gap: 'My', wrong: ['I', 'You'] },
+      { en: 'How old are you?', uz: 'Yoshing nechada?', gap: 'old', wrong: ['name', 'hello'] },
+      { en: 'I am seven.', uz: 'Men yetti yoshdaman.', gap: 'am', wrong: ['is', 'are'] },
+    ],
+  },
   // 6-8 yosh
   {
     id: 'g-this-is', title: 'Bu nima?', description: 'Narsalarni ko‘rsatamiz', pattern: 'This is a ...',
