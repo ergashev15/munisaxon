@@ -71,7 +71,7 @@ export default function CatScreen() {
         <Icon name="speaker" size={26} color={theme.brand} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ ...ui.type.section, fontWeight: '900' }}>{says}</Text>
-          <Text style={{ ...ui.type.body, color: theme.muted }}>{next ? t(next.asked) : t('Xayrli tun! Ertaga yana kel.')}</Text>
+          <Text style={{ ...ui.type.body, color: theme.muted }}>{next ? t(next.asked) : t('Xayrli tun!')}</Text>
         </View>
       </Push>
       <View style={{ position: 'absolute', bottom: -8, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />

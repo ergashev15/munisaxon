@@ -2,12 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { AppState } from 'react-native';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { groupForAge, MIN_AGE, readAge, type AgeGroup } from '@/data/ages';
+import { ageInfo, groupForAge, MIN_AGE, readAge, type AgeGroup } from '@/data/ages';
 import { foodPrice, isCaredFor, shopItems, starsLeft, type CareId } from '@/data/cat-home';
 import { getLesson } from '@/data/lessons';
 import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Start, type Stats } from '@/data/merge';
 import { dateKey, nextReview, type ReviewSchedule } from '@/data/review';
 import type { Session } from '@/data/session';
+import { earn, type Earned } from '@/data/stars';
 import { applyLanguage, type Language } from '@/i18n';
 import { accountName, isDisplayName, normalizeDisplayName } from '@/state/account-name';
 import { loadConsent, sendConsentLetter, type Consent, type LetterState } from '@/state/consent';
@@ -41,8 +42,8 @@ type ProgressContextValue = {
   /** Whether the kitten may remind the learner once a day; `null` until it has been asked. */
   reminders: boolean | null;
   setReminders: (on: boolean, openSettings?: boolean) => Promise<void>;
-  /** Stores a finished session and returns the XP it earned. */
-  completeSession: (session: Session, missed: string[]) => number;
+  /** Stores a finished session and returns the stars it earned. */
+  completeSession: (session: Session, missed: string[]) => Earned;
   /** Marks one care of today as done. */
   careForCat: (id: CareId) => void;
   /** Pays for one thing to eat. False when the stars are not enough. */
@@ -443,10 +444,12 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     const next: Stats = { ...before };
     let xp = 5;
     let isNew = false;
+    let perfect = false;
 
     if (kind === 'words' || kind === 'phrases' || kind === 'letters') {
       const score = keys.filter((key) => !missed.includes(key)).length;
       const first = progressRef.current[id] === undefined;
+      perfect = score === keys.length && (progressRef.current[id] ?? 0) < score;
       const updated = { ...progressRef.current, [id]: Math.max(progressRef.current[id] ?? 0, score) };
       const [lessonId, part] = id.split('~');
       // Both halves together finish the whole topic.
@@ -492,17 +495,21 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     }
 
     if (isNew) { next.newCount = newToday(before, now) + 1; next.newDay = today; }
-    next.xp = before.xp + xp;
-    next.todayXp = xpToday(before, now) + xp;
-    next.todayDay = today;
     next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;
     next.bestStreak = Math.max(before.bestStreak, next.streak);
+    const earned = earn({
+      from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, perfect, today: xpToday(before, now), total: before.xp,
+      goal: ageInfo[groupForAge(age ?? MIN_AGE)].dailyXp, streak: next.streak, newDay: before.lastDay !== today,
+    });
+    next.xp = before.xp + earned.stars;
+    next.todayXp = xpToday(before, now) + earned.stars;
+    next.todayDay = today;
     next.lastDay = today;
     statsRef.current = next;
     setStats(next);
     save(STATS_KEY, JSON.stringify(next));
     void sync();
-    return xp;
+    return earned;
   };
 
   const saveHome = (home: Stats['home']) => {

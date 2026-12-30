@@ -37,7 +37,7 @@ export default function ParentScreen() {
     .map((word) => ({ key: wordKey(lesson.id, word.english), english: word.english, translation: t(word.uzbek), topic: t(lesson.title) })));
   const facts = [
     [t('O‘rganilgan so‘zlar'), studied], [t('Bugun takrorlanadigan so‘zlar'), countDueReviews(progress, stats.reviewSchedule)],
-    [t('Ketma-ket kunlar'), currentStreak(stats)], [t('Takrorlash mashqlari'), stats.reviewCount], [t('Jami XP'), stats.xp],
+    [t('Ketma-ket kunlar'), currentStreak(stats)], [t('Takrorlash mashqlari'), stats.reviewCount], [t('Jami yulduzlar'), stats.xp],
     [t('Oxirgi mashg‘ulot'), stats.lastDay ? stats.lastDay.split('-').reverse().join('.') : t('Hali yo‘q')],
   ] as const;
 

@@ -26,7 +26,7 @@ needed += re.findall(r"\b(?:title|asked): '([^']+)'", read('data/cat-home.ts'))
 for path in [*SRC.rglob('*.tsx'), *SRC.rglob('*.ts')]:
     needed += re.findall(r"\bt\('([^']+)'", path.read_text())
 russian = dict(re.findall(r"^  '([^']+)': '([^']+)',$", read('i18n/ru.ts'), re.M))
-english = {'100 XP', '1000 XP', 'Past Simple', 'to be', 'in, on, under', 'there is, there are', 'at, on, in', 'used to',
+english = {'Past Simple', 'to be', 'in, on, under', 'there is, there are', 'at, on, in', 'used to',
            'who, what, where, when, why', 'much, many, some, any', 'who, which, where', 'Present Continuous', 'Present Perfect',
            'First Conditional', 'Second Conditional', 'Passive Voice', 'Past Continuous', 'Reported Speech', 'my, your, his, her',
            'this, that, these, those', 'always, often, sometimes, never', 'enjoy + -ing, want to'}

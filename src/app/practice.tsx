@@ -9,6 +9,7 @@ import { Tile, TileGroup } from '@/components/tile';
 import { nextNode } from '@/data/curriculum';
 import { countDueReviews, hasStudiedWords } from '@/data/review';
 import { gameList } from '@/data/session';
+import { learnerLevel } from '@/data/stars';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme, ui } from '@/theme';
@@ -21,6 +22,8 @@ export default function PracticeScreen() {
   const due = countDueReviews(progress, stats.reviewSchedule);
   const mistakes = stats.difficult.length;
   const first = hasStudiedWords(progress, stats.reviewSchedule) ? undefined : nextNode(ageGroup, start[ageGroup], { progress, stats });
+  /** A new game opens with every level. */
+  const { level } = learnerLevel(stats.xp);
   const wide = available >= 760;
   return (
     <Screen title={t('Mashq')}>
@@ -52,8 +55,8 @@ export default function PracticeScreen() {
         </View>
       </Push>}
       <TileGroup title={t('O‘yinlar')}>
-        {gameList[ageGroup].map((game) => (
-          <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={t(game.detail)} onPress={() => open(`game-${game.id}`)} />
+        {gameList[ageGroup].map((game, index) => (
+          <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={level > index ? t(game.detail) : t('{n}-darajada ochiladi', { n: index + 1 })} locked={level <= index} onPress={() => open(`game-${game.id}`)} />
         ))}
       </TileGroup>
     </Screen>

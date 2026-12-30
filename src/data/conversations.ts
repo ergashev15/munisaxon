@@ -208,12 +208,41 @@ export type Story = {
   age: AgeGroup;
   title: string;
   coverKey: string;
-  lines: { english: string; uzbek: string; imageKey: string }[];
+  lines: { english: string; uzbek: string; imageKey?: string; speaker?: string }[];
   questions: { prompt: string; choices: string[]; answer: string }[];
 };
 
 /** The last eight are Aesop’s fables (public domain), told again in short sentences for each age. */
 export const stories: Story[] = [
+  {
+    id: 'meeting', age: '6-8', title: 'Tanishamiz', coverKey: 'greetings:Hello',
+    lines: [
+      { speaker: 'Mushukcha', english: 'Hello! My name is Mimi.', uzbek: 'Salom! Mening ismim Mimi.' },
+      { speaker: 'Mushukcha', english: 'What is your name?', uzbek: 'Isming nima?' },
+      { speaker: 'Do‘st', english: 'Hello, my name is Aziz.', uzbek: 'Salom, mening ismim Aziz.' },
+      { speaker: 'Mushukcha', english: 'Hello! Nice to meet you.', uzbek: 'Salom! Tanishganimizdan xursandman.' },
+    ],
+    questions: [
+      { prompt: 'Mushukchaning ismi nima?', choices: ['Mimi', 'Aziz', 'Lola'], answer: 'Mimi' },
+      { prompt: 'Mimi kim bilan tanishdi?', choices: ['Aziz bilan', 'Lola bilan', 'Kamila bilan'], answer: 'Aziz bilan' },
+    ],
+  },
+  {
+    id: 'new-friend', age: '9-12', title: 'Yangi do‘st', coverKey: 'greetings:Hello',
+    lines: [
+      { speaker: 'Do‘st', english: 'Hello, my name is Aziz.', uzbek: 'Salom, mening ismim Aziz.' },
+      { speaker: 'Mushukcha', english: 'Hello! Nice to meet you.', uzbek: 'Salom! Tanishganimizdan xursandman.' },
+      { speaker: 'Do‘st', english: 'What is your name?', uzbek: 'Isming nima?' },
+      { speaker: 'Mushukcha', english: 'My name is Mimi.', uzbek: 'Mening ismim Mimi.' },
+      { speaker: 'Do‘st', english: 'How old are you?', uzbek: 'Yoshing nechada?' },
+      { speaker: 'Mushukcha', english: 'I am seven.', uzbek: 'Men yetti yoshdaman.' },
+    ],
+    questions: [
+      { prompt: 'Kim birinchi salom berdi?', choices: ['Aziz', 'Mimi', 'Lola'], answer: 'Aziz' },
+      { prompt: 'Mimi kim bilan tanishdi?', choices: ['Aziz bilan', 'Lola bilan', 'Kamila bilan'], answer: 'Aziz bilan' },
+      { prompt: 'Mimi necha yoshda?', choices: ['Yetti', 'Olti', 'Sakkiz'], answer: 'Yetti' },
+    ],
+  },
   {
     id: 'market', age: '6-8', title: 'Bozordagi mevalar', coverKey: 'places:Market',
     lines: [

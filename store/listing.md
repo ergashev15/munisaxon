@@ -20,7 +20,7 @@ Jajji English 6-12 yoshli o‘quvchilarga ingliz tilini qisqa darslar bilan o‘
 
 Ichida nima bor:
 • 36 ta mavzu, 288 ta inglizcha so‘z va har bir so‘zga gap
-• 23 ta grammatika darsi, 14 ta suhbat va 22 ta hikoya, ular orasida Ezop ertaklari
+• 23 ta grammatika darsi, 14 ta suhbat va 24 ta hikoya, ular orasida Ezop ertaklari
 • Har bir so‘z va gapning inglizcha talaffuzi
 • Mushukcha uyi: darsda yulduz yig‘iladi, mushukcha inglizcha so‘ragan taom olib beriladi va uyi bezatiladi
 • So‘z o‘yinlari va xato qilingan so‘zlarni qayta mashq qilish
@@ -43,7 +43,7 @@ Jajji English учит школьников 6-12 лет английскому �
 
 Что внутри:
 • 36 тем, 288 английских слов и предложение к каждому слову
-• 23 урока грамматики, 14 диалогов и 22 истории, среди них басни Эзопа
+• 23 урока грамматики, 14 диалогов и 24 истории, среди них басни Эзопа
 • Английское произношение каждого слова и предложения
 • Дом котёнка: за уроки ребёнок получает звёзды, покупает еду, которую котёнок просит по-английски, и обставляет его дом
 • Игры со словами и повторение слов, в которых были ошибки
@@ -66,7 +66,7 @@ Ages 9-12: spelling, building sentences, conversations, stories, the present and
 
 Inside:
 • 36 topics, 288 words and a sentence for every word
-• 23 grammar lessons, 14 conversations and 22 stories, with fables by Aesop among them
+• 23 grammar lessons, 14 conversations and 24 stories, with fables by Aesop among them
 • Recorded pronunciation for every word and sentence
 • The kitten’s home: lessons earn stars, the stars buy the food the kitten asks for in English and things for its room
 • Word games, and practice for the words that went wrong
@@ -107,4 +107,4 @@ Learn in Uzbek and Russian
 kids,children,alphabet,vocabulary,grammar,pronunciation,spelling,stories,lessons,words,school,esl
 
 ### en: tekshiruvchiga izoh (4000)
-No account is needed and every lesson is open without one. Signing in with Apple or Google is optional: it is offered once after the first finished lesson and in Settings (gear icon at the top right). A multiplication question for a grown-up comes before signing in. Signing in only saves the learning results; the account and its data can be deleted in Settings > "Hisob" / «Аккаунт» with "Hisobni o‘chirish" / «Удалить аккаунт» (see the attached video). On first launch choose a language (O‘zbekcha or Русский), then an age. The age decides which lessons are shown: try 7 and 10. The microphone is used only in the "Ovozimni eshitaman" exercise (second tab, last game); the recording stays on the device and is only played back. The app contacts our server only to see which sign-in buttons work and, after signing in, to save the results. The Expo update service is asked at launch whether there is new lesson content. The stars in the shop (third tab) are earned only in lessons; they cannot be bought. Things in the shop open after their words have been learned in a lesson. Reminders are optional: they are planned on the device, at most one a day, and only after the user agrees. It has no adverts, analytics or purchases. The privacy policy is in Settings.
+No account is needed: everything works without one. Lessons open one after another; stories, talks and games open with the learner's level. Signing in with Apple or Google is optional: it is offered once after the first finished lesson and in Settings (gear icon at the top right). The sign-in screen says that a parent signs in. After signing in, we e-mail the account address and ask a parent for permission: no learning results are saved to the account until the parent opens the link in the letter and agrees. A second letter confirms the permission and has a link to withdraw it. An account without permission is deleted after 7 days; the lessons work without it. Signing in only saves the learning results; the account and its data can be deleted in Settings > "Hisob" / «Аккаунт» with "Hisobni o‘chirish" / «Удалить аккаунт» (see the attached video). On first launch choose a language (O‘zbekcha or Русский), then an age. The age decides which lessons are shown: try 7 and 10. The microphone is used only in the "Ovozimni eshitaman" exercise (second tab, first game); the recording stays on the device and is only played back. The app contacts our server only to see which sign-in buttons work and, after signing in, to save the results. The Expo update service is asked at launch whether there is new lesson content. The stars in the shop (third tab) are earned only in lessons; they cannot be bought. Things in the shop open after their words have been learned in a lesson. Reminders are optional: they are planned on the device, at most one a day, and only after the user agrees. It has no adverts, analytics or purchases. The privacy policy is in Settings.

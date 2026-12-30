@@ -9,7 +9,7 @@ import { Screen } from '@/components/screen';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import { cares, cheapestFood, lessonBefore, lessonFor, lessonName, nameChoices, shopItems, starsLeft, thing } from '@/data/cat-home';
-import { describeNode } from '@/data/curriculum';
+import { describeNode, isOpen, pathNodes } from '@/data/curriculum';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -17,7 +17,7 @@ import { theme, ui } from '@/theme';
 
 /** Things for the kitten's room. Only things whose words have been learned are for sale; the others are shadows that lead to their lesson. Whoever finds the English name may buy it; the stars come only from lessons. */
 export default function ShopScreen() {
-  const { progress, stats, sounds, ageGroup, buyForCat } = useProgress();
+  const { progress, stats, sounds, ageGroup, start, buyForCat } = useProgress();
   const stars = starsLeft(stats.xp, stats.home);
   const met = metWords(progress, stats.reviewSchedule);
   const cheapest = cheapestFood(met);
@@ -29,6 +29,8 @@ export default function ShopScreen() {
     const lesson = lessonFor(item.key, ageGroup);
     closed.set(lesson, [...(closed.get(lesson) ?? []), item]);
   }
+  /** The lessons in the order in which they open. */
+  const order = pathNodes(ageGroup).map((node) => node.id);
   const learn = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
   const [open, setOpen] = useState<{ key: string; names: string[]; wrong: string[] } | null>(null);
   const [bought, setBought] = useState<string | null>(null);
@@ -105,15 +107,16 @@ export default function ShopScreen() {
       </View>
       {closed.size > 0 && <View style={{ gap: 10 }}>
         <Both english="Learn to unlock" own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
-        {[...closed].sort(([a], [b]) => a.localeCompare(b)).map(([lesson, items]) => (
-          <Push key={lesson} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
+        {[...closed].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([lesson, items]) => {
+          const ready = isOpen(ageGroup, start[ageGroup], { progress, stats }, lesson);
+          return <Push key={lesson} disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {items.map((item) => <Image key={item.key} source={item.image} accessible={false} resizeMode="contain" style={{ width: items.length > 2 ? 34 : 44, height: 44, tintColor: '#A9BA93' }} />)}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}><Both english={lessonName(lesson)} own={describeNode({ id: lesson, kind: 'words' }).title} /></View>
-            <Icon name="chevron" size={20} color={theme.brand} />
-          </Push>
-        ))}
+            <Icon name={ready ? 'chevron' : 'lock'} size={20} color={ready ? theme.brand : theme.muted} />
+          </Push>;
+        })}
       </View>}
     </Screen>
   );

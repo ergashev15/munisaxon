@@ -4,7 +4,7 @@
 
 ## Mazmuni
 
-36 ta mavzu, 288 ta so‘z va har biriga gap, 23 ta grammatika darsi, 14 ta suhbat va 22 ta hikoya bor. Yo‘l yoshga qarab o‘zgaradi:
+36 ta mavzu, 288 ta so‘z va har biriga gap, 23 ta grammatika darsi, 14 ta suhbat va 24 ta hikoya bor. Yo‘l yoshga qarab o‘zgaradi:
 
 | Yosh | Yo‘l | Qanday o‘rganadi |
 | --- | --- | --- |

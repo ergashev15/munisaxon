@@ -2,7 +2,7 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { theme } from '@/theme';
 
 type IconName = 'arrow' | 'chevron' | 'speaker' | 'check' | 'play' | 'grid' | 'list' |
-  'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'edit' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat' | 'gear' | 'person' | 'bell' | 'exit' | 'trash';
+  'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'edit' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat' | 'gear' | 'person' | 'bell' | 'exit' | 'trash' | 'lock';
 
 export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; size?: number; color?: string }) {
   return (
@@ -19,6 +19,10 @@ export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; s
           <Path d="M2.8 26v-1.5c0-4.1 4.4-6.5 9.2-6.5s9.2 2.4 9.2 6.5V26M22 5.8a4.6 4.6 0 0 1 0 8.8m2 4q5.2 1.4 5.2 6.4v1" />
         </G>}
         {name === 'bell' && <Path strokeWidth={2.3} d="M16 4a8 8 0 0 0-8 8c0 7-3 9-3 11h22c0-2-3-4-3-11a8 8 0 0 0-8-8Zm-3 23q3 3 6 0" />}
+        {name === 'lock' && <G strokeWidth={2.3}>
+          <Rect x={6} y={14} width={20} height={14} rx={4} />
+          <Path d="M10.5 14v-3.5a5.5 5.5 0 0 1 11 0V14M16 20v2.5" />
+        </G>}
         {name === 'calendar' && <G strokeWidth={2.3}>
           <Rect x={4} y={6} width={24} height={22} rx={5} />
           <Path d="M10 3v6m12-6v6M4 13h24m-17 7 3 3 6-6" />

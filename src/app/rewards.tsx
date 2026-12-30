@@ -1,16 +1,17 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
-import { AccountRow } from '@/components/account';
 import { Bar } from '@/components/daily-goal';
 import { Icon } from '@/components/icon';
 import { MascotFace } from '@/components/mascot';
+import { LevelBar } from '@/components/level-bar';
 import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
+import { openSheet } from '@/components/sheet';
 import { Text } from '@/components/text';
 import { curriculum, isNodeDone, mainNodes, ownNodes, pathNodes } from '@/data/curriculum';
 import type { AgeGroup } from '@/data/ages';
 import { lessons } from '@/data/lessons';
+import { learnerLevel } from '@/data/stars';
 import { t } from '@/i18n';
 import { currentStreak, useProgress } from '@/state/progress';
 import { theme, ui } from '@/theme';
@@ -111,12 +112,12 @@ export default function ProfileScreen() {
     { symbol: 'paw', tint: '#FFD0B0', title: 'Birinchi qadam', detail: 'Birinchi darsni tugat', value: done, goal: 1 },
     { symbol: 'target', tint: '#FFB3CB', title: 'Xatosiz dars', detail: 'Bir darsni birorta xatosiz tugat', value: perfect ? 1 : 0, goal: 1 },
     { symbol: 'flame', tint: '#FF9C5C', title: 'Uch kun ketma-ket', detail: '3 kun ketma-ket shug‘ullan', value: stats.bestStreak, goal: 3 },
-    { symbol: 'bolt', tint: theme.action, title: '100 XP', detail: '100 XP to‘pla', value: stats.xp, goal: 100 },
+    { symbol: 'bolt', tint: theme.action, title: '100 yulduz', detail: '100 yulduz to‘pla', value: stats.xp, goal: 100 },
     { symbol: 'pair', tint: '#BFE0A8', title: 'Juftlik ustasi', detail: 'Juftlash o‘yinini 3 marta tugat', value: pairs, goal: 3 },
     { symbol: 'book', tint: '#B5D3F2', title: 'Bilimdon', detail: '5 ta darsni tugat', value: done, goal: 5 },
     { symbol: 'cap', tint: '#FFB3CB', title: 'Zo‘r o‘quvchi', detail: '15 ta darsni tugat', value: done, goal: 15 },
     { symbol: 'flame', tint: '#FFB3CB', title: 'Haftalik olov', detail: '7 kun ketma-ket shug‘ullan', value: stats.bestStreak, goal: 7 },
-    { symbol: 'bolt', tint: '#B5D3F2', title: '1000 XP', detail: '1000 XP to‘pla', value: stats.xp, goal: 1000 },
+    { symbol: 'bolt', tint: '#B5D3F2', title: '1000 yulduz', detail: '1000 yulduz to‘pla', value: stats.xp, goal: 1000 },
     { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Yoshingga mos barcha darslarni tugat', value: onPath, goal: nodes.length },
   ];
   const earned = badges.filter((badge) => badge.value >= badge.goal).length;
@@ -125,24 +126,28 @@ export default function ProfileScreen() {
 
   return (
     <Screen contentContainerStyle={{ paddingTop: !account && canSignIn ? 12 : insets.top + 12 }}>
-      <View style={{ backgroundColor: theme.brand, borderRadius: 20, padding: 14 }}>
+      <Push onPress={() => openSheet('settings')} accessibilityLabel={[account?.name ?? t('Mening profilim'), t('{n} yosh', { n: age ?? '' }), account && t('Hisobga kirilgan'), t('{n}-daraja', { n: learnerLevel(stats.xp).level }), t('Sozlamalar')].filter(Boolean).join(', ')}
+        face={theme.brand} radius={20} style={{ padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: theme.action, alignItems: 'center', justifyContent: 'center' }}><MascotFace size={42} /></View>
+          <View>
+            <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: theme.action, alignItems: 'center', justifyContent: 'center' }}><MascotFace size={42} /></View>
+            {/* The tick says that somebody is signed in. */}
+            {account && <View style={{ position: 'absolute', right: -4, bottom: -3, width: 23, height: 23, borderRadius: 12, borderWidth: 2, borderColor: theme.brand, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={13} color={theme.success} /></View>}
+          </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text accessibilityRole="header" style={{ ...ui.type.section, fontWeight: '800', color: theme.card }}>{account?.name ?? t('Mening profilim')}</Text>
             <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.card }}>{t('{n} yosh', { n: age ?? '' })}</Text>
           </View>
-          <Push onPress={() => router.push('/settings')} accessibilityLabel={t('Sozlamalar')} radius={14} outer={{ alignSelf: 'flex-start' }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ alignSelf: 'flex-start', width: 48, height: 48, borderRadius: 14, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="gear" size={23} color={theme.brand} />
-          </Push>
+          </View>
         </View>
-      </View>
-
-      {canSignIn && account && <AccountRow />}
+        <LevelBar light />
+      </Push>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Fact single={single} icon="flame" value={currentStreak(stats)} label={t('Ketma-ket kunlar')} />
-        <Fact single={single} icon="star" value={stats.xp} label={t('Jami XP')} />
+        <Fact single={single} icon="star" value={stats.xp} label={t('Jami yulduzlar')} />
         <Fact single={single} icon="letters" value={Object.keys(stats.reviewSchedule).length} label={t('O‘rganilgan so‘zlar')} />
         <Fact single={single} icon="check" value={`${pathDone}/${own.length}`} label={t('Tugatilgan darslar')} />
       </View>

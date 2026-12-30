@@ -281,20 +281,20 @@ const uniqueKeys = (steps: Step[]) => [...new Set(steps.flatMap((step) => ('key'
 
 export const gameList: Record<AgeGroup, { id: string; title: string; detail: string; coverKey: string }[]> = {
   '6-8': [
+    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
     { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'school:Pencil' },
     { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
     { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'music:Headphones' },
     { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
     { id: 'chat', title: 'Mushukcha bilan suhbat', detail: 'Savolga mos javob ber', coverKey: 'animals:Cat' },
-    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
   ],
   '9-12': [
+    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
     { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
     { id: 'sentence', title: 'Gap tuzish', detail: 'So‘zlarni tartib bilan joylashtir', coverKey: 'actions:Write' },
     { id: 'listen', title: 'Topag‘on', detail: 'Ta’rifni tingla va rasmini top', coverKey: 'music:Headphones' },
     { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
     { id: 'chat', title: 'Savol-javob', detail: 'Suhbatga mos javobni tanla', coverKey: 'greetings:Hello' },
-    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
   ],
 };
 

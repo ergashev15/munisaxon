@@ -15,6 +15,7 @@ import { MascotFace } from '@/components/mascot';
 import { MenuIcon } from '@/components/menu-icon';
 import { Placement } from '@/components/placement';
 import { usePageLayout } from '@/components/screen';
+import { Sheets, useSheet } from '@/components/sheets';
 import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
 import { Welcome } from '@/components/welcome';
@@ -131,13 +132,16 @@ function App() {
   );
 }
 
-/** The app, with news about the account and the nickname page over it. */
+/** The app, with the sheets and news about the account over it. */
 function Shell() {
   const { news, ready, naming } = useProgress();
+  const sheets = useSheet();
+  const covered = !!news || (ready && naming);
   useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   return (
     <View style={{ flex: 1 }}>
-      <View aria-hidden={!!news || (ready && naming)} style={{ flex: 1 }}><App /></View>
+      <View aria-hidden={covered || sheets.length > 0} importantForAccessibility={covered || sheets.length ? 'no-hide-descendants' : 'auto'} style={{ flex: 1 }}><App /></View>
+      <Sheets sheets={sheets} covered={covered} />
       {ready && naming && <ProfileName />}
       <AccountNewsPage />
     </View>

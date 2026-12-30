@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, ScrollView, useWindowDimensions, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { SignIn } from '@/components/account';
+import { Icon } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
 import { Reveal } from '@/components/player/parts';
 import { Button, Push } from '@/components/push';
@@ -25,9 +26,12 @@ export function LanguageChoice({ value, onPick }: { value: Language | null; onPi
       {languages.map(({ id, name, detail }) => (
         <Push key={id} onPress={() => onPick(id)} accessibilityState={{ selected: value === id }} border={value === id ? theme.actionEdge : theme.line}
           face={value === id ? theme.actionSoft : theme.card}
-          style={{ minHeight: 70, paddingHorizontal: 20, justifyContent: 'center' }}>
-          <Text style={{ fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{name}</Text>
-          <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{detail}</Text>
+          style={{ minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 10 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ fontSize: 21, lineHeight: 28, fontWeight: '900' }}>{name}</Text>
+            <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{detail}</Text>
+          </View>
+          {value === id && <Icon name="check" size={22} color={theme.success} />}
         </Push>
       ))}
     </View>

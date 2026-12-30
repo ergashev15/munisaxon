@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
 import { Button, Push } from '@/components/push';
 import { useTyping } from '@/components/screen';
+import { closeSheets } from '@/components/sheet';
 import { Text } from '@/components/text';
 import { t } from '@/i18n';
 import type { Provider } from '@/state/cloud';
@@ -33,71 +34,39 @@ function AppleMark() {
   );
 }
 
-const newSum = () => ({ a: 6 + Math.floor(Math.random() * 4), b: 12 + Math.floor(Math.random() * 7) });
-
-/** The sign-in buttons with a question for a grown-up in front of them. `onStart` runs right before Google or Apple opens. */
+/** The sign-in buttons. The account is a parent's: the permission is asked in a letter after signing in. `onStart` runs right before Google or Apple opens. */
 export function SignIn({ onStart }: { onStart?: () => void }) {
   const { signIn, providers } = useProgress();
-  /** The button that was pressed; the question for a grown-up leads on to it. */
-  const [chosen, setChosen] = useState<Provider>('google');
-  const [sum, setSum] = useState<{ a: number; b: number } | null>(null);
-  const [value, setValue] = useState('');
+  const [chosen, setChosen] = useState<Provider | null>(null);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
 
   async function open(provider: Provider) {
     setError('');
-    setBusy(true);
+    setChosen(provider);
     onStart?.();
     try { await signIn(provider); } catch { setError(t('Kirib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘r.')); }
-    setBusy(false);
-  }
-  function answer() {
-    if (!sum) return;
-    if (Number(value) === sum.a * sum.b) { setSum(null); setValue(''); void open(chosen); return; }
-    setError(t('Javob to‘g‘ri kelmadi. Kattalardan yordam so‘ra.'));
-    setSum(newSum());
-    setValue('');
-  }
-
-  function press(provider: Provider) {
-    setChosen(provider);
-    setError('');
-    setSum(newSum());
+    setChosen(null);
   }
 
   return (
     <View style={{ gap: 12 }}>
-      {sum ? <>
-        <Text style={{ fontSize: 18, lineHeight: 26, fontWeight: '800' }}>{t('Ota-onangni chaqir. Bu savolga kattalar javob beradi: {a} × {b} = ?', sum)}</Text>
-        <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Ota-ona o‘z hisobi bilan kiradi va pochtasiga kelgan xatda ruxsat beradi.')}</Text>
-        {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
-        {/* Side by side, so that a phone's keyboard never leaves the field without its button. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <TextInput value={value} onChangeText={(text) => setValue(text.replace(/\D/g, ''))} onSubmitEditing={answer} autoFocus keyboardType="number-pad" inputMode="numeric" maxLength={4}
-          accessibilityLabel={t('Javob')} placeholder={t('Javob')} placeholderTextColor={theme.muted}
-          style={{ fontFamily: 'Nunito', fontWeight: '800', fontSize: 22, color: theme.ink, backgroundColor: theme.card, width: 92, minHeight: 58, borderWidth: 2, borderColor: theme.line, borderRadius: 18, paddingHorizontal: 12 }} />
-        <View style={{ flex: 1 }}><Button label={t('Davom etish')} disabled={!value} onPress={answer} /></View>
-        </View>
-        <Button label={t('Bekor qilish')} look="quiet" onPress={() => { setSum(null); setError(''); setValue(''); }} />
-      </> : <>
-        {providers.map((provider) => {
+      <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Ota-ona o‘z hisobi bilan kiradi va pochtasiga kelgan xatda ruxsat beradi.')}</Text>
+      {providers.map((provider) => {
         const apple = provider === 'apple';
-        const waiting = busy && chosen === provider;
+        const waiting = chosen === provider;
         const label = apple
           ? waiting ? t('Apple ochilmoqda...') : t('Apple bilan kirish')
           : waiting ? t('Google ochilmoqda...') : t('Google bilan kirish');
         return (
-          <Push key={provider} disabled={busy} onPress={() => press(provider)}
+          <Push key={provider} disabled={!!chosen} onPress={() => { void open(provider); }}
             face={apple ? '#000000' : theme.card} border={apple ? '#000000' : theme.line}
             style={{ minHeight: 48, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10 }}>
             {apple ? <AppleMark /> : <GoogleMark />}
             <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 17, lineHeight: 23, fontWeight: '800', textAlign: 'center', color: apple ? '#FFFFFF' : theme.ink }}>{label}</Text>
           </Push>
         );
-        })}
-      </>}
-      {!sum && !!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
+      })}
+      {!!error && <Text accessibilityRole="alert" style={{ fontSize: 16, lineHeight: 23, fontWeight: '800', color: theme.error }}>{error}</Text>}
     </View>
   );
 }
@@ -122,6 +91,16 @@ export function SaveOffer({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** The whole address on one line: a long one gets smaller letters, and only a very long one is cut in the middle. */
+function Email({ address, size, room, center = false }: { address: string; size: number; /** The width it has on a phone 360 points wide. */ room: number; center?: boolean }) {
+  const { width } = useWindowDimensions();
+  // A letter of Nunito is about 0.56 of its size wide.
+  const fits = (Math.min(width, 480) - 360 + room) / (address.length * 0.56);
+  const fontSize = Math.max(12, Math.min(size, Math.floor(fits * 2) / 2));
+  return <Text selectable numberOfLines={1} ellipsizeMode="middle" adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.2} accessibilityLabel={address}
+    style={{ fontSize, lineHeight: size + 6, color: center ? theme.brand : theme.muted, ...(center ? { fontWeight: '800', textAlign: 'center' } as const : null) }}>{address}</Text>;
+}
+
 /** The first letter of the name in a circle, or an empty figure for a guest. */
 function Avatar({ size }: { size: number }) {
   const { account } = useProgress();
@@ -131,28 +110,6 @@ function Avatar({ size }: { size: number }) {
       {letter ? <Text maxFontSizeMultiplier={1} style={{ fontSize: size * 0.46, lineHeight: size * 0.62, fontWeight: '900', color: theme.card }}>{letter}</Text>
         : <Icon name="person" size={size * 0.56} color={theme.brand} />}
     </View>
-  );
-}
-
-/** Says at a glance whether somebody is signed in, and opens the settings, where the account is. */
-export function AccountRow() {
-  const { account } = useProgress();
-  const title = account ? t('Hisobga kirilgan') : t('Hisobga kirilmagan');
-  const detail = account?.email ?? account?.name;
-  return (
-    <Push onPress={() => router.push('/settings')} accessibilityRole="link" accessibilityLabel={[title, detail].filter(Boolean).join(', ')} border={theme.line} radius={18}
-      style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}>
-      <View>
-        <Avatar size={38} />
-        {account && <View style={{ position: 'absolute', right: -4, bottom: -3, width: 23, height: 23, borderRadius: 12, borderWidth: 2, borderColor: theme.card, backgroundColor: theme.success, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color={theme.card} /></View>}
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '800', color: theme.ink }}>{title}</Text>
-        {detail && <Text numberOfLines={1} style={{ fontSize: 14, lineHeight: 19, color: theme.muted }}>{detail}</Text>}
-      </View>
-      {account ? <Icon name="chevron" size={19} color={theme.muted} />
-        : <View style={{ backgroundColor: theme.action, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 }}><Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '800' }}>{t('Kirish')}</Text></View>}
-    </Push>
   );
 }
 
@@ -191,7 +148,7 @@ export function AccountPanel() {
   async function run(action: () => Promise<void>, failed: string) {
     setBusy(true);
     setError('');
-    try { await action(); setAsking(null); router.replace('/'); } catch { setError(failed); }
+    try { await action(); setAsking(null); closeSheets(); router.replace('/'); } catch { setError(failed); }
     setBusy(false);
   }
   const ask = (what: 'out' | 'delete' | null) => { setError(''); setAsking(what); };
@@ -219,7 +176,7 @@ export function AccountPanel() {
         <Avatar size={46} />
         <View style={{ flex: 1, minWidth: 0 }}>
           {account.name && <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{account.name}</Text>}
-          {account.email && <Text selectable style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{account.email}</Text>}
+          {account.email && <Email address={account.email} size={15} room={consent === 'given' ? 178 : 238} />}
           {syncState !== 'idle' && <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, lineHeight: 21, fontWeight: '800', color: failed ? theme.error : theme.muted }}>
             {failed ? t('Hisobga saqlab bo‘lmadi. Internetni tekshir.') : t('Saqlanmoqda...')}
           </Text>}
@@ -274,14 +231,14 @@ export function AccountNewsPage() {
         {!typing && <View style={{ alignItems: 'center' }}><Mascot size={150} happy={kind === 'in'} /></View>}
         <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-          {email && <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '800', textAlign: 'center', color: theme.brand }}>{account?.email ?? email}</Text>}
+          {email && <Email center address={account?.email ?? email} size={17} room={320} />}
         </View>
         {asking && <Text style={{ fontSize: 17, lineHeight: 25, textAlign: 'center' }}>{consent === 'asking'
           ? t('Shu manzilga xat yubordik. Ota-onang undagi tugmani bossa, natijalaring saqlanadi.')
           : t('Xat yuborilmadi. «Sozlamalar»da qayta yuborsa bo‘ladi.')}</Text>}
         {kind === 'in' && !asking && (loading || stats.xp > 0) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 30 }}>
           {!loading && <Icon name="star" size={26} />}
-          <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{loading ? t('Natijalaring yuklanmoqda...') : `${stats.xp} XP`}</Text>
+          <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '900' }}>{loading ? t('Natijalaring yuklanmoqda...') : t('{n} yulduz', { n: stats.xp })}</Text>
         </View>}
         {kind === 'out' ? <>
           <SignIn />

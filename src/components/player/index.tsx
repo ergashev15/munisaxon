@@ -13,6 +13,7 @@ import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import type { Session, Step } from '@/data/session';
+import type { Earned } from '@/data/stars';
 import { t } from '@/i18n';
 import { currentStreak, useProgress } from '@/state/progress';
 import { easeOut, theme } from '@/theme';
@@ -55,7 +56,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
   const [combo, setCombo] = useState(0);
   const [missed, setMissed] = useState<string[]>([]);
   const [leaving, setLeaving] = useState(false);
-  const [earned, setEarned] = useState<number | null>(null);
+  const [earned, setEarned] = useState<Earned | null>(null);
   const later = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => stopSpeaking, []);
@@ -128,7 +129,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
     const total = session.keys.length;
     if (offer) return <SaveOffer onDone={offer} />;
     const leave = (go: () => void) => { if (!offerAccount) { go(); return; } accountOffered(); setOffer(() => go); };
-    return <Result xp={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
+    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 
