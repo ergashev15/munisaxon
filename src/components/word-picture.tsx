@@ -37,6 +37,7 @@ const topicMoves: Record<string, MoveName> = {
   shapes: 'bounce', home: 'ring', farm: 'hop', insects: 'flutter', jobs: 'sway', sports: 'hop', music: 'ring', space: 'drift',
   actions: 'hop', places: 'breathe', vegetables: 'sway', sea: 'swim', hobbies: 'sway', opposites: 'breathe', days: 'ring',
   toys: 'hop', furniture: 'breathe', bathroom: 'breathe',
+  wild: 'sway', people: 'breathe', routine: 'breathe', health: 'breathe', tidy: 'hop',
 };
 const wordMoves: Record<string, MoveName> = {
   'animals:Bird': 'flutter', 'animals:Fish': 'swim', 'animals:Elephant': 'sway', 'things:Ball': 'bounce', 'things:Car': 'drive',
@@ -50,6 +51,7 @@ const wordMoves: Record<string, MoveName> = {
   'home:Kitchen': 'breathe', 'home:Bed': 'breathe', 'home:Sofa': 'breathe',
   'toys:Kite': 'drift', 'toys:Toy train': 'drive', 'toys:Rubber duck': 'swim', 'toys:Bubbles': 'drift', 'furniture:Picture': 'hang', 'furniture:Curtains': 'hang',
   'bathroom:Brush': 'ring', 'bathroom:Sponge': 'ring',
+  'wild:Snake': 'swim', 'wild:Monkey': 'hop', 'health:Plaster': 'sway', 'health:Medicine': 'sway', 'tidy:Balloon': 'drift', 'tidy:Toothbrush': 'ring', 'tidy:Toilet': 'breathe',
 };
 
 function delayFor(key: string) {

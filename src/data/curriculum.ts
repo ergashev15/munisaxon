@@ -99,18 +99,24 @@ export const curriculum: Record<AgeGroup, Unit[]> = {
       [small('family'), talk('family'), phrases('g-he-she'), small('body'), phrases('g-i-have')]),
     unit('a5', 'Kiyinamiz', 'Kiyimlar va kayfiyat', 4,
       [small('clothes'), story('lost-hat'), small('feelings')]),
+    unit('a51', 'Odamlar va sog‘liq', 'Kim qanday? O‘zimizni qanday his qilamiz?', 1,
+      [small('people'), small('health')]),
     unit('a6', 'Mazali taomlar', 'Mevalar va dasturxon', 0,
       [small('fruits'), talk('fruit'), phrases('g-i-like'), small('food'), story('birthday-cake')]),
     unit('a7', 'Bozorga boramiz', 'Sabzavotlar va transport', 1,
       [small('vegetables'), talk('snack'), small('transport'), story('market')]),
     unit('a8', 'Jonivorlar', 'Uyda, fermada va o‘tloqda', 2,
-      [small('animals'), talk('pet'), small('farm'), story('farm-day'), story('lion-mouse')]),
+      [small('animals'), talk('pet'), small('farm'), story('farm-day')]),
+    unit('a81', 'Yovvoyi tabiat', 'O‘rmonda va issiq o‘lkalarda', 0,
+      [small('wild'), story('lion-mouse')]),
     unit('a9', 'Mitti va suvdagi jonivorlar', 'Hasharotlar va dengiz olami', 3,
       [small('insects'), story('rabbit-turtle'), small('sea')]),
     unit('a10', 'Uyimiz va bog‘', 'Uydagi narsalar qayerda turadi?', 4,
       [small('home'), phrases('g-where'), talk('toy'), small('nature'), story('park')]),
     unit('a101', 'Xonalarimiz', 'Uy jihozlari va hammom', 1,
       [small('furniture'), small('bathroom')]),
+    unit('a102', 'Har kuni', 'Buyumlarimiz va kun tartibi', 2,
+      [small('tidy'), small('routine')]),
     unit('a11', 'Bugun nima qilamiz?', 'Ob-havo va harakatlar', 0,
       [small('weather'), story('rainy-day'), small('actions'), phrases('g-i-can')]),
   ],
@@ -119,12 +125,14 @@ export const curriculum: Record<AgeGroup, Unit[]> = {
       [full('greetings'), full('colors'), full('numbers'), phrases('g-name-age'), story('new-friend'), phrases('g-how-many'), full('more')]),
     unit('b02', 'Uy va oila', 'Yaqinlarimiz va uyimiz', 0,
       [full('family'), phrases('g-i-have'), full('home'), phrases('g-my-your'), full('clothes'), story('wind-sun')]),
-    unit('b03', 'Xonalarimiz', 'O‘yinchoqlar, uy jihozlari va hammom', 4,
-      [full('toys'), full('furniture'), full('bathroom')]),
+    unit('b03', 'Xonalarimiz', 'O‘yinchoqlar, uy jihozlari va tozalik', 4,
+      [full('toys'), full('furniture'), full('bathroom'), full('tidy')]),
     unit('b1', 'Maktab hayoti', 'O‘quv buyumlari, fanlar va do‘stlar', 3,
       [full('school'), phrases('g-to-be'), full('subjects'), talk('school'), full('feelings'), phrases('g-this-these'), story('school-garden')]),
     unit('b2', 'Kun va hafta', 'Vaqtni aytamiz, odatlarni gapiramiz', 1,
-      [full('days'), full('time'), phrases('g-time'), phrases('g-present-simple'), talk('birthday'), phrases('g-how-often')]),
+      [full('days'), full('time'), phrases('g-time'), full('routine'), phrases('g-present-simple'), talk('birthday'), phrases('g-how-often')]),
+    unit('b21', 'Odamlar va sog‘liq', 'Kim qanday? O‘zimizni qanday his qilamiz?', 4,
+      [full('people'), full('health')]),
     unit('b3', 'Shahar bo‘ylab', 'Joylar, transport va yo‘l so‘rash', 0,
       [full('places'), phrases('g-there-is'), full('transport'), talk('directions'), full('jobs'), story('lost-dog')]),
     unit('b31', 'Dasturxon', 'Taomlar va xaridlar', 4,
@@ -134,7 +142,7 @@ export const curriculum: Record<AgeGroup, Unit[]> = {
     unit('b5', 'Yil fasllari', 'Ob-havo, tabiat va o‘tgan kunlar', 4,
       [full('seasons'), full('weather'), talk('weather'), phrases('g-was'), story('snow-day')]),
     unit('b51', 'Tirik tabiat', 'Hayvonlar, tabiat va tanamiz', 1,
-      [full('animals'), full('nature'), story('clever-bird'), full('body'), story('ant-grasshopper')]),
+      [full('animals'), full('wild'), full('nature'), story('clever-bird'), full('body'), story('ant-grasshopper')]),
     unit('b6', 'Musiqa va dengiz', 'Ta’riflaymiz va hikoya o‘qiymiz', 3,
       [full('music'), story('first-concert'), full('sea'), full('opposites')]),
     unit('b7', 'Koinot sari', 'Hozir va kecha nima bo‘ldi?', 0,
@@ -171,10 +179,10 @@ export function nextNode(group: AgeGroup, start: string | undefined, done: Done,
 
 const isExtra = (node: Node) => node.kind === 'story' || node.kind === 'talk';
 
-/** Whether the lesson before this one is done. A topic added earlier in the path must not close the place a learner has already reached. */
+/** Whether the lesson before this one, or any later one, is done. A topic added earlier in the path must not close the place a learner has already reached. */
 function follows(nodes: Node[], index: number, done: Done) {
-  const before = nodes.slice(0, Math.max(0, index)).findLast((node) => !isExtra(node));
-  return !!before && isNodeDone(before, done);
+  const passed = (node?: Node) => !!node && !isExtra(node) && isNodeDone(node, done);
+  return passed(nodes.slice(0, Math.max(0, index)).findLast((node) => !isExtra(node))) || nodes.slice(index + 1).some(passed);
 }
 
 /** The lessons open one after another: the finished ones, the next one, and everything before the learner's own start. */

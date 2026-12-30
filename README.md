@@ -4,12 +4,12 @@
 
 ## Mazmuni
 
-39 ta mavzu, 312 ta so‘z va har biriga gap, 24 ta grammatika darsi, 14 ta suhbat va 24 ta hikoya bor. Yo‘l yoshga qarab o‘zgaradi:
+44 ta mavzu, 352 ta so‘z va har biriga gap, 24 ta grammatika darsi, 14 ta suhbat va 24 ta hikoya bor. Yo‘l yoshga qarab o‘zgaradi:
 
 | Yosh | Yo‘l | Qanday o‘rganadi |
 | --- | --- | --- |
-| 6–8 | 13 bo‘lim, 142 dars | Avval alifbo, keyin bir darsda 4 ta so‘z: rasm, ovoz, juftlash |
-| 9–12 | 13 bo‘lim, 123 dars | 8 ta so‘z: so‘z yozish, gap tuzish, suhbat, hozirgi va o‘tgan zamon |
+| 6–8 | 16 bo‘lim, 165 dars | Avval alifbo, keyin bir darsda 4 ta so‘z: rasm, ovoz, juftlash |
+| 9–12 | 14 bo‘lim, 134 dars | 8 ta so‘z: so‘z yozish, gap tuzish, suhbat, hozirgi va o‘tgan zamon |
 
 9 yoshdan boshlab daraja savollari qaysi darsdan boshlashni taklif qiladi. Har mavzuning so‘zlari keyinroq gaplar ichida qaytadi, har bo‘lim takrorlash bilan tugaydi. Kuniga 3 ta yangi darsdan keyin ilova dam olishni maslahat beradi.
 

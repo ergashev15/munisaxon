@@ -58,7 +58,7 @@ function toCard({ lessonId, word }: ReviewCard): Card {
 /** Words whose pictures or meanings are so close that a child could rightly pick either; they are never offered together. */
 const alike = [['Sleepy', 'Tired'], ['Happy', 'Excited'], ['Scared', 'Surprised'], ['Sunny', 'Hot'], ['Snowy', 'Cold'], ['Rainy', 'Stormy'],
   ['Hello', 'Goodbye'], ['Foot', 'Leg'], ['Big', 'Small'], ['Sister', 'Friend'], ['Yellow', 'Gold'],
-  ['Soft toy', 'Toy mouse'], ['Bathroom', 'Bath'], ['Bathroom', 'Sink']];
+  ['Soft toy', 'Toy mouse'], ['Bathroom', 'Bath'], ['Bathroom', 'Sink'], ['Tall', 'Short'], ['Wake up', 'Go to bed'], ['Headache', 'Toothache']];
 const confusable = (a: string, b: string) => alike.some((pair) => pair.includes(a) && pair.includes(b));
 
 function others(card: Card, count: number) {

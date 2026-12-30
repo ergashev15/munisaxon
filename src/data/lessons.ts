@@ -510,6 +510,71 @@ export const lessons: Lesson[] = [
       { english: 'Sponge', uzbek: 'Gubka', color: '#7FBCCB' },
     ],
   },
+  {
+    id: 'wild', title: 'Yovvoyi hayvonlar', color: '#F6E7CF',
+    words: [
+      { english: 'Tiger', uzbek: 'Yo‘lbars', color: '#C9A15E' },
+      { english: 'Monkey', uzbek: 'Maymun', color: '#C9A15E' },
+      { english: 'Giraffe', uzbek: 'Jirafa', color: '#C9A15E' },
+      { english: 'Zebra', uzbek: 'Zebra', color: '#C9A15E' },
+      { english: 'Wolf', uzbek: 'Bo‘ri', color: '#C9A15E' },
+      { english: 'Fox', uzbek: 'Tulki', color: '#C9A15E' },
+      { english: 'Snake', uzbek: 'Ilon', color: '#C9A15E' },
+      { english: 'Crocodile', uzbek: 'Timsoh', color: '#C9A15E' },
+    ],
+  },
+  {
+    id: 'people', title: 'Odamlarni ta’riflaymiz', color: '#E9E4FF',
+    words: [
+      { english: 'Tall', uzbek: 'Baland bo‘yli', color: '#9A8BD8' },
+      { english: 'Short', uzbek: 'Past bo‘yli', color: '#9A8BD8' },
+      { english: 'Old', uzbek: 'Keksa', color: '#9A8BD8' },
+      { english: 'Young', uzbek: 'Yosh (keksa emas)', color: '#9A8BD8' },
+      { english: 'Strong', uzbek: 'Kuchli', color: '#9A8BD8' },
+      { english: 'Kind', uzbek: 'Mehribon', color: '#9A8BD8' },
+      { english: 'Curly hair', uzbek: 'Jingalak soch', color: '#9A8BD8' },
+      { english: 'Glasses', uzbek: 'Ko‘zoynak', color: '#9A8BD8' },
+    ],
+  },
+  {
+    id: 'routine', title: 'Kun tartibi', color: '#FFF1D0',
+    words: [
+      { english: 'Wake up', uzbek: 'Uyg‘onmoq', color: '#DDAF4F' },
+      { english: 'Wash my face', uzbek: 'Yuzimni yuvmoq', color: '#DDAF4F' },
+      { english: 'Brush my teeth', uzbek: 'Tishimni yuvmoq', color: '#DDAF4F' },
+      { english: 'Get dressed', uzbek: 'Kiyinmoq', color: '#DDAF4F' },
+      { english: 'Have breakfast', uzbek: 'Nonushta qilmoq', color: '#DDAF4F' },
+      { english: 'Go to school', uzbek: 'Maktabga bormoq', color: '#DDAF4F' },
+      { english: 'Come home', uzbek: 'Uyga kelmoq', color: '#DDAF4F' },
+      { english: 'Go to bed', uzbek: 'Uxlashga yotmoq', color: '#DDAF4F' },
+    ],
+  },
+  {
+    id: 'health', title: 'Sog‘liq', color: '#FFE5E4',
+    words: [
+      { english: 'Headache', uzbek: 'Bosh og‘rig‘i', color: '#DE8A88' },
+      { english: 'Toothache', uzbek: 'Tish og‘rig‘i', color: '#DE8A88' },
+      { english: 'Stomach ache', uzbek: 'Qorin og‘rig‘i', color: '#DE8A88' },
+      { english: 'Cough', uzbek: 'Yo‘tal', color: '#DE8A88' },
+      { english: 'Temperature', uzbek: 'Isitma', color: '#DE8A88' },
+      { english: 'Medicine', uzbek: 'Dori', color: '#DE8A88' },
+      { english: 'Plaster', uzbek: 'Plastir', color: '#DE8A88' },
+      { english: 'Nurse', uzbek: 'Hamshira', color: '#DE8A88' },
+    ],
+  },
+  {
+    id: 'tidy', title: 'Tozalik va o‘yinchoqlar', color: '#DFF3EC',
+    words: [
+      { english: 'Soap', uzbek: 'Sovun', color: '#79BFA6' },
+      { english: 'Toothbrush', uzbek: 'Tish cho‘tkasi', color: '#79BFA6' },
+      { english: 'Toothpaste', uzbek: 'Tish pastasi', color: '#79BFA6' },
+      { english: 'Toilet', uzbek: 'Hojatxona', color: '#79BFA6' },
+      { english: 'Doll', uzbek: 'Qo‘g‘irchoq', color: '#79BFA6' },
+      { english: 'Teddy bear', uzbek: 'O‘yinchoq ayiq', color: '#79BFA6' },
+      { english: 'Balloon', uzbek: 'Shar', color: '#79BFA6' },
+      { english: 'Robot', uzbek: 'Robot', color: '#79BFA6' },
+    ],
+  },
 ];
 
 export function getLesson(id: string | string[] | undefined) {
