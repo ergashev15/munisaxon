@@ -36,6 +36,7 @@ const topicMoves: Record<string, MoveName> = {
   clothes: 'hang', weather: 'breathe', greetings: 'sway', school: 'ring', transport: 'drive', nature: 'sway', feelings: 'hop',
   shapes: 'bounce', home: 'ring', farm: 'hop', insects: 'flutter', jobs: 'sway', sports: 'hop', music: 'ring', space: 'drift',
   actions: 'hop', places: 'breathe', vegetables: 'sway', sea: 'swim', hobbies: 'sway', opposites: 'breathe', days: 'ring',
+  toys: 'hop', furniture: 'breathe', bathroom: 'breathe',
 };
 const wordMoves: Record<string, MoveName> = {
   'animals:Bird': 'flutter', 'animals:Fish': 'swim', 'animals:Elephant': 'sway', 'things:Ball': 'bounce', 'things:Car': 'drive',
@@ -47,6 +48,8 @@ const wordMoves: Record<string, MoveName> = {
   'sports:Swimming': 'swim', 'sports:Cycling': 'drive', 'sports:Skating': 'swim', 'hobbies:Swimming': 'swim', 'hobbies:Cycling': 'drive',
   'insects:Caterpillar': 'swim', 'insects:Ant': 'drive', 'insects:Grasshopper': 'hop', 'opposites:Fast': 'drive', 'opposites:Slow': 'swim',
   'home:Kitchen': 'breathe', 'home:Bed': 'breathe', 'home:Sofa': 'breathe',
+  'toys:Kite': 'drift', 'toys:Toy train': 'drive', 'toys:Rubber duck': 'swim', 'toys:Bubbles': 'drift', 'furniture:Picture': 'hang', 'furniture:Curtains': 'hang',
+  'bathroom:Brush': 'ring', 'bathroom:Sponge': 'ring',
 };
 
 function delayFor(key: string) {

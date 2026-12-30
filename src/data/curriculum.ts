@@ -90,11 +90,11 @@ export const curriculum: Record<AgeGroup, Unit[]> = {
   '6-8': [
     { id: 'a0', title: 'Alifbo', detail: 'Harflarni taniymiz va eshitamiz', tone: 3, nodes: letters },
     unit('a1', 'Birinchi so‘zlar', 'Salomlashamiz va ranglarni o‘rganamiz', 0,
-      [small('greetings'), story('meeting'), talk('greeting'), small('colors'), phrases('g-this-is')]),
+      [small('greetings'), phrases('g-name-age'), story('meeting'), talk('greeting'), small('colors'), phrases('g-this-is')]),
     unit('a2', 'Sanaymiz', 'Sonlar va yana ranglar', 1,
       [small('numbers'), phrases('g-how-many'), small('more')]),
-    unit('a3', 'Atrofimdagi narsalar', 'Shakllar va buyumlar', 2,
-      [small('shapes'), phrases('g-what-colour'), small('things'), story('school-day')]),
+    unit('a3', 'Atrofimdagi narsalar', 'Shakllar, buyumlar va o‘yinchoqlar', 2,
+      [small('shapes'), phrases('g-what-colour'), small('things'), story('school-day'), small('toys')]),
     unit('a4', 'Oilam va men', 'Yaqinlarimiz va tana a’zolari', 3,
       [small('family'), talk('family'), phrases('g-he-she'), small('body'), phrases('g-i-have')]),
     unit('a5', 'Kiyinamiz', 'Kiyimlar va kayfiyat', 4,
@@ -109,14 +109,18 @@ export const curriculum: Record<AgeGroup, Unit[]> = {
       [small('insects'), story('rabbit-turtle'), small('sea')]),
     unit('a10', 'Uyimiz va bog‘', 'Uydagi narsalar qayerda turadi?', 4,
       [small('home'), phrases('g-where'), talk('toy'), small('nature'), story('park')]),
+    unit('a101', 'Xonalarimiz', 'Uy jihozlari va hammom', 1,
+      [small('furniture'), small('bathroom')]),
     unit('a11', 'Bugun nima qilamiz?', 'Ob-havo va harakatlar', 0,
       [small('weather'), story('rainy-day'), small('actions'), phrases('g-i-can')]),
   ],
   '9-12': [
     unit('b01', 'Ilk so‘zlar', 'Salomlashish, sonlar va ranglar', 2,
-      [full('greetings'), full('colors'), full('numbers'), story('new-friend'), phrases('g-how-many'), full('more')]),
+      [full('greetings'), full('colors'), full('numbers'), phrases('g-name-age'), story('new-friend'), phrases('g-how-many'), full('more')]),
     unit('b02', 'Uy va oila', 'Yaqinlarimiz va uyimiz', 0,
       [full('family'), phrases('g-i-have'), full('home'), phrases('g-my-your'), full('clothes'), story('wind-sun')]),
+    unit('b03', 'Xonalarimiz', 'O‘yinchoqlar, uy jihozlari va hammom', 4,
+      [full('toys'), full('furniture'), full('bathroom')]),
     unit('b1', 'Maktab hayoti', 'O‘quv buyumlari, fanlar va do‘stlar', 3,
       [full('school'), phrases('g-to-be'), full('subjects'), talk('school'), full('feelings'), phrases('g-this-these'), story('school-garden')]),
     unit('b2', 'Kun va hafta', 'Vaqtni aytamiz, odatlarni gapiramiz', 1,
@@ -165,17 +169,29 @@ export function nextNode(group: AgeGroup, start: string | undefined, done: Done,
   return nodes.slice(indexOfStart(group, start)).find(open) ?? nodes.find(open);
 }
 
+const isExtra = (node: Node) => node.kind === 'story' || node.kind === 'talk';
+
+/** Whether the lesson before this one is done. A topic added earlier in the path must not close the place a learner has already reached. */
+function follows(nodes: Node[], index: number, done: Done) {
+  const before = nodes.slice(0, Math.max(0, index)).findLast((node) => !isExtra(node));
+  return !!before && isNodeDone(before, done);
+}
+
 /** The lessons open one after another: the finished ones, the next one, and everything before the learner's own start. */
 export function isOpen(group: AgeGroup, start: string | undefined, done: Done, id: string) {
   const nodes = pathNodes(group);
   const index = nodes.findIndex((node) => node.id === id);
-  return index < indexOfStart(group, start) || isNodeDone(nodes[index], done) || nextNode(group, start, done)?.id === id;
+  if (index < indexOfStart(group, start) || isNodeDone(nodes[index], done) || nextNode(group, start, done)?.id === id) return true;
+  // Stories and talks on the way are part of the path, so they have to be done as well.
+  const last = nodes.slice(0, Math.max(0, index)).findLastIndex((node) => !isExtra(node));
+  return follows(nodes, index, done) && nodes.slice(last + 1, index).every((node) => isNodeDone(node, done));
 }
 
-/** Whether every lesson before this story or talk is done, from the learner's own start on: then its words are known. */
+/** Whether the path has reached this story or talk: then its words are known. */
 export function isReached(group: AgeGroup, start: string | undefined, done: Done, id: string) {
   const nodes = pathNodes(group);
-  return nodes.slice(indexOfStart(group, start), nodes.findIndex((node) => node.id === id)).every((node) => node.kind === 'story' || node.kind === 'talk' || isNodeDone(node, done));
+  const index = nodes.findIndex((node) => node.id === id);
+  return follows(nodes, index, done) || nodes.slice(indexOfStart(group, start), index).every((node) => isExtra(node) || isNodeDone(node, done));
 }
 
 type Done = { progress: Record<string, number>; stats: { stories: Record<string, boolean>; dialogues: Record<string, boolean> } };

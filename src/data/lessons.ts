@@ -471,6 +471,45 @@ export const lessons: Lesson[] = [
       { english: 'Suburb', uzbek: 'Shahar cheti', color: '#5B8DB8', definition: 'A place with houses outside the centre of a city.' },
     ],
   },
+  {
+    id: 'toys', title: 'O‘yinchoqlar', color: '#FFE9C9',
+    words: [
+      { english: 'Kite', uzbek: 'Varrak', color: '#E9B04A' },
+      { english: 'Toy train', uzbek: 'O‘yinchoq poyezd', color: '#E9B04A' },
+      { english: 'Rubber duck', uzbek: 'Rezina o‘rdakcha', color: '#E9B04A' },
+      { english: 'Bubbles', uzbek: 'Sovun pufakchalari', color: '#E9B04A' },
+      { english: 'Toy box', uzbek: 'O‘yinchoqlar qutisi', color: '#E9B04A' },
+      { english: 'Soft toy', uzbek: 'Yumshoq o‘yinchoq', color: '#E9B04A' },
+      { english: 'Toy mouse', uzbek: 'O‘yinchoq sichqon', color: '#E9B04A' },
+      { english: 'Puzzle cube', uzbek: 'Boshqotirma kubik', color: '#E9B04A' },
+    ],
+  },
+  {
+    id: 'furniture', title: 'Uy jihozlari', color: '#E3F1E2',
+    words: [
+      { english: 'Rug', uzbek: 'Gilamcha', color: '#8DB792' },
+      { english: 'Desk', uzbek: 'Yozuv stoli', color: '#8DB792' },
+      { english: 'Picture', uzbek: 'Rasm', color: '#8DB792' },
+      { english: 'Fridge', uzbek: 'Muzlatkich', color: '#8DB792' },
+      { english: 'Armchair', uzbek: 'Kreslo', color: '#8DB792' },
+      { english: 'Curtains', uzbek: 'Pardalar', color: '#8DB792' },
+      { english: 'Cupboard', uzbek: 'Shkaf', color: '#8DB792' },
+      { english: 'Bookshelf', uzbek: 'Kitob javoni', color: '#8DB792' },
+    ],
+  },
+  {
+    id: 'bathroom', title: 'Hammom va tozalik', color: '#DDF1F5',
+    words: [
+      { english: 'Bath', uzbek: 'Vanna', color: '#7FBCCB' },
+      { english: 'Water', uzbek: 'Suv', color: '#7FBCCB' },
+      { english: 'Towel', uzbek: 'Sochiq', color: '#7FBCCB' },
+      { english: 'Brush', uzbek: 'Cho‘tka', color: '#7FBCCB' },
+      { english: 'Bathroom', uzbek: 'Hammom', color: '#7FBCCB' },
+      { english: 'Sink', uzbek: 'Rakovina', color: '#7FBCCB' },
+      { english: 'Shampoo', uzbek: 'Shampun', color: '#7FBCCB' },
+      { english: 'Sponge', uzbek: 'Gubka', color: '#7FBCCB' },
+    ],
+  },
 ];
 
 export function getLesson(id: string | string[] | undefined) {

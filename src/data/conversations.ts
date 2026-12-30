@@ -487,7 +487,7 @@ export const stories: Story[] = [
     ],
     questions: [
       { prompt: 'Yozda chigirtka nima qildi?', choices: ['Kuyladi va raqsga tushdi', 'Ovqat tashidi', 'Uy qurdi'], answer: 'Kuyladi va raqsga tushdi' },
-      { prompt: 'Qishda chigirtkaga nima yetmadi?', choices: ['Ovqat', 'Suv', 'Do‘stlar'], answer: 'Ovqat' },
+      { prompt: 'Qishda chigirtkaga nima yetmadi?', choices: ['Ovqat', 'Toza suv', 'Do‘stlar'], answer: 'Ovqat' },
       { prompt: 'Chumoli nima qildi?', choices: ['Unga non berdi', 'Eshikni yopdi', 'Uxlab qoldi'], answer: 'Unga non berdi' },
     ],
   },
