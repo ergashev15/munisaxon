@@ -88,8 +88,8 @@
     "owner": "sureyya_erat",
     "extra": {
       "news": {
-        "uz": ["Maxfiylik siyosati yangilandi"],
-        "ru": ["Обновлена политика конфиденциальности"]
+        "uz": ["Darslarga yangi mashqlar qo‘shildi: yozish, gap tuzish va eshitish", "Maxfiylik siyosati yangilandi"],
+        "ru": ["В уроках новые упражнения: писать, составлять предложения и слушать", "Обновлена политика конфиденциальности"]
       },
       "updates": {
         "assetPatternsToBeBundled": [

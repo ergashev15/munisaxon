@@ -9,10 +9,10 @@ export const hardness: {
   /** Of every four sentences, so many are only heard. */ heard: number;
   /** Stars more for a new lesson, story or talk. */ stars: number;
 }[] = [
-  { spell: 0, letters: 0, words: 0, heard: 0, stars: 0 },
-  { spell: 2, letters: 0, words: 0, heard: 0, stars: 0 },
-  { spell: 4, letters: 0, words: 0, heard: 2, stars: 2 },
-  { spell: 5, letters: 1, words: 1, heard: 3, stars: 4 },
+  { spell: 2, letters: 0, words: 1, heard: 0, stars: 0 },
+  { spell: 3, letters: 1, words: 1, heard: 1, stars: 0 },
+  { spell: 4, letters: 1, words: 1, heard: 2, stars: 2 },
+  { spell: 5, letters: 2, words: 2, heard: 3, stars: 4 },
   { spell: 6, letters: 2, words: 2, heard: 3, stars: 6 },
 ];
 

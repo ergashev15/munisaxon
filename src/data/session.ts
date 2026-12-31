@@ -155,7 +155,7 @@ function wordSteps(cards: Card[], style: Style, stage: number): Step[] {
       pairStep(cards),
       ...run(['nameIt', 'listenWord'], shuffle(cards), 3),
       // The first words to write are short.
-      ...run(['spell'], shuffle(cards).filter(({ word }) => /^[a-z]{2,6}$/i.test(word.english)).slice(0, spell), 3),
+      ...run(['spell', 'listenSpell'], shuffle(cards).filter(({ word }) => /^[a-z]{2,6}$/i.test(word.english)).slice(0, spell), 3),
     ];
   }
   const [first, second] = [cards.slice(0, 4), cards.slice(4)];
@@ -164,6 +164,8 @@ function wordSteps(cards: Card[], style: Style, stage: number): Step[] {
     ...first.map(intro), ...run(early, shuffle(first), 4),
     ...second.map(intro), ...run(late, shuffle(second), 4),
     pairStep(shuffle(cards).slice(0, 5)),
+    // Heard once more, among more words than before.
+    ...run(['listenWord'], shuffle(cards).slice(0, 2), 5),
     ...run(['spell', 'listenSpell'], shuffle(cards).slice(0, spell), 4),
   ];
 }
@@ -195,7 +197,22 @@ function fillPhrase(key: string, phrase: Phrase): Step {
   };
 }
 
+/** Topic words that this lesson of the path comes before: they are not laid among the pieces of a sentence. */
+function notYet(id: string) {
+  const at = pathNodes.findIndex((node) => node.id === id);
+  const later = new Set<string>();
+  const taught = new Set<string>();
+  pathNodes.forEach((node, index) => {
+    if (node.kind !== 'words') return;
+    const [lessonId, part] = node.id.split('~');
+    const { words } = getLesson(lessonId)!;
+    for (const word of part ? words.slice((Number(part) - 1) * 4, Number(part) * 4) : words) (index < at ? taught : later).add(plain(word.english));
+  });
+  return (word: string) => later.has(plain(word)) && !taught.has(plain(word));
+}
+
 function phraseSteps(id: string, stage: number): Step[] {
+  const early = notYet(id);
   const lesson = getPhraseLesson(id)!;
   const keyed = lesson.items.map((phrase, index) => ({ phrase, key: `${id}:${index}` }));
   const meaning = ({ phrase, key }: typeof keyed[number]): Step => ({
@@ -213,7 +230,7 @@ function phraseSteps(id: string, stage: number): Step[] {
     { kind: 'tip', title: t(lesson.title), pattern: t(lesson.pattern), text: t(lesson.tip), examples: lesson.items.slice(0, lesson.items[0].scenes ? 3 : 2) },
     ...(lesson.items.every((item) => item.scenes) ? shuffle(keyed).map(seen) : shuffle(keyed).slice(0, 3).map(meaning)),
     ...shuffle(keyed).map(({ phrase, key }) => fillPhrase(key, phrase)),
-    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, isHeard(stage, index), stage)),
+    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, { ...phrase, wrong: phrase.wrong.filter((word) => !early(word)) }, isHeard(stage, index), stage)),
   ];
 }
 
@@ -315,10 +332,10 @@ const letterOption = (letter: string) => ({ id: letter, label: `${letter}${lette
 /** Three letters at a time: see and hear them, find them by ear, then by their word and by their small form. */
 function letterSteps(group: Letter[]): Step[] {
   const rest = (letter: string) => shuffle(alphabet).map((item) => item.letter).filter((other) => other !== letter);
-  const hear = ({ letter, word, uzbek }: Letter): Step => ({
+  const hear = ({ letter, word, uzbek }: Letter, wrong = 2): Step => ({
     kind: 'choice', layout: 'letter', key: `letter:${letter}`, title: t('Harfni eshit va top'), say: letter, answer: letter,
     solution: `${letter}${letter.toLowerCase()}: ${word}, ${t(uzbek)}`, prompt: { text: letter, say: letter, hideText: true },
-    options: shuffle([letter, ...rest(letter).filter((other) => !soundsLike(letter, other)).slice(0, 2)]).map(letterOption),
+    options: shuffle([letter, ...rest(letter).filter((other) => !soundsLike(letter, other)).slice(0, wrong)]).map(letterOption),
   });
   const starts = ({ letter, word, uzbek, imageKey }: Letter): Step => ({
     kind: 'choice', layout: 'letter', key: `letter:${letter}`, title: t('Qaysi harfdan boshlanadi?'), say: word, answer: letter,
@@ -333,10 +350,12 @@ function letterSteps(group: Letter[]): Step[] {
   const intro = (letter: Letter): Step => ({ kind: 'letter', letter });
   const [first, second] = [group.slice(0, 3), group.slice(3)];
   return [
-    ...first.map(intro), ...shuffle(first).map(hear), ...second.map(intro), ...shuffle(second).map(hear),
+    ...first.map(intro), ...shuffle(first).map((item) => hear(item)), ...second.map(intro), ...shuffle(second).map((item) => hear(item)),
     // X stands at the end of its word, and two words have no picture in the lessons.
     ...shuffle(group.filter(({ letter, imageKey }) => imageKey && letter !== 'X')).slice(0, 3).map(starts),
     ...shuffle(group).slice(0, 4).map(small),
+    // At the end by ear alone, among six.
+    ...shuffle(group).slice(0, 2).map((item) => hear(item, 5)),
   ];
 }
 
@@ -365,7 +384,7 @@ export function levelQuestions(): Step[] {
       return buildPhrase(key, phrase, unit.stage > 1, 4);
     }
     const short = cards.filter(({ word }) => (kind === 'listenWord' ? !hasSpace(word.english) : /^[a-z]{3,8}$/i.test(word.english)));
-    return wordStep(kind, one(short), 5, 3);
+    return wordStep(kind, one(short), 5, 2);
   });
 }
 
@@ -473,7 +492,7 @@ type Memory = { progress: Record<string, number>; difficult: string[]; schedule:
 
 const reviewOrder: WordExercise[][] = [
   ['picture', 'nameIt', 'listenPicture', 'toEnglish'],
-  ['nameIt', 'listenPicture', 'toEnglish', 'listenWord'],
+  ['nameIt', 'listenPicture', 'spell', 'listenWord'],
   ['toEnglish', 'spell', 'listenWord', 'nameIt'],
   ['spell', 'toEnglish', 'listenSpell', 'toUzbek'],
   ['listenSpell', 'toEnglish', 'spell'],

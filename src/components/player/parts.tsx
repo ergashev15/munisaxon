@@ -53,12 +53,14 @@ export function PromptView({ prompt, children }: { prompt: Prompt; children?: Re
 
   if (lines) return <Lines lines={lines} compact />;
   if (imageKey) {
-    const size = Math.min(short ? 140 : 190, width * 0.5);
-    return <View style={{ alignItems: 'center', gap: 8 }}>
-      <View style={{ backgroundColor: theme.card, borderRadius: 26, borderWidth: 2, borderColor: theme.line, padding: 14, overflow: 'hidden' }}>
+    // On the smallest phones the word stands beside its picture, so that the letters below stay on the screen.
+    const beside = height < 620 && !!text;
+    const size = beside ? 84 : Math.min(short ? 140 : 190, width * 0.5);
+    return <View style={{ flexDirection: beside ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: beside ? 14 : 8 }}>
+      <View style={{ backgroundColor: theme.card, borderRadius: 26, borderWidth: 2, borderColor: theme.line, padding: beside ? 8 : 14, overflow: 'hidden' }}>
         <WordPicture imageKey={imageKey} size={size} />
       </View>
-      {text && <Text style={{ fontSize: 26, fontWeight: '900' }}>{text}</Text>}
+      {text && <Text style={{ flexShrink: 1, fontSize: 26, fontWeight: '900' }}>{text}</Text>}
     </View>;
   }
   if (hideText && say) {

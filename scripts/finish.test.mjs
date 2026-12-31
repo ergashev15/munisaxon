@@ -408,6 +408,21 @@ test('every word or sentence can be put together from the pieces that are given'
   }
 });
 
+test('the pieces that do not belong are never words of a later lesson', () => {
+  const met = new Set();
+  const wordsOf = (node) => { const [id, part] = node.id.split('~'); const { words } = getLesson(id); return (part ? words.slice((part - 1) * 4, part * 4) : words).map((word) => plain(word.english)); };
+  const all = new Set(pathNodes.filter((node) => node.kind === 'words').flatMap(wordsOf));
+  let extra = 0;
+  for (const node of pathNodes) {
+    if (node.kind === 'words') wordsOf(node).forEach((word) => met.add(word));
+    for (const step of buildSession(node.id, 0, { progress: {}, difficult: [], schedule: {} }).steps) if (step.kind === 'build' && step.joiner) {
+      const needed = plain(step.solution).split(' ');
+      for (const tile of step.tiles.map(plain)) if (!needed.includes(tile)) { extra++; assert.ok(!all.has(tile) || met.has(tile), `${node.id}: ${tile}`); }
+    }
+  }
+  assert.ok(extra > 200);
+});
+
 test('games use only words from finished lessons', () => {
   const words = getLesson('colors').words.concat(getLesson('greetings').words);
   const memory = { progress: { colors: 8, greetings: 8 }, difficult: [], schedule: {} };
