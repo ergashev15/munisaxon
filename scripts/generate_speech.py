@@ -37,6 +37,8 @@ def collect():
         fields = 'english|en|say|definition' + ('|answer' if name == 'games.ts' else '')
         texts += re.findall(rf"\b(?:{fields}): '([^']+)'", source)
     texts += re.findall(r"\bask: '([^']+)'", (DATA / 'cat-home.ts').read_text())
+    # What hurts at the doctor's.
+    texts += re.findall(r": \['(I have [^']+)', '", (DATA / 'cat-home.ts').read_text())
     # The names of the letters and their words.
     texts += re.findall(r"\b(?:letter|word): '([^']+)'", (DATA / 'alphabet.ts').read_text())
     return list(dict.fromkeys(texts))

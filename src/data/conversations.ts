@@ -18,8 +18,8 @@ export const conversations: Conversation[] = [
     prompt: 'Mimi qanday javob beradi?',
     choices: [
       { english: 'I am happy, thanks!', uzbek: 'Men xursandman, rahmat!' },
-      { english: 'This is a red ball.', uzbek: 'Bu qizil to‘p.' },
-      { english: 'I have a book.', uzbek: 'Menda kitob bor.' },
+      { english: 'What is your name?', uzbek: 'Isming nima?' },
+      { english: 'How old are you?', uzbek: 'Yoshing nechada?' },
     ], answer: 'I am happy, thanks!',
   },
   {
@@ -31,8 +31,8 @@ export const conversations: Conversation[] = [
     prompt: 'Mushukcha qaysi gapni ayta oladi?',
     choices: [
       { english: 'I like red apples.', uzbek: 'Men qizil olmalarni yoqtiraman.' },
-      { english: 'The bus is big.', uzbek: 'Avtobus katta.' },
-      { english: 'It is rainy today.', uzbek: 'Bugun yomg‘ir yog‘moqda.' },
+      { english: 'My ball is red.', uzbek: 'Mening to‘pim qizil.' },
+      { english: 'My cat is black.', uzbek: 'Mening mushugim qora.' },
     ], answer: 'I like red apples.',
   },
   {
@@ -113,7 +113,7 @@ export const conversations: Conversation[] = [
     choices: [
       { english: 'That sounds great! What time shall we meet?', uzbek: 'Zo‘r-ku! Soat nechada uchrashamiz?' },
       { english: 'Sorry, I can’t. I am busy.', uzbek: 'Uzr, borolmayman. Bandman.' },
-      { english: 'The museum was built long ago.', uzbek: 'Muzey ancha oldin qurilgan.' },
+      { english: 'The dog is in the garden.', uzbek: 'It bog‘da.' },
     ], answer: 'That sounds great! What time shall we meet?',
   },
   {
@@ -195,7 +195,7 @@ export const conversations: Conversation[] = [
     choices: [
       { english: 'Of course! Bring your sports shoes.', uzbek: 'Albatta! Sport poyabzalingni olib kel.' },
       { english: 'My brother is ten.', uzbek: 'Ukam o‘n yoshda.' },
-      { english: 'It was cold yesterday.', uzbek: 'Kecha sovuq edi.' },
+      { english: 'The ball is under the bed.', uzbek: 'To‘p karavot tagida.' },
     ], answer: 'Of course! Bring your sports shoes.',
   },
 ];

@@ -23,6 +23,7 @@ needed += [text for group in re.findall(r"choices: \['(.+?)'\], answer", talks) 
 needed += re.findall(r"label: '([^']+)', icon", read('app/_layout.tsx'))
 needed += re.findall(r"'([^']+)'", re.search(r"const praise = \[(.+?)\]", read('components/player/index.tsx')).group(1))
 needed += re.findall(r"\b(?:title|asked): '([^']+)'", read('data/cat-home.ts'))
+needed += re.findall(r": \['I have [^']+', '([^']+)'\]", read('data/cat-home.ts'))
 needed += re.findall(r"\bown: '([^']+)'", read('data/house.ts'))
 for path in [*SRC.rglob('*.tsx'), *SRC.rglob('*.ts')]:
     needed += re.findall(r"\bt\('([^']+)'", path.read_text())
@@ -50,7 +51,7 @@ problems += [f'unknown game word: {a}:{b}' for a, b in re.findall(r"lessonId: '(
 audio = set(re.findall(r"^  '([^']+)': require", read('data/speech-audio.ts'), re.M))
 for source in (lessons, phrases, sentences, talks, games, house):
     problems += [f'no recording: {text}' for text in re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source) if text not in audio]
-problems += [f'no recording: {text}' for text in re.findall(r"\bask: '([^']+)'", read('data/cat-home.ts')) if text not in audio]
+problems += [f'no recording: {text}' for text in re.findall(r"(?:\bask: |: \[)'([A-Z][^']+)'", read('data/cat-home.ts')) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\b(?:letter|word): '([^']+)'", alphabet) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\banswer: '([^']+)'", games) if text not in audio]
 

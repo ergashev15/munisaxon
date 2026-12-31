@@ -78,3 +78,10 @@ Vercel ayarları: `MAIL_USER`, `MAIL_APP_PASSWORD` (Gmail uygulama şifresi), `C
 - Yazı tipi Nunito: SIL Open Font License.
 - Telaffuzlar: Kokoro-82M, Apache License 2.0. macOS `say` sesleri mağaza uygulamasında kullanılamaz.
 - Resimler ve kedi: ticari kullanıma izin veren bir yapay zekâ aracıyla üretildi.
+
+## Android'de zorunlu güncelleme
+
+- `public/version.json` içindeki `android` sayısı, uygulamanın çalışması için gereken en düşük `versionCode`.
+- Telefondaki sürüm bundan küçükse "Yangilash / Обновить" ekranı çıkar ve doğrudan Play'i açar. Açık ders önce biter; internet yoksa kimse durdurulmaz.
+- Sayı ancak yeni sürüm Play'de **gerçekten indirilebilir** olunca yükseltilir, sonra site yayınlanır. Erken yükseltilirse çocuk ekranda kalır.
+- 2.0.0'da bu ekran yok; 2.1.0'dan (versionCode 2) sonraki sürümler için çalışır.

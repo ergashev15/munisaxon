@@ -4,7 +4,7 @@ import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } f
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Draggable } from '@/components/draggable';
 import { GrownKitten, Kitten, KittenClip, KittenScene, SadKitten, type Clip } from '@/components/kitten';
-import { speak } from '@/components/speak';
+import { playEffect, speak } from '@/components/speak';
 import { cares, catStage, illFilm, isCaredFor, isNamed, knownCares, lineOf, nextCare, thing, wallOf } from '@/data/cat-home';
 import { boxOf, depth, fit, HOME, KITTEN_KEY, placedIn, placeOf, restOf, settle, zOf, type Act, type Piece, type Room } from '@/data/house';
 import type { Done } from '@/data/curriculum';
@@ -30,6 +30,7 @@ const BUSY = 3800;
 
 const films: Partial<Record<Act, number>> = {
   eat: cares[0].action, wash: cares[1].action, play: cares[2].action,
+  cook: require('../../assets/images/cat/cook.webp') as number, dine: require('../../assets/images/cat/dinner.webp') as number, brush: require('../../assets/images/cat/brush_teeth.webp') as number,
   love: require('../../assets/images/cat/pet_affection.webp') as number, enjoy: require('../../assets/images/cat/satisfied.webp') as number,
 };
 const moods: Partial<Record<Act, 'star' | 'reading' | 'listening' | 'cheer'>> = { look: 'star', read: 'reading', listen: 'listening', light: 'cheer' };
@@ -40,11 +41,11 @@ const swing: CSSAnimationKeyframes = { '0%': { transform: [{ rotate: '0deg' }] }
 const backOf = (room: Room, home: Parameters<typeof wallOf>[0], night: boolean) => { const { image, night: dark } = room.id === 'living' ? wallOf(home) : room; return night ? dark : image; };
 
 /** What was touched last; the kitten says it in the bubble of the room. */
-export type Said = { key: string; english?: string; own: string; sentence: string; translation: string };
+export type Said = { key: string; english?: string; own: string; sentence: string; translation: string; /** The recordings of the line, when it is put together from words. */ spoken?: string[] };
 
 /** A whole room. Touching a thing says its name, and the kitten walks to it and does something with it. `from` is the side the kitten comes in from. While it is being furnished, a touch only says the name; the row below puts things in and away. */
 export function RoomScene({ room, width, height, from, onSay, furnishing }: { room: Room; width: number; height: number; from: 1 | -1; onSay: (said: Said | null) => void; furnishing: boolean }) {
-  const { progress, stats, dragThing } = useProgress();
+  const { progress, stats, sounds, dragThing } = useProgress();
   const { home } = stats;
   const met = metWords(progress, stats.reviewSchedule);
   const done = { progress, stats };
@@ -95,10 +96,32 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
   steps.current = { go, idle, bed };
   const rest = () => { setAct(null); onSay(null); steps.current.go(steps.current.bed, () => steps.current.idle()); };
   useEffect(() => { later(() => steps.current.go(steps.current.bed, () => steps.current.idle()), 60); return stop; }, []);
-    useEffect(() => { if (furnishing) { stop(); setAct(null); setClip(null); setPace(0); setSpot(steps.current.bed); setTurned([]); } }, [furnishing]);
+    useEffect(() => { if (furnishing) { stop(); wanted.current = null; setAct(null); setClip(null); setPace(0); setSpot(steps.current.bed); setTurned([]); } }, [furnishing]);
 
   const isEmpty = (piece: Piece) => !!piece.empty && !!piece.care && !isCaredFor(home, piece.care);
+  /** The thing the kitten asked for; the learner finds it in the room. */
+  const wanted = useRef<string | null>(null);
+  const ask = (piece: Piece, hint = false) => {
+    const { english, own } = nameOf(piece, done);
+    wanted.current = piece.key;
+    onSay({ key: piece.key, own: t('Menga topib ber!'), sentence: `${english}, please!`, translation: hint ? own : '', spoken: [english!, 'Please'] });
+    speak([english!, 'Please']);
+  };
   const touch = (piece: Piece) => {
+    if (wanted.current) {
+      const right = piece.key === wanted.current;
+      if (sounds) playEffect(right ? 'correct' : 'wrong');
+      const sought = here.find((item) => item.key === wanted.current);
+      setTouched({ key: piece.key, count: touched.count + 1 });
+      // After a wrong one the kitten asks again, now with the meaning.
+      if (!right && sought) { stop(); later(() => ask(sought, true), 500); return; }
+      wanted.current = null;
+      stop();
+      onSay({ key: piece.key, ...nameOf(piece, done), sentence: 'Thanks!', translation: t('Rahmat'), spoken: ['Thanks'] });
+      later(() => speak('Thanks'), 500);
+      go(piece.layer === 'floor' && !piece.up && piece.at ? piece.at : spot, () => { setAct('enjoy'); later(rest, 2700); });
+      return;
+    }
     const name = nameOf(piece, done);
     const back = !!piece.turn && turned.includes(piece.key);
     const line = isEmpty(piece) ? piece.empty! : back ? piece.turn! : lineOf(piece, done);
@@ -111,7 +134,8 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
     if (piece.turn) setTurned(back ? turned.filter((key) => key !== piece.key) : [...turned, piece.key]);
     // Closing a thing or finding the bowls empty is no reason to eat or wash.
     if (back || isEmpty(piece)) { later(rest, BUSY); return; }
-    const act = () => { setAct(piece.act); later(piece.act === 'sleep' ? () => stretch(rest) : rest, BUSY); };
+    const does = ('act' in line && line.act) || piece.act;
+    const act = () => { setAct(does); later(piece.act === 'sleep' ? () => stretch(rest) : rest, BUSY); };
     if (piece.up && piece.at) go([piece.at[0], piece.y + 0.03], () => jump(piece.at!, act));
     else go(piece.at ?? spot, act);
   };
@@ -120,7 +144,16 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
     setClip(null);
     onSay(null);
     petted.current += 1;
-    if (petted.current % 2 === 0) { setAct(null); speak(met['actions:Jump'] ? 'Jump' : 'Thanks'); jump(spot, rest); return; }
+    wanted.current = null;
+    // Every third time it wants a thing of the room brought to its notice.
+    const things = here.filter((piece) => !piece.care && !piece.prize && nameOf(piece, done).english);
+    if (petted.current % 3 === 0 && things.length > 1) {
+      setAct(null);
+      const others = things.filter((piece) => piece.key !== touched.key);
+      ask(others[Math.floor(Math.random() * others.length)]);
+      return;
+    }
+    if (petted.current % 3 === 2) { setAct(null); speak(met['actions:Jump'] ? 'Jump' : 'Thanks'); jump(spot, rest); return; }
     setAct('pet');
     speak('Thanks');
     later(rest, 2700);
@@ -128,7 +161,7 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
 
   /** The kitten stands where it was put down; let go over a thing, it goes to that thing. */
   const [lifted, setLifted] = useState(false);
-  const lift = () => { stop(); setClip(null); setAct(null); onSay(null); setLifted(true); };
+  const lift = () => { stop(); wanted.current = null; setClip(null); setAct(null); onSay(null); setLifted(true); };
   const putKitten = (dx: number, dy: number) => {
     setLifted(false);
     const [x, y] = [spot[0] + dx / width, spot[1] + dy / height];

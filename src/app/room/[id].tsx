@@ -81,13 +81,13 @@ export default function RoomScreen() {
             {!short && <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 15, lineHeight: 21, fontWeight: '800', color: theme.brand }}>Shop</Text>}
           </Push>
         </View>
-        {furnishing ? null : said ? <Push onPress={() => speak(said.english ? [said.english, said.sentence] : said.sentence)} accessibilityLiveRegion="polite" accessibilityLabel={`${said.english ?? said.own}. ${said.sentence}`} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
+        {furnishing ? null : said ? <Push onPress={() => speak(said.spoken ?? (said.english ? [said.english, said.sentence] : said.sentence))} accessibilityLiveRegion="polite" accessibilityLabel={`${said.english ?? said.own}. ${said.sentence}`} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 }}>
           <Icon name="speaker" size={26} color={theme.brand} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ ...ui.type.card, fontWeight: '900' }}>{said.english ?? said.own}{said.english && <Text style={{ color: theme.muted, fontWeight: '700' }}> - {said.own}</Text>}</Text>
             <Text style={{ ...ui.type.body, fontWeight: '800' }}>{said.sentence}</Text>
-            <Text style={{ ...ui.type.label, color: theme.muted }}>{said.translation}</Text>
+            {!!said.translation && <Text style={{ ...ui.type.label, color: theme.muted }}>{said.translation}</Text>}
           </View>
         </Push> : empty && <View style={{ backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, padding: 14, gap: 10 }}>
           <Both center english="My room is empty." own={t('Xonam bo‘m-bo‘sh.')} />

@@ -2,7 +2,7 @@ import type { CareId } from './cat-home';
 
 export type RoomId = 'living' | 'kitchen' | 'bedroom' | 'bathroom' | 'study' | 'garden';
 /** What the kitten does when a thing is touched. */
-export type Act = 'look' | 'sleep' | 'eat' | 'wash' | 'play' | 'read' | 'listen' | 'love' | 'enjoy' | 'light';
+export type Act = 'look' | 'sleep' | 'eat' | 'wash' | 'play' | 'read' | 'listen' | 'love' | 'enjoy' | 'light' | 'cook' | 'dine' | 'brush';
 
 /**
  * One thing in one room. All numbers are parts of the room, never pixels: `x`, `w` and the horizontal part of `at` of its width,
@@ -15,7 +15,7 @@ export type Piece = {
   /** What the kitten says about it, only with words the learner has met by then; every line has a recording. */
   say: string; uz: string;
   /** A richer line, once this lesson is done. */
-  later?: { after: string; say: string; uz: string };
+  later?: { after: string; say: string; uz: string; /** What the kitten does from then on. */ act?: Act };
   ratio: number; x: number; y: number; w: number;
   layer: 'wall' | 'rug' | 'floor';
   /** A thing that stands on another one: `y` is then the part of that one's height, from its top. Without it, the thing stands on the floor. */
@@ -82,9 +82,9 @@ export const rooms: Room[] = [
   ] },
   { id: 'kitchen', english: 'Kitchen', own: 'Oshxona', image: require('../../assets/images/house/room_kitchen.jpg') as number, night: require('../../assets/images/house/room_kitchen_night.jpg') as number, care: 'food', named: 'home', pieces: [
     { key: 'things:Clock', image: require('../../assets/images/house/clock.png') as number, say: 'This is my clock.', uz: 'Bu mening soatim.', later: { after: 'g-time', say: 'What time is it?', uz: 'Soat necha bo‘ldi?' }, ratio: 0.986, x: 0.88, y: 0.225, w: 0.15, layer: 'wall', act: 'look' },
-    { key: 'furniture:Fridge', image: require('../../assets/images/house/fridge.png') as number, say: 'Open the fridge.', uz: 'Muzlatkichni och.', ratio: 0.472, x: 0.86, y: 0.6, w: 0.27, layer: 'floor', turn: { image: require('../../assets/images/house/fridge_open.png') as number, box: [-0.477, -0.023, 1.484, 1.023], say: 'Close the fridge.', uz: 'Muzlatkichni yop.' }, act: 'look', at: [0.8, 0.7] },
+    { key: 'furniture:Fridge', image: require('../../assets/images/house/fridge.png') as number, say: 'Open the fridge.', uz: 'Muzlatkichni och.', ratio: 0.472, x: 0.86, y: 0.6, w: 0.27, layer: 'floor', turn: { image: require('../../assets/images/house/fridge_open.png') as number, box: [-0.477, -0.023, 1.484, 1.023], say: 'Close the fridge.', uz: 'Muzlatkichni yop.' }, act: 'cook', at: [0.8, 0.7] },
     { key: 'school:Chair', image: require('../../assets/images/house/chair.png') as number, say: 'This is my chair.', uz: 'Bu mening stulim.', ratio: 0.65, x: 0.57, y: 0.74, w: 0.23, layer: 'floor', up: true, act: 'enjoy', at: [0.545, 0.69] },
-    { key: 'home:Table', image: require('../../assets/images/house/table.png') as number, say: 'The table is big.', uz: 'Stol katta.', later: { after: 'say-actions', say: 'Dinner is on the table!', uz: 'Kechki ovqat stolda!' }, ratio: 1.192, x: 0.28, y: 0.82, w: 0.48, layer: 'floor', act: 'eat', at: [0.52, 0.89] },
+    { key: 'home:Table', image: require('../../assets/images/house/table.png') as number, say: 'The table is big.', uz: 'Stol katta.', later: { after: 'say-actions', say: 'Dinner is on the table!', uz: 'Kechki ovqat stolda!', act: 'dine' }, ratio: 1.192, x: 0.28, y: 0.82, w: 0.48, layer: 'floor', act: 'eat', at: [0.52, 0.89] },
     { key: 'food:Cake', image: require('../../assets/images/house/cake.png') as number, say: 'I like cake.', uz: 'Men tortni yaxshi ko‘raman.', ratio: 0.947, x: 0.2, y: 0.22, w: 0.15, layer: 'floor', on: 'home:Table', act: 'eat', at: [0.52, 0.89] },
     { key: 'things:Apple', image: require('../../assets/images/house/apple.png') as number, say: 'I like this apple.', uz: 'Menga bu olma yoqadi.', ratio: 0.897, x: 0.38, y: 0.2, w: 0.1, layer: 'floor', on: 'home:Table', act: 'eat', at: [0.52, 0.89] },
     { key: 'care:food', image: require('../../assets/images/house/feeding.png') as number, say: 'I am happy, thanks!', uz: 'Men xursandman, rahmat!', ratio: 2.13, x: 0.83, y: 0.81, w: 0.31, layer: 'floor', care: 'food', inFilm: true, empty: { image: require('../../assets/images/house/feeding_empty.png') as number, say: 'Apple, please!', uz: 'Olma ber, iltimos!' }, act: 'eat', at: [0.79, 0.82] },
@@ -105,7 +105,7 @@ export const rooms: Room[] = [
   ] },
   { id: 'bathroom', english: 'Bathroom', own: 'Vannaxona', image: require('../../assets/images/house/room_bathroom.jpg') as number, night: require('../../assets/images/house/room_bathroom_night.jpg') as number, care: 'wash', named: 'bathroom', pieces: [
     { key: 'bathroom:Bath', image: require('../../assets/images/house/bath.png') as number, say: 'Hello, water!', uz: 'Salom, suv!', ratio: 1.433, x: 0.3, y: 0.665, w: 0.54, layer: 'floor', turn: { image: require('../../assets/images/house/bath_full.png') as number, say: 'Goodbye, water!', uz: 'Xayr, suv!' }, inFilm: true, act: 'wash', at: [0.3, 0.68] },
-    { key: 'bathroom:Sink', image: require('../../assets/images/house/sink.png') as number, say: 'The sink is clean.', uz: 'Rakovina toza.', ratio: 0.691, x: 0.8, y: 0.66, w: 0.24, layer: 'floor', act: 'wash', at: [0.62, 0.75] },
+    { key: 'bathroom:Sink', image: require('../../assets/images/house/sink.png') as number, say: 'The sink is clean.', uz: 'Rakovina toza.', later: { after: 'say-routine', say: 'I brush my teeth every day.', uz: 'Har kuni tishimni yuvaman.', act: 'brush' }, ratio: 0.691, x: 0.8, y: 0.66, w: 0.24, layer: 'floor', act: 'wash', at: [0.62, 0.75] },
     { key: 'tidy:Soap', image: require('../../assets/images/house/soap.png') as number, say: 'Soap makes me clean.', uz: 'Sovun meni toza qiladi.', ratio: 1.347, x: 0.735, y: 0.19, w: 0.075, layer: 'floor', on: 'bathroom:Sink', act: 'wash', at: [0.62, 0.75] },
     { key: 'bathroom:Shampoo', image: require('../../assets/images/house/shampoo.png') as number, say: 'This is my shampoo.', uz: 'Bu mening shampunim.', ratio: 0.65, x: 0.875, y: 0.19, w: 0.055, layer: 'floor', on: 'bathroom:Sink', act: 'wash', at: [0.62, 0.75] },
     { key: 'bathroom:Towel', image: require('../../assets/images/house/towel.png') as number, say: 'My towel is soft and warm.', uz: 'Sochig‘im yumshoq va iliq.', ratio: 1.357, x: 0.85, y: 0.83, w: 0.22, layer: 'floor', act: 'enjoy', at: [0.58, 0.84] },

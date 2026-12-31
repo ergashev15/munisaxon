@@ -169,7 +169,7 @@ function visit(met: Met): Request[] {
     const others = mix((among.length > 2 ? among : allMet(met)).filter((item) => item.key !== target?.key && !(/^(Head|Tooth)ache$/.test(item.english) && /^(Head|Tooth)ache$/.test(english!)))).slice(0, 2);
     return target ? [{ target, options: mix([target, ...others]), say, uz, film }] : [];
   };
-  const lines: Record<string, [string, string]> = { Headache: ['I have a headache.', 'Boshim og‘riyapti.'], Toothache: ['I have a toothache.', 'Tishim og‘riyapti.'], 'Stomach ache': ['I have a stomach ache.', 'Qornim og‘riyapti.'], Cough: ['I have a bad cough.', 'Yo‘talim qattiq.'] };
+  const lines: Record<string, [string, string]> = { Headache: ['I have a headache.', 'Boshim og‘riyapti.'], Toothache: ['I have a toothache.', 'Tishim og‘riyapti.'], 'Stomach ache': ['I have a stomach ache.', 'Qornim og‘riyapti.'], Cough: ['I have a cough.', 'Yo‘talim bor.'] };
   const ache = aches[0]?.english;
   const care = words.filter(({ english }) => ['Medicine', 'Plaster', 'Nurse', 'Temperature'].includes(english));
   return [

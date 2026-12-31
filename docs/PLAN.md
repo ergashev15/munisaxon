@@ -22,6 +22,8 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 - [x] Resimleri yerleştir, her birini renkli zeminde kontrol et (Claude)
 - [x] 10 eşyayı odalara ve dükkâna koy (Claude)
 - [x] Yeni resim ve sesleri OTA listesine ekle, "yenilikler" metnini yaz (Claude)
+- [x] Yolun her adımı denetlendi: mashq, oyunlar, bakım ve odalar yalnız öğrenilmiş kelimeleri kullanıyor (`scripts/known-words.test.mjs`)
+- [x] Android'de güncelleme ekranı, doğrudan Play'e götürür (`store/YAYIN.md`)
 - [ ] Gerçek telefonda dene (birlikte)
 - [x] Site yayında (31.12.2026)
 - [ ] 2.1.0'ı Play ve App Store'a gönder
