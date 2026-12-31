@@ -1,9 +1,9 @@
 import { t } from '@/i18n';
-import type { AgeGroup } from './ages';
 import { letterGroup, letterRange } from './alphabet';
 import { conversations, stories } from './conversations';
 import { getLesson } from './lessons';
 import { getPhraseLesson } from './phrases';
+import type { Style } from './styles';
 
 export type Node = {
   /** Also the /lesson/[id] address and the key under which the best result is stored. */
@@ -12,6 +12,8 @@ export type Node = {
   coverKey?: string;
 };
 export type Unit = { id: string; title: string; detail: string; tone: number; nodes: Node[] };
+/** The path is one for everybody; the first two stages are in the easy style. */
+export type Stage = { title: string; detail: string; units: Unit[] };
 
 const PART_SIZE = 4;
 
@@ -63,7 +65,7 @@ export function describeNode(node: Node): { title: string; detail: string } {
   return { title: `${t(lesson.title)} ${part}`, detail: lesson.words.slice(start, start + PART_SIZE).map((word) => word.english).join(', ') };
 }
 
-/** The five letter lessons of the youngest path. */
+/** The five letter lessons at the very beginning. */
 const letters: Node[] = [1, 2, 3, 4, 5].map((part) => ({ id: `abc-${part}`, kind: 'letters' }));
 
 /**
@@ -86,95 +88,96 @@ function unit(id: string, title: string, detail: string, tone: number, groups: N
   return { id, title, detail, tone, nodes };
 }
 
-export const curriculum: Record<AgeGroup, Unit[]> = {
-  '6-8': [
-    { id: 'a0', title: 'Alifbo', detail: 'Harflarni taniymiz va eshitamiz', tone: 3, nodes: letters },
-    unit('a1', 'Birinchi so‘zlar', 'Salomlashamiz va ranglarni o‘rganamiz', 0,
+export const stages: Stage[] = [
+  { title: 'Ilk so‘zlar', detail: 'Alifbo, salomlashish, ranglar va sonlar', units: [
+    { id: 'n10', title: 'Alifbo', detail: 'Harflarni taniymiz va eshitamiz', tone: 3, nodes: letters },
+    unit('n11', 'Birinchi so‘zlar', 'Salomlashamiz va ranglarni o‘rganamiz', 0,
       [small('greetings'), phrases('g-name-age'), story('meeting'), talk('greeting'), small('colors'), phrases('g-this-is')]),
-    unit('a2', 'Sanaymiz', 'Sonlar va yana ranglar', 1,
+    unit('n12', 'Sanaymiz', 'Sonlar va yana ranglar', 1,
       [small('numbers'), phrases('g-how-many'), small('more')]),
-    unit('a3', 'Atrofimdagi narsalar', 'Shakllar, buyumlar va o‘yinchoqlar', 2,
+    unit('n13', 'Atrofimdagi narsalar', 'Shakllar, buyumlar va o‘yinchoqlar', 2,
       [small('shapes'), phrases('g-what-colour'), small('things'), story('school-day'), small('toys')]),
-    unit('a4', 'Oilam va men', 'Yaqinlarimiz va tana a’zolari', 3,
-      [small('family'), talk('family'), phrases('g-he-she'), small('body'), phrases('g-i-have')]),
-    unit('a5', 'Kiyinamiz', 'Kiyimlar va kayfiyat', 4,
-      [small('clothes'), story('lost-hat'), small('feelings')]),
-    unit('a51', 'Odamlar va sog‘liq', 'Kim qanday? O‘zimizni qanday his qilamiz?', 1,
-      [small('people'), small('health')]),
-    unit('a6', 'Mazali taomlar', 'Mevalar va dasturxon', 0,
+    unit('n14', 'Oilam', 'Yaqinlarimiz', 3,
+      [small('family'), talk('family'), phrases('g-he-she')]),
+  ] },
+  { title: 'Men va atrofim', detail: 'Tana, kiyim, jonivorlar va taomlar', units: [
+    unit('n21', 'Tanam va kiyimlarim', 'Tana a’zolari va kiyimlar', 4,
+      [small('body'), phrases('g-i-have'), small('clothes'), story('lost-hat')]),
+    unit('n22', 'Odamlar', 'Kim qanday? O‘zimizni qanday his qilamiz?', 1,
+      [small('feelings'), small('people')]),
+    unit('n23', 'Jonivorlar', 'Uyda, fermada va o‘tloqda', 2,
+      [small('animals'), talk('pet'), small('farm'), story('farm-day'), story('lion-mouse')]),
+    unit('n24', 'Mazali taomlar', 'Mevalar va dasturxon', 0,
       [small('fruits'), talk('fruit'), phrases('g-i-like'), small('food'), story('birthday-cake')]),
-    unit('a7', 'Bozorga boramiz', 'Sabzavotlar va transport', 1,
-      [small('vegetables'), talk('snack'), small('transport'), story('market')]),
-    unit('a8', 'Jonivorlar', 'Uyda, fermada va o‘tloqda', 2,
-      [small('animals'), talk('pet'), small('farm'), story('farm-day')]),
-    unit('a81', 'Yovvoyi tabiat', 'O‘rmonda va issiq o‘lkalarda', 0,
-      [small('wild'), story('lion-mouse')]),
-    unit('a9', 'Mitti va suvdagi jonivorlar', 'Hasharotlar va dengiz olami', 3,
-      [small('insects'), story('rabbit-turtle'), small('sea')]),
-    unit('a10', 'Uyimiz va bog‘', 'Uydagi narsalar qayerda turadi?', 4,
-      [small('home'), phrases('g-where'), talk('toy'), small('nature'), story('park')]),
-    unit('a101', 'Xonalarimiz', 'Uy jihozlari va hammom', 1,
-      [small('furniture'), small('bathroom')]),
-    unit('a102', 'Har kuni', 'Buyumlarimiz va kun tartibi', 2,
-      [small('tidy'), small('routine')]),
-    unit('a11', 'Bugun nima qilamiz?', 'Ob-havo va harakatlar', 0,
-      [small('weather'), story('rainy-day'), small('actions'), phrases('g-i-can')]),
-  ],
-  '9-12': [
-    unit('b01', 'Ilk so‘zlar', 'Salomlashish, sonlar va ranglar', 2,
-      [full('greetings'), full('colors'), full('numbers'), phrases('g-name-age'), story('new-friend'), phrases('g-how-many'), full('more')]),
-    unit('b02', 'Uy va oila', 'Yaqinlarimiz va uyimiz', 0,
-      [full('family'), phrases('g-i-have'), full('home'), phrases('g-my-your'), full('clothes'), story('wind-sun')]),
-    unit('b03', 'Xonalarimiz', 'O‘yinchoqlar, uy jihozlari va tozalik', 4,
-      [full('toys'), full('furniture'), full('bathroom'), full('tidy')]),
-    unit('b1', 'Maktab hayoti', 'O‘quv buyumlari, fanlar va do‘stlar', 3,
-      [full('school'), phrases('g-to-be'), full('subjects'), talk('school'), full('feelings'), phrases('g-this-these'), story('school-garden')]),
-    unit('b2', 'Kun va hafta', 'Vaqtni aytamiz, odatlarni gapiramiz', 1,
-      [full('days'), full('time'), phrases('g-time'), full('routine'), phrases('g-present-simple'), talk('birthday'), phrases('g-how-often')]),
-    unit('b21', 'Odamlar va sog‘liq', 'Kim qanday? O‘zimizni qanday his qilamiz?', 4,
-      [full('people'), full('health')]),
-    unit('b3', 'Shahar bo‘ylab', 'Joylar, transport va yo‘l so‘rash', 0,
-      [full('places'), phrases('g-there-is'), full('transport'), talk('directions'), full('jobs'), story('lost-dog')]),
-    unit('b31', 'Dasturxon', 'Taomlar va xaridlar', 4,
-      [full('food'), phrases('g-do-you'), full('fruits'), talk('shop'), full('vegetables'), story('night-train')]),
-    unit('b4', 'Faol hayot', 'Sport, harakatlar va qobiliyatlar', 2,
-      [full('sports'), phrases('g-can'), full('actions'), talk('sports-club'), full('hobbies'), phrases('g-wh'), story('big-match')]),
-    unit('b5', 'Yil fasllari', 'Ob-havo, tabiat va o‘tgan kunlar', 4,
-      [full('seasons'), full('weather'), talk('weather'), phrases('g-was'), story('snow-day')]),
-    unit('b51', 'Tirik tabiat', 'Hayvonlar, tabiat va tanamiz', 1,
-      [full('animals'), full('wild'), full('nature'), story('clever-bird'), full('body'), story('ant-grasshopper')]),
-    unit('b6', 'Musiqa va dengiz', 'Ta’riflaymiz va hikoya o‘qiymiz', 3,
-      [full('music'), story('first-concert'), full('sea'), full('opposites')]),
-    unit('b7', 'Koinot sari', 'Hozir va kecha nima bo‘ldi?', 0,
-      [full('space'), phrases('g-now'), talk('weekend'), phrases('g-past'), story('bear-friends'), phrases('g-compare'), story('golden-egg')]),
-    unit('b8', 'Shahar va oshxona', 'Ko‘chalar, taom tayyorlash va vazifalar', 2,
-      [full('city'), phrases('g-have-to'), full('cooking'), talk('cafe'), story('cooking-contest'), story('boy-wolf')]),
-  ],
-};
+    unit('n25', 'Bozorga boramiz', 'Sabzavotlar va xaridlar', 3,
+      [small('vegetables'), talk('snack'), story('market')]),
+  ] },
+  { title: 'Mening kunim', detail: 'Uy, maktab, kun tartibi va ob-havo', units: [
+    unit('n31', 'Uyimiz', 'Uydagi narsalar qayerda turadi?', 4,
+      [full('home'), phrases('g-where'), talk('toy'), full('furniture'), phrases('g-my-your')]),
+    unit('n32', 'Har kuni', 'Tozalik va kun tartibi', 2,
+      [full('bathroom'), full('tidy'), full('routine'), phrases('g-present-simple')]),
+    unit('n33', 'Maktab hayoti', 'O‘quv buyumlari va do‘stlar', 3,
+      [full('school'), phrases('g-to-be'), story('new-friend'), phrases('g-this-these'), talk('school'), story('school-garden')]),
+    unit('n34', 'Hafta va ob-havo', 'Kunlar va ob-havo', 1,
+      [full('days'), phrases('g-how-often'), talk('birthday'), full('weather'), talk('weather'), story('rainy-day'), story('wind-sun')]),
+    unit('n35', 'Harakat va sog‘liq', 'Nima qila olamiz? Nima og‘riyapti?', 0,
+      [full('actions'), phrases('g-i-can'), full('health')]),
+  ] },
+  { title: 'Katta dunyo', detail: 'Tabiat, shahar, kasblar va sport', units: [
+    unit('n41', 'Yovvoyi tabiat', 'O‘rmonda va issiq o‘lkalarda', 2,
+      [full('wild'), full('nature'), story('park'), story('clever-bird')]),
+    unit('n42', 'Mitti va suvdagi jonivorlar', 'Hasharotlar va dengiz olami', 3,
+      [full('insects'), story('ant-grasshopper'), full('sea'), story('rabbit-turtle')]),
+    unit('n43', 'Shahar bo‘ylab', 'Joylar, transport va yo‘l so‘rash', 0,
+      [full('places'), phrases('g-there-is'), full('transport'), talk('directions'), story('lost-dog')]),
+    unit('n44', 'Kasblar va xaridlar', 'Kim nima qiladi? Ta’riflaymiz', 4,
+      [full('jobs'), phrases('g-do-you'), talk('shop'), full('opposites')]),
+    unit('n45', 'Faol hayot', 'Sport, qiziqishlar va qobiliyatlar', 1,
+      [full('sports'), phrases('g-can'), talk('sports-club'), full('hobbies'), phrases('g-wh'), story('big-match')]),
+  ] },
+  { title: 'Hikoya qilamiz', detail: 'Vaqt, koinot va o‘tgan kunlar', units: [
+    unit('n51', 'Vaqt va fanlar', 'Vaqtni aytamiz, vazifalarni gapiramiz', 3,
+      [full('time'), phrases('g-time'), full('subjects'), phrases('g-have-to')]),
+    unit('n52', 'Yil fasllari', 'Fasllar va o‘tgan kunlar', 2,
+      [full('seasons'), phrases('g-was'), story('snow-day')]),
+    unit('n53', 'Musiqa', 'Hozir nima bo‘lyapti?', 0,
+      [full('music'), phrases('g-now'), story('first-concert')]),
+    unit('n54', 'Koinot sari', 'Hozir va kecha nima bo‘ldi?', 4,
+      [full('space'), phrases('g-past'), talk('weekend'), story('bear-friends'), phrases('g-compare'), story('golden-egg')]),
+    unit('n55', 'Shahar va oshxona', 'Ko‘chalar va taom tayyorlash', 1,
+      [full('city'), story('night-train'), full('cooking'), talk('cafe'), story('cooking-contest'), story('boy-wolf')]),
+  ] },
+];
 
-export function pathNodes(group: AgeGroup) {
-  return curriculum[group].flatMap((item) => item.nodes);
-}
+/** Every unit in order, with the number of its stage from 0 and its own number inside it. */
+export const units = stages.flatMap((stage, index) => stage.units.map((item, place) => ({ ...item, stage: index, place })));
+export const pathNodes = units.flatMap((item) => item.nodes);
+export const firstNode = (stage: number) => stages[stage].units[0].nodes[0].id;
 
-/** Where the main paths begin; the units before it are for learners who are new to English. */
-const MAIN_START: Partial<Record<AgeGroup, string>> = { '9-12': 'school' };
+const stageOfNode = new Map(units.flatMap((item) => item.nodes.map((node) => [node.id, item.stage] as const)));
+export const styleOfStage = (stage: number): Style => (stage < 2 ? 'easy' : 'full');
+/** The style of a lesson on the path; nothing for games and reviews. */
+export const styleOf = (id: string): Style | undefined => (stageOfNode.has(id) ? styleOfStage(stageOfNode.get(id)!) : undefined);
 
-const indexOfStart = (group: AgeGroup, start?: string) => Math.max(0, pathNodes(group).findIndex((node) => node.id === (start ?? MAIN_START[group])));
-
-/** The path without the introductory units. */
-export const mainNodes = (group: AgeGroup) => pathNodes(group).slice(indexOfStart(group));
+const indexOfStart = (start?: string) => Math.max(0, pathNodes.findIndex((node) => node.id === start));
 
 /** The lessons that count for this learner: from their own start on, and any earlier one they have finished. */
-export function ownNodes(group: AgeGroup, start: string | undefined, done: Done) {
-  const from = indexOfStart(group, start);
-  return pathNodes(group).filter((node, index) => index >= from || isNodeDone(node, done));
+export function ownNodes(start: string | undefined, done: Done) {
+  const from = indexOfStart(start);
+  return pathNodes.filter((node, index) => index >= from || isNodeDone(node, done));
 }
 
 /** The lesson that comes next: the first unfinished one from the start, then anything skipped before it. */
-export function nextNode(group: AgeGroup, start: string | undefined, done: Done, except?: string) {
-  const nodes = pathNodes(group);
+export function nextNode(start: string | undefined, done: Done, except?: string) {
   const open = (node: Node) => node.id !== except && !isNodeDone(node, done);
-  return nodes.slice(indexOfStart(group, start)).find(open) ?? nodes.find(open);
+  return pathNodes.slice(indexOfStart(start)).find(open) ?? pathNodes.find(open);
+}
+
+/** The stage the learner is in, from 0: the one of the next lesson, and the last one when only skipped lessons are left. */
+export function stageOf(start: string | undefined, done: Done) {
+  const next = pathNodes.slice(indexOfStart(start)).find((node) => !isNodeDone(node, done));
+  return next ? stageOfNode.get(next.id)! : stages.length - 1;
 }
 
 const isExtra = (node: Node) => node.kind === 'story' || node.kind === 'talk';
@@ -186,20 +189,20 @@ function follows(nodes: Node[], index: number, done: Done) {
 }
 
 /** The lessons open one after another: the finished ones, the next one, and everything before the learner's own start. */
-export function isOpen(group: AgeGroup, start: string | undefined, done: Done, id: string) {
-  const nodes = pathNodes(group);
+export function isOpen(start: string | undefined, done: Done, id: string) {
+  const nodes = pathNodes;
   const index = nodes.findIndex((node) => node.id === id);
-  if (index < indexOfStart(group, start) || isNodeDone(nodes[index], done) || nextNode(group, start, done)?.id === id) return true;
+  if (index < indexOfStart(start) || isNodeDone(nodes[index], done) || nextNode(start, done)?.id === id) return true;
   // Stories and talks on the way are part of the path, so they have to be done as well.
   const last = nodes.slice(0, Math.max(0, index)).findLastIndex((node) => !isExtra(node));
   return follows(nodes, index, done) && nodes.slice(last + 1, index).every((node) => isNodeDone(node, done));
 }
 
 /** Whether the path has reached this story or talk: then its words are known. */
-export function isReached(group: AgeGroup, start: string | undefined, done: Done, id: string) {
-  const nodes = pathNodes(group);
+export function isReached(start: string | undefined, done: Done, id: string) {
+  const nodes = pathNodes;
   const index = nodes.findIndex((node) => node.id === id);
-  return follows(nodes, index, done) || nodes.slice(indexOfStart(group, start), index).every((node) => isExtra(node) || isNodeDone(node, done));
+  return follows(nodes, index, done) || nodes.slice(indexOfStart(start), index).every((node) => isExtra(node) || isNodeDone(node, done));
 }
 
 type Done = { progress: Record<string, number>; stats: { stories: Record<string, boolean>; dialogues: Record<string, boolean> } };
@@ -207,6 +210,9 @@ type Done = { progress: Record<string, number>; stats: { stories: Record<string,
 export function isNodeDone(node: Node, { progress, stats }: Done) {
   if (node.kind === 'story') return !!stats.stories[node.id.slice('story-'.length)];
   if (node.kind === 'talk') return !!stats.dialogues[node.id.slice('talk-'.length)];
-  // A whole topic finished in an older version, or on another age path, also covers its two halves.
-  return progress[node.id] !== undefined || progress[node.id.split('~')[0]] !== undefined;
+  const has = (id: string) => progress[id] !== undefined;
+  // Older versions had two paths: a whole topic, or its sentences, also covers the two halves, and the other way round.
+  const [, half, topic] = node.id.match(/^say([12]?)-(.+)$/) ?? [];
+  if (topic) return has(node.id) || (half ? has(`say-${topic}`) : has(`say1-${topic}`) && has(`say2-${topic}`));
+  return has(node.id) || has(node.id.split('~')[0]) || (has(`${node.id}~1`) && has(`${node.id}~2`));
 }

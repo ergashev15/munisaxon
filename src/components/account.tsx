@@ -215,7 +215,7 @@ export function AccountPanel() {
 
 /** Covers the screen after signing in, signing out or deleting the account, so that nobody has to guess what happened. */
 export function AccountNewsPage() {
-  const { news, closeNews, account, syncState, consent, stats, age } = useProgress();
+  const { news, closeNews, account, syncState, consent, stats, start } = useProgress();
   const insets = useSafeAreaInsets();
   const typing = useTyping();
   if (!news) return null;
@@ -243,7 +243,7 @@ export function AccountNewsPage() {
         {kind === 'out' ? <>
           <SignIn />
           <Button label={t('Hisobsiz davom etish')} look="quiet" onPress={closeNews} />
-        </> : <Button label={age === null || kind === 'in' ? t('Davom etish') : t('Darslarga qaytish')} disabled={loading} onPress={closeNews} />}
+        </> : <Button label={start === undefined || kind === 'in' ? t('Davom etish') : t('Darslarga qaytish')} disabled={loading} onPress={closeNews} />}
       </ScrollView>
     </KeyboardAvoidingView>
     </Animated.View>

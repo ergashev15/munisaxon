@@ -1,5 +1,7 @@
-import type { AgeGroup } from './ages';
+import { styleOf } from './curriculum';
+import { prices, rooms, type Room } from './house';
 import { getLesson, wordKey } from './lessons';
+import type { Style } from './styles';
 import { dateKey } from './review';
 
 export type CareId = 'food' | 'wash' | 'play' | 'sleep';
@@ -12,6 +14,8 @@ export type CatHome = {
   careCount: number;
   /** The colour of the room, once one was bought. */
   wall?: string;
+  /** Things put away, by room (`placeOf`). They stay bought. */
+  away?: string[];
 };
 export const emptyHome: CatHome = { spent: 0, owned: [], care: {}, careCount: 0 };
 
@@ -48,33 +52,22 @@ export const isCaredFor = (home: CatHome, id: CareId, now = new Date()) => home.
 /** What the kitten needs next today; nothing when the day is done. */
 export const nextCare = (home: CatHome, now = new Date()) => cares.find((care) => !isCaredFor(home, care.id, now));
 
-/** Things for the room. `x`, `bottom` and `width` are parts of the room's width. */
-export const shopItems: { key: string; price: number; x: number; bottom: number; width: number; image: number }[] = [
-  { key: 'things:Ball', price: 20, x: 0.08, bottom: 0.02, width: 0.14, image: require('../../assets/images/room/ball.png') as number },
-  { key: 'farm:Duck', price: 25, x: 0.23, bottom: 0.02, width: 0.13, image: require('../../assets/images/room/duck.png') as number },
-  { key: 'school:Chair', price: 30, x: 0.31, bottom: 0.17, width: 0.2, image: require('../../assets/images/room/chair.png') as number },
-  { key: 'home:Lamp', price: 40, x: 0.4, bottom: 0.28, width: 0.27, image: require('../../assets/images/room/lamp.png') as number },
-  { key: 'things:Clock', price: 50, x: 0.91, bottom: 0.72, width: 0.13, image: require('../../assets/images/room/clock.png') as number },
-  { key: 'home:Table', price: 60, x: 0.6, bottom: 0.27, width: 0.18, image: require('../../assets/images/room/table.png') as number },
-  { key: 'animals:Rabbit', price: 70, x: 0.92, bottom: 0.02, width: 0.16, image: require('../../assets/images/room/rabbit.png') as number },
-  { key: 'transport:Train', price: 80, x: 0.76, bottom: 0.02, width: 0.17, image: require('../../assets/images/room/train.png') as number },
-  { key: 'home:Sofa', price: 120, x: 0.81, bottom: 0.24, width: 0.34, image: require('../../assets/images/room/sofa.png') as number },
-  { key: 'home:Bed', price: 150, x: 0.17, bottom: 0.24, width: 0.38, image: require('../../assets/images/room/bed.png') as number },
-];
-
-/** Colours for the room. Their words come in the first lessons, so the first stars already have a use. Green is there from the start. */
-export const walls: { key: string; price: number; image: number }[] = [
-  { key: 'colors:Green', price: 0, image: require('../../assets/images/room/living.jpg') as number },
-  { key: 'colors:Blue', price: 40, image: require('../../assets/images/room/wall_blue.jpg') as number },
-  { key: 'colors:Yellow', price: 60, image: require('../../assets/images/room/wall_yellow.jpg') as number },
-  { key: 'colors:Pink', price: 80, image: require('../../assets/images/room/wall_pink.jpg') as number },
-  { key: 'colors:Purple', price: 120, image: require('../../assets/images/room/wall_purple.jpg') as number },
-  { key: 'more:Gold', price: 250, image: require('../../assets/images/room/wall_gold.jpg') as number },
+/** Colours for the living room. Their words come in the first lessons, so the first stars already have a use. Green is there from the start. */
+export const walls: { key: string; price: number; image: number; night: number }[] = [
+  { key: 'colors:Green', price: 0, image: require('../../assets/images/house/room_living.jpg') as number, night: require('../../assets/images/house/room_living_night.jpg') as number },
+  { key: 'colors:Blue', price: 40, image: require('../../assets/images/house/room_living_blue.jpg') as number, night: require('../../assets/images/house/room_living_blue_night.jpg') as number },
+  { key: 'colors:Yellow', price: 60, image: require('../../assets/images/house/room_living_yellow.jpg') as number, night: require('../../assets/images/house/room_living_yellow_night.jpg') as number },
+  { key: 'colors:Pink', price: 80, image: require('../../assets/images/house/room_living_pink.jpg') as number, night: require('../../assets/images/house/room_living_pink_night.jpg') as number },
+  { key: 'colors:Purple', price: 120, image: require('../../assets/images/house/room_living_purple.jpg') as number, night: require('../../assets/images/house/room_living_purple_night.jpg') as number },
+  { key: 'more:Gold', price: 250, image: require('../../assets/images/house/room_living_gold.jpg') as number, night: require('../../assets/images/house/room_living_gold_night.jpg') as number },
 ];
 export const isWall = (key: string) => walls.some((item) => item.key === key);
 export const wallOf = (home: CatHome) => walls.find((item) => item.key === home.wall) ?? walls[0];
 /** Everything that stars can buy for the room, the cheapest first. */
-export const goods: { key: string; price: number; image: number }[] = [...shopItems, ...walls.slice(1)].sort((a, b) => a.price - b.price);
+export const goods: { key: string; price: number; image: number }[] = [
+  ...Object.entries(prices).map(([key, price]) => ({ key, price, image: rooms.flatMap((room) => room.pieces).find((piece) => piece.key === key && !piece.also)!.image })),
+  ...walls.slice(1),
+].sort((a, b) => a.price - b.price);
 
 export type Thing = { key: string; english: string; uzbek: string };
 const wordsOf = (lessonId: string): Thing[] => getLesson(lessonId)!.words.map((word) => ({ key: wordKey(lessonId, word.english), english: word.english, uzbek: word.uzbek }));
@@ -104,19 +97,19 @@ const foods = (met: Met) => cares[0].lessons.flatMap(wordsOf).filter((item) => m
 /** The fewest stars that buy something to eat whose name the learner knows; `Infinity` before the first such lesson. */
 export const cheapestFood = (met: Met) => Math.min(...foods(met).map((item) => foodPrice(item.key)));
 
-/** The lesson with this word: half a topic for the youngest, the whole of it for the others. */
-export function lessonFor(key: string, group: AgeGroup) {
+/** The lesson with this word: half a topic in the first stages, the whole of it later. */
+export function lessonFor(key: string) {
   const id = key.split(':')[0];
-  return group === '6-8' ? `${id}~${wordsOf(id).findIndex((item) => item.key === key) < 4 ? 1 : 2}` : id;
+  return styleOf(id) ? id : `${id}~${wordsOf(id).findIndex((item) => item.key === key) < 4 ? 1 : 2}`;
 }
 /** The lesson to take before this care; nothing once its words are known. */
-export function lessonBefore(id: CareId, group: AgeGroup, met: Met): string | undefined {
+export function lessonBefore(id: CareId, met: Met): string | undefined {
   const care = cares.find((item) => item.id === id)!;
-  return care.lessons.flatMap(wordsOf).some((item) => met[item.key]) ? undefined : lessonFor(care.first ?? wordsOf(care.lessons[0])[0].key, group);
+  return care.lessons.flatMap(wordsOf).some((item) => met[item.key]) ? undefined : lessonFor(care.first ?? wordsOf(care.lessons[0])[0].key);
 }
 
 /** What the kitten asks for. It never asks for more food than the stars can buy. */
-export function careRequests(id: CareId, group: AgeGroup, met: Met, stars: number): { target: Thing; options: Thing[] }[] {
+export function careRequests(id: CareId, style: Style, met: Met, stars: number): { target: Thing; options: Thing[] }[] {
   const care = cares.find((item) => item.id === id)!;
   const words = care.lessons.flatMap(wordsOf);
   const known = mix(words.filter((item) => met[item.key]));
@@ -130,7 +123,7 @@ export function careRequests(id: CareId, group: AgeGroup, met: Met, stars: numbe
     return true;
   });
   return wanted.slice(0, REQUESTS).map((target) => ({
-    target, options: mix([target, ...mix(others.filter((item) => item.key !== target.key)).slice(0, group === '6-8' ? 2 : 3)]),
+    target, options: mix([target, ...mix(others.filter((item) => item.key !== target.key)).slice(0, style === 'easy' ? 2 : 3)]),
   }));
 }
 
@@ -144,3 +137,8 @@ export function nameChoices(key: string, met: Met): string[] {
 const lessonNames: Record<string, string> = { things: 'Things', farm: 'Farm', school: 'School', home: 'Home', animals: 'Animals', transport: 'Transport', fruits: 'Fruits', body: 'Body', colors: 'Colours', more: 'Numbers and colours' };
 /** The English name of a lesson the shop leads to: "Fruits 1". */
 export const lessonName = (lesson: string) => { const [id, part] = lesson.split('~'); return part ? `${lessonNames[id]} ${part}` : lessonNames[id]; };
+
+/** A room is open from the start, or once a word for it has been learned; what was bought earlier keeps its room open. */
+export const isRoomOpen = (room: Room, met: Met, home: CatHome) => room.open || room.pieces.some(({ key, also }) => !also && (met[key] || home.owned.includes(key)));
+/** Everything for sale for one room. */
+export const goodsFor = (room: Room) => goods.filter(({ key }) => (isWall(key) ? room.id === 'living' : room.pieces.some((piece) => piece.key === key)));

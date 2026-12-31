@@ -1,13 +1,16 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { theme } from '@/theme';
 
-type IconName = 'arrow' | 'chevron' | 'speaker' | 'check' | 'play' | 'grid' | 'list' |
+type IconName = 'sofa' | 'sun' | 'moon' | 'arrow' | 'chevron' | 'speaker' | 'check' | 'play' | 'grid' | 'list' |
   'parent' | 'star' | 'flame' | 'goal' | 'down' | 'calendar' | 'close' | 'edit' | 'slow' | 'mic' | 'stop' | 'book' | 'chat' | 'letters' | 'eye' | 'repeat' | 'gear' | 'person' | 'bell' | 'exit' | 'trash' | 'lock';
 
 export function Icon({ name, size = 24, color = theme.ink }: { name: IconName; size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 32 32" accessible={false}>
       <G stroke={color} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" fill="none">
+        {name === 'sun' && <G stroke={theme.actionEdge} strokeWidth={2.6}><Circle cx={16} cy={16} r={6} fill={theme.action} /><Path d="M16 3v3.500M16 25.500V29M3 16h3.500M25.500 16H29M6.800 6.800l2.500 2.500M22.700 22.700l2.500 2.500M25.200 6.800l-2.500 2.500M9.300 22.700l-2.500 2.500" /></G>}
+        {name === 'moon' && <Path strokeWidth={2.2} stroke={theme.actionEdge} fill={theme.action} d="M20 4.500A12 12 0 1 0 27.500 20 10 10 0 0 1 20 4.500Z" />}
+        {name === 'sofa' && <Path strokeWidth={2.6} d="M7 14v-3a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3M10 19v-2.500a3 3 0 1 0-6 0V22a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-5.500a3 3 0 1 0-6 0V19Zm0 0h12M8 25v2.500M24 25v2.500" />}
         {name === 'chevron' && <Path d="m12 7 9 9-9 9" />}
         {name === 'down' && <Path d="m7 12 9 9 9-9" />}
         {name === 'arrow' && <Path d="M4 16h23m-9-9 9 9-9 9" />}

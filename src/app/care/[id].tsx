@@ -19,11 +19,11 @@ import { theme } from '@/theme';
 export default function CareScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const care = cares.find((item) => item.id === id);
-  const { progress, stats, ageGroup, sounds, careForCat, feedCat } = useProgress();
+  const { progress, stats, style, sounds, careForCat, feedCat } = useProgress();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   // Chosen once: what is saved at the end must not change the questions on the screen.
-  const [requests] = useState(() => (care ? careRequests(care.id, ageGroup, metWords(progress, stats.reviewSchedule), starsLeft(stats.xp, stats.home)) : []));
+  const [requests] = useState(() => (care ? careRequests(care.id, style, metWords(progress, stats.reviewSchedule), starsLeft(stats.xp, stats.home)) : []));
   // Food can be bought again and again; the other care is for once a day.
   const [allowed] = useState(() => !!care && requests.length > 0 && (care.id === 'food' || !isCaredFor(stats.home, care.id)));
   /** The film of the kitten growing, when this care has made it bigger. */

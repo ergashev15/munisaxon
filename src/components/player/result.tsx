@@ -115,8 +115,8 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
   const { height } = useWindowDimensions();
   /** The list of extra stars needs the room of the picture on a phone. */
   const small = earned.parts.length > 1 && height < 850;
-  const { progress, stats, ageGroup, start } = useProgress();
-  const learner = { group: ageGroup, start: start[ageGroup], progress, stats };
+  const { progress, stats, start } = useProgress();
+  const learner = { start, progress, stats };
   const from = learnerLevel(stats.xp - earned.stars).level;
   const gifts = earned.level ? Array.from({ length: earned.level - from }, (_, index) => levelGifts(from + 1 + index, learner)).flat().slice(0, 2) : [];
   useEffect(() => { if (sounds) playEffect('finish'); }, [sounds]);
@@ -132,7 +132,7 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
         <View style={{ marginTop: small ? 14 : 30 }}><Kitten height={small ? 110 : height < 700 ? 140 : 180} mood={earned.level ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: small ? 28 : 33, lineHeight: small ? 35 : 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-          {earned.tired && !!nextNode(ageGroup, start[ageGroup], { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
+          {earned.tired && !!nextNode(start, { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
           {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
         {gifts.length > 0 && <Gifts gifts={gifts} onOpen={onOpen} />}

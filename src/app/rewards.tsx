@@ -8,8 +8,7 @@ import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { openSheet } from '@/components/sheet';
 import { Text } from '@/components/text';
-import { curriculum, isNodeDone, mainNodes, ownNodes, pathNodes } from '@/data/curriculum';
-import type { AgeGroup } from '@/data/ages';
+import { isNodeDone, ownNodes, pathNodes, stages } from '@/data/curriculum';
 import { lessons } from '@/data/lessons';
 import { learnerLevel } from '@/data/stars';
 import { t } from '@/i18n';
@@ -92,21 +91,14 @@ function Fact({ icon, value, label, single }: { icon: 'flame' | 'star' | 'letter
 
 /** The learner's own page: who they are, what they have done and the badges. */
 export default function ProfileScreen() {
-  const { progress, stats, age, ageGroup, start, account, canSignIn } = useProgress();
+  const { progress, stats, stage, start, account, canSignIn } = useProgress();
   const { available, insets, fontScale } = usePageLayout();
   const wide = available >= 760;
   const single = available / fontScale < 250;
-  // The introductory units are not needed for the last badge.
-  const nodes = mainNodes(ageGroup);
-  const own = ownNodes(ageGroup, start[ageGroup], { progress, stats });
-  // Lessons of every age path count, so a badge that was earned stays after the age is changed.
-  const finished = (Object.keys(curriculum) as AgeGroup[]).map((group) => {
-    const all = pathNodes(group);
-    const ids = all.filter((node) => isNodeDone(node, { progress, stats })).map((node) => node.id);
-    return { group, ids, whole: mainNodes(group).every((node) => ids.includes(node.id)) };
-  });
-  const done = new Set(finished.flatMap((path) => path.ids)).size;
-  const onPath = finished.some((path) => path.whole) ? nodes.length : nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
+  const own = ownNodes(start, { progress, stats });
+  const onPath = pathNodes.filter((node) => isNodeDone(node, { progress, stats })).length;
+  // Lessons of older versions that are no longer on the path count too, so a badge that was earned stays.
+  const done = Math.max(onPath, Object.keys(progress).length + Object.keys(stats.stories).length + Object.keys(stats.dialogues).length);
   const perfect = stats.perfect || lessons.some((lesson) => progress[lesson.id] === lesson.words.length);
   const pairs = Object.keys(stats.matched).length + (stats.games['game-pairs'] ?? 0);
   const { level } = learnerLevel(stats.xp);
@@ -124,7 +116,7 @@ export default function ProfileScreen() {
     { symbol: 'star', tint: '#BFE0A8', title: '10-daraja', detail: '10-darajaga chiq', value: level, goal: 10 },
     { symbol: 'star', tint: '#B5D3F2', title: '20-daraja', detail: '20-darajaga chiq', value: level, goal: 20 },
     { symbol: 'star', tint: theme.action, title: '30-daraja', detail: '30-darajaga chiq', value: level, goal: 30 },
-    { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Yoshingga mos barcha darslarni tugat', value: onPath, goal: nodes.length },
+    { symbol: 'crown', tint: theme.action, title: 'Yo‘l oxirigacha', detail: 'Barcha darslarni tugat', value: onPath, goal: pathNodes.length },
   ];
   const earned = badges.filter((badge) => badge.value >= badge.goal).length;
 
@@ -132,7 +124,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen contentContainerStyle={{ paddingTop: !account && canSignIn ? 12 : insets.top + 12 }}>
-      <Push onPress={() => openSheet('settings')} accessibilityLabel={[account?.name ?? t('Mening profilim'), t('{n} yosh', { n: age ?? '' }), account && t('Hisobga kirilgan'), t('{n}-daraja', { n: level }), t('Sozlamalar')].filter(Boolean).join(', ')}
+      <Push onPress={() => openSheet('settings')} accessibilityLabel={[account?.name ?? t('Mening profilim'), t('{n}-bosqich', { n: stage + 1 }), account && t('Hisobga kirilgan'), t('{n}-daraja', { n: level }), t('Sozlamalar')].filter(Boolean).join(', ')}
         face={theme.brand} radius={20} style={{ padding: 14, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View>
@@ -142,7 +134,7 @@ export default function ProfileScreen() {
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text accessibilityRole="header" style={{ ...ui.type.section, fontWeight: '800', color: theme.card }}>{account?.name ?? t('Mening profilim')}</Text>
-            <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.card }}>{t('{n} yosh', { n: age ?? '' })}</Text>
+            <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.card }}>{t('{n}-bosqich', { n: stage + 1 })}: {t(stages[stage].title)}</Text>
           </View>
           <View style={{ alignSelf: 'flex-start', width: 48, height: 48, borderRadius: 14, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="gear" size={23} color={theme.brand} />

@@ -7,22 +7,23 @@ SRC = Path(__file__).resolve().parents[1] / 'src'
 read = lambda name: (SRC / name).read_text()
 lessons, phrases, talks, games, alphabet = (read(f'data/{name}.ts') for name in ('lessons', 'phrases', 'conversations', 'games', 'alphabet'))
 sentences = read('data/sentences.ts')
-session, curriculum, ages = (read(f'data/{name}.ts') for name in ('session', 'curriculum', 'ages'))
+session, curriculum = (read(f'data/{name}.ts') for name in ('session', 'curriculum'))
 problems = []
 
 # Every text shown in the learner's language needs a Russian version.
 needed = []
-for source in (lessons, phrases, sentences, talks, games, alphabet):
+house = read('data/house.ts')
+for source in (lessons, phrases, sentences, talks, games, alphabet, house):
     needed += re.findall(r"\b(?:uzbek|uz|title|description|tip|prompt|speaker): '([^']+)'", source)
 needed += ['It is + rang', 'since + boshlanish · for + davomiylik']
-for source in (session, curriculum, ages, read('app/rewards.tsx')):
+for source in (session, curriculum, read('app/rewards.tsx')):
     needed += re.findall(r"\b(?:title|detail): '([^']+)'", source)
-needed += [text for group in re.findall(r"samples: \[([^\]]+)\]", ages) for text in re.findall(r"'([^']+)'", group)]
 needed += [text for pair in re.findall(r"unit\('\w+', '([^']+)', '([^']+)'", curriculum) for text in pair]
 needed += [text for group in re.findall(r"choices: \['(.+?)'\], answer", talks) for text in group.split("', '")]
 needed += re.findall(r"label: '([^']+)', icon", read('app/_layout.tsx'))
 needed += re.findall(r"'([^']+)'", re.search(r"const praise = \[(.+?)\]", read('components/player/index.tsx')).group(1))
 needed += re.findall(r"\b(?:title|asked): '([^']+)'", read('data/cat-home.ts'))
+needed += re.findall(r"\bown: '([^']+)'", read('data/house.ts'))
 for path in [*SRC.rglob('*.tsx'), *SRC.rglob('*.ts')]:
     needed += re.findall(r"\bt\('([^']+)'", path.read_text())
 russian = dict(re.findall(r"^  '([^']+)': '([^']+)',$", read('i18n/ru.ts'), re.M))
@@ -47,7 +48,7 @@ problems += [f'word has neither picture nor definition: {key}' for key, defined 
 problems += [f'unknown game word: {a}:{b}' for a, b in re.findall(r"lessonId: '(\w+)', answer: '(\w+)'", games) if f'{a}:{b}' not in words]
 
 audio = set(re.findall(r"^  '([^']+)': require", read('data/speech-audio.ts'), re.M))
-for source in (lessons, phrases, sentences, talks, games):
+for source in (lessons, phrases, sentences, talks, games, house):
     problems += [f'no recording: {text}' for text in re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\bask: '([^']+)'", read('data/cat-home.ts')) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\b(?:letter|word): '([^']+)'", alphabet) if text not in audio]

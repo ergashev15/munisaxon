@@ -1,13 +1,13 @@
 import { t } from '@/i18n';
-import type { AgeGroup } from './ages';
 import { alphabet, letterGroup, letterRange, soundsLike, type Letter } from './alphabet';
 import { conversations, stories } from './conversations';
-import { curriculum, pathNodes } from './curriculum';
+import { pathNodes, styleOf, styleOfStage, units } from './curriculum';
 import { chats, pictureRounds } from './games';
 import { getLesson, lessons, wordKey, type Word } from './lessons';
 import { getPhraseLesson, phraseLessons, type Phrase } from './phrases';
 import { getMistakeCards, getReviewCards, type ReviewCard, type ReviewSchedule } from './review';
 import { sentences } from './sentences';
+import type { Style } from './styles';
 import { wordImages } from './word-images';
 
 export type Line = { english: string; uzbek: string; speaker?: string; imageKey?: string };
@@ -119,9 +119,9 @@ function pairStep(cards: Card[]): Step {
 
 const intro = (card: Card): Step => ({ kind: 'word', word: card.word, imageKey: wordKey(card.lessonId, card.word.english) });
 
-function wordSteps(cards: Card[], age: AgeGroup): Step[] {
+function wordSteps(cards: Card[], style: Style): Step[] {
   const run = (kinds: WordExercise[], list: Card[], choices: number) => list.map((card, i) => wordStep(kinds[i % kinds.length], card, choices));
-  if (age === '6-8') {
+  if (style === 'easy') {
     const [first, second] = [cards.slice(0, 2), cards.slice(2)];
     return [
       ...first.map(intro), ...run(['picture'], shuffle(first), 3),
@@ -168,7 +168,7 @@ export function levelStep(key: string): Step {
   return wordStep('nameIt', toCard({ lessonId: id, word: getLesson(id)!.words.find((word) => word.english === item)! }), 4);
 }
 
-function phraseSteps(id: string, age: AgeGroup): Step[] {
+function phraseSteps(id: string, style: Style): Step[] {
   const lesson = getPhraseLesson(id)!;
   const keyed = lesson.items.map((phrase, index) => ({ phrase, key: `${id}:${index}` }));
   const meaning = ({ phrase, key }: typeof keyed[number]): Step => ({
@@ -180,7 +180,7 @@ function phraseSteps(id: string, age: AgeGroup): Step[] {
     { kind: 'tip', title: t(lesson.title), pattern: t(lesson.pattern), text: t(lesson.tip), examples: lesson.items.slice(0, 2) },
     ...shuffle(keyed).slice(0, 3).map(meaning),
     ...shuffle(keyed).map(({ phrase, key }) => fillPhrase(key, phrase)),
-    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, age !== '6-8' && index % 2 === 1)),
+    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, style !== 'easy' && index % 2 === 1)),
   ];
 }
 
@@ -211,12 +211,12 @@ function hearSentence({ card, key, sentence }: SentenceCard): Step {
   };
 }
 
-function sentenceSteps(cards: SentenceCard[], title: string, age: AgeGroup): Step[] {
+function sentenceSteps(cards: SentenceCard[], title: string, style: Style): Step[] {
   const read = (list: SentenceCard[]): Step => ({
     kind: 'read', title, lines: list.map(({ card, sentence }) => ({ english: sentence.en, uzbek: sentence.uz, imageKey: picture(card) })),
   });
-  const build = (list: SentenceCard[]) => shuffle(list).map(({ key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: [] }, age !== '6-8' && index % 2 === 1));
-  if (age === '6-8') return [read(cards), ...shuffle(cards).map(hearSentence), ...shuffle(cards).map((item) => fillSentence(item, 3)), ...build(cards).slice(0, 3)];
+  const build = (list: SentenceCard[]) => shuffle(list).map(({ key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: [] }, style !== 'easy' && index % 2 === 1));
+  if (style === 'easy') return [read(cards), ...shuffle(cards).map(hearSentence), ...shuffle(cards).map((item) => fillSentence(item, 3)), ...build(cards).slice(0, 3)];
   const [first, second] = [cards.slice(0, 4), cards.slice(4)];
   return [
     read(first), ...shuffle(first).map((item) => fillSentence(item, 4)),
@@ -226,20 +226,20 @@ function sentenceSteps(cards: SentenceCard[], title: string, age: AgeGroup): Ste
 }
 
 /** The lesson at the end of a unit: a bit of every topic, sentence and rule in it. */
-function checkSteps(unitId: string, age: AgeGroup): Step[] {
-  const unit = curriculum[age].find((item) => item.id === unitId);
+function checkSteps(unitId: string, style: Style): Step[] {
+  const unit = units.find((item) => item.id === unitId);
   if (!unit) return [];
   const topics = [...new Set(unit.nodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]))];
-  const choices = age === '6-8' ? 3 : 4;
+  const choices = style === 'easy' ? 3 : 4;
   // Taken in turns, so that every topic of the unit appears.
   const deal = <T,>(lists: T[][], count: number) => {
     const mixed = lists.map((list) => shuffle(list));
     return Array.from({ length: count }, (_, i) => mixed[i % mixed.length][Math.floor(i / mixed.length)]).filter(Boolean);
   };
-  const cards = deal(topics.map((lessonId) => getLesson(lessonId)!.words.map((word) => toCard({ lessonId, word }))), age === '6-8' ? 6 : 8);
+  const cards = deal(topics.map((lessonId) => getLesson(lessonId)!.words.map((word) => toCard({ lessonId, word }))), style === 'easy' ? 6 : 8);
   const rules = unit.nodes.filter((node) => node.kind === 'phrases').map((node) => getPhraseLesson(node.id)!.items.map((phrase, index) => ({ phrase, key: `${node.id}:${index}` })));
-  const lines = deal(topics.map((lessonId) => sentenceCards(lessonId)), age === '6-8' ? 5 : 6);
-  const kinds = reviewOrder[age];
+  const lines = deal(topics.map((lessonId) => sentenceCards(lessonId)), style === 'easy' ? 5 : 6);
+  const kinds = reviewOrder[style];
   return [
     ...cards.map((card, index) => wordStep(kinds[index % kinds.length], card, choices)),
     ...(rules.length ? shuffle(deal(rules, 4)).map(({ key, phrase }) => fillPhrase(key, phrase)) : []),
@@ -280,33 +280,29 @@ function letterSteps(group: Letter[]): Step[] {
 
 const uniqueKeys = (steps: Step[]) => [...new Set(steps.flatMap((step) => ('key' in step ? [step.key] : [])))];
 
-export const gameList: Record<AgeGroup, { id: string; title: string; detail: string; coverKey: string }[]> = {
-  '6-8': [
-    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
-    { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'school:Pencil' },
-    { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
-    { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'music:Headphones' },
-    { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
-    { id: 'chat', title: 'Mushukcha bilan suhbat', detail: 'Savolga mos javob ber', coverKey: 'animals:Cat' },
-  ],
-  '9-12': [
-    { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
-    { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
-    { id: 'sentence', title: 'Gap tuzish', detail: 'So‘zlarni tartib bilan joylashtir', coverKey: 'actions:Write' },
-    { id: 'listen', title: 'Topag‘on', detail: 'Ta’rifni tingla va rasmini top', coverKey: 'music:Headphones' },
-    { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
-    { id: 'chat', title: 'Savol-javob', detail: 'Suhbatga mos javobni tanla', coverKey: 'greetings:Hello' },
-  ],
-};
+/** One more game opens with every level. */
+export const gameList: { id: string; title: string; detail: string; coverKey: string }[] = [
+  { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
+  { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
+  { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'school:Pencil' },
+  { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'music:Headphones' },
+  { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
+  { id: 'chat', title: 'Mushukcha bilan suhbat', detail: 'Savolga mos javob ber', coverKey: 'animals:Cat' },
+  { id: 'sentence', title: 'Gap tuzish', detail: 'So‘zlarni tartib bilan joylashtir', coverKey: 'actions:Write' },
+];
 
-/** All words on the age path; topics split in two halves are counted once. */
-export function pathWords(age: AgeGroup): ReviewCard[] {
-  const ids = new Set(pathNodes(age).filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]));
+/** The lessons of a stage and of those before it: games use nothing harder. */
+const nodesUpTo = (stage: number) => units.filter((item) => item.stage <= stage).flatMap((item) => item.nodes);
+
+/** All words up to a stage; topics split in two halves are counted once. */
+export function pathWords(stage: number): ReviewCard[] {
+  const ids = new Set(nodesUpTo(stage).filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]));
   return lessons.filter((lesson) => ids.has(lesson.id)).flatMap((lesson) => lesson.words.map((word) => ({ lessonId: lesson.id, word })));
 }
 
-function gameSteps(id: string, age: AgeGroup): Step[] {
-  const cards = shuffle(pathWords(age)).map(toCard);
+function gameSteps(id: string, stage: number): Step[] {
+  const style = styleOfStage(stage);
+  const cards = shuffle(pathWords(stage)).map(toCard);
   const illustrated = cards.filter((card) => picture(card));
   switch (id) {
     case 'letters': {
@@ -328,22 +324,22 @@ function gameSteps(id: string, age: AgeGroup): Step[] {
       ];
     }
     case 'pairs': {
-      const size = age === '6-8' ? 4 : 5;
+      const size = style === 'easy' ? 4 : 5;
       return [0, 1, 2].map((round) => pairStep(cards.slice(round * size, (round + 1) * size)));
     }
     case 'listen':
-      return shuffle(pictureRounds[age]).slice(0, 5).map((round) => {
+      return shuffle(pictureRounds[style]).slice(0, 5).map((round) => {
         const word = getLesson(round.lessonId)!.words.find((item) => item.english === round.answer)!;
         const card = toCard({ lessonId: round.lessonId, word });
         return {
           kind: 'choice', layout: 'picture', key: card.key, title: t('Tingla va rasmni tanla'), say: word.english, answer: word.english,
-          solution: `${word.english}: ${t(round.uz)}`, prompt: { text: round.say, say: round.say, hideText: age === '6-8' },
-          options: shuffle([word, ...others(card, age === '6-8' ? 2 : 3)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
+          solution: `${word.english}: ${t(round.uz)}`, prompt: { text: round.say, say: round.say, hideText: style === 'easy' },
+          options: shuffle([word, ...others(card, style === 'easy' ? 2 : 3)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
         };
       });
     case 'memory':
       return illustrated.slice(0, 5).map((card) => {
-        const shown = shuffle([card.word, ...others(card, age === '6-8' ? 2 : 3)]);
+        const shown = shuffle([card.word, ...others(card, style === 'easy' ? 2 : 3)]);
         return {
           kind: 'choice', layout: 'text', key: card.key, title: t('Qaysi rasm yo‘qoldi?'), say: card.word.english, answer: card.word.english,
           solution: `${card.word.english}: ${t(card.word.uzbek)}`, prompt: { memory: shown.map((word) => wordKey(card.lessonId, word.english)) },
@@ -351,12 +347,12 @@ function gameSteps(id: string, age: AgeGroup): Step[] {
         };
       });
     case 'chat':
-      return shuffle(chats[age]).slice(0, 4).map((item) => ({
+      return shuffle(chats[style]).slice(0, 4).map((item) => ({
         kind: 'choice', layout: 'text', key: item.say, title: t('Mushukchaga javob ber'), say: item.answer, solution: item.answer, answer: item.answer,
         prompt: { text: item.say, say: item.say }, options: shuffle([item.answer, ...item.wrong]).map((label) => ({ id: label, label })),
       }));
     case 'sentence': {
-      const ids = new Set(pathNodes(age).filter((node) => node.kind === 'phrases').map((node) => node.id));
+      const ids = new Set(nodesUpTo(stage).filter((node) => node.kind === 'phrases').map((node) => node.id));
       return shuffle(phraseLessons.filter((lesson) => ids.has(lesson.id)).flatMap((lesson) => lesson.items)).slice(0, 6)
         .map((phrase) => buildPhrase(phrase.en, phrase, false));
     }
@@ -369,26 +365,28 @@ function gameSteps(id: string, age: AgeGroup): Step[] {
 
 type Memory = { progress: Record<string, number>; difficult: string[]; schedule: ReviewSchedule };
 
-const reviewOrder: Record<AgeGroup, WordExercise[]> = {
-  '6-8': ['picture', 'nameIt', 'listenPicture', 'toEnglish'],
-  '9-12': ['toEnglish', 'spell', 'listenWord', 'nameIt'],
+const reviewOrder: Record<Style, WordExercise[]> = {
+  easy: ['picture', 'nameIt', 'listenPicture', 'toEnglish'],
+  full: ['toEnglish', 'spell', 'listenWord', 'nameIt'],
 };
 
 /** Turns an address such as `colors~1`, `g-can`, `story-park`, `game-pairs` or `review` into a playable session. */
-export function buildSession(id: string, age: AgeGroup, memory: Memory): Session | null {
+/** Lessons keep the style of their place on the path; games and reviews follow the stage of the learner. */
+export function buildSession(id: string, stage: number, memory: Memory): Session | null {
+  const style = styleOf(id) ?? styleOfStage(stage);
   if (id === 'review' || id === 'mistakes') {
     const cards = (id === 'review'
       ? getReviewCards(memory.progress, memory.difficult, memory.schedule, 10)
       : getMistakeCards(memory.difficult, 10)).map(toCard);
-    const kinds = reviewOrder[age];
+    const kinds = reviewOrder[style];
     return {
       id, kind: 'review', title: id === 'review' ? t('Takrorlash') : t('Xatolar ustida ishlash'), keys: cards.map((card) => card.key),
-      steps: cards.map((card, index) => wordStep(kinds[index % kinds.length], card, age === '6-8' ? 3 : 4)),
+      steps: cards.map((card, index) => wordStep(kinds[index % kinds.length], card, style === 'easy' ? 3 : 4)),
     };
   }
   if (id.startsWith('game-')) {
-    const game = gameList[age].find((item) => `game-${item.id}` === id);
-    return game ? { id, kind: 'game', title: t(game.title), keys: [], steps: gameSteps(game.id, age) } : null;
+    const game = gameList.find((item) => `game-${item.id}` === id);
+    return game ? { id, kind: 'game', title: t(game.title), keys: [], steps: gameSteps(game.id, stage) } : null;
   }
   if (id.startsWith('story-')) {
     const story = stories.find((item) => `story-${item.id}` === id);
@@ -415,16 +413,16 @@ export function buildSession(id: string, age: AgeGroup, memory: Memory): Session
         {
           kind: 'choice', layout: 'text', key: `${id}:answer`, title: t(talk.prompt), prompt: { lines: talk.lines }, answer: talk.answer,
           say: talk.answer, solution: talk.answer,
-          // The translation would give the answer away to older learners.
-          options: shuffle(talk.choices).map((item) => ({ id: item.english, label: item.english, detail: age === '6-8' ? t(item.uzbek) : undefined })),
+          // From the third stage on, the translation would give the answer away.
+          options: shuffle(talk.choices).map((item) => ({ id: item.english, label: item.english, detail: style === 'easy' ? t(item.uzbek) : undefined })),
         },
-        buildPhrase(`${id}:build`, { en: line.english, uz: line.uzbek, gap: '', wrong: [] }, age !== '6-8'),
+        buildPhrase(`${id}:build`, { en: line.english, uz: line.uzbek, gap: '', wrong: [] }, style !== 'easy'),
       ],
     };
   }
   if (getPhraseLesson(id)) {
     const lesson = getPhraseLesson(id)!;
-    return { id, kind: 'phrases', title: t(lesson.title), steps: phraseSteps(id, age), keys: lesson.items.map((_, index) => `${id}:${index}`) };
+    return { id, kind: 'phrases', title: t(lesson.title), steps: phraseSteps(id, style), keys: lesson.items.map((_, index) => `${id}:${index}`) };
   }
   if (id.startsWith('abc-')) {
     const group = letterGroup(id);
@@ -432,7 +430,7 @@ export function buildSession(id: string, age: AgeGroup, memory: Memory): Session
     return { id, kind: 'letters', title: t('{list} harflari', { list: letterRange(group) }), steps: letterSteps(group), keys: group.map((item) => `letter:${item.letter}`) };
   }
   if (id.startsWith('check-')) {
-    const steps = checkSteps(id.slice('check-'.length), age);
+    const steps = checkSteps(id.slice('check-'.length), style);
     return steps.length ? { id, kind: 'phrases', title: t('Bo‘lim yakuni'), steps, keys: uniqueKeys(steps) } : null;
   }
   const said = id.match(/^say([12]?)-(.+)$/);
@@ -440,13 +438,12 @@ export function buildSession(id: string, age: AgeGroup, memory: Memory): Session
     const cards = sentenceCards(said[2], said[1]);
     if (!cards.length) return null;
     const title = t('{title}: gaplar', { title: t(getLesson(said[2])!.title) });
-    return { id, kind: 'phrases', title, steps: sentenceSteps(cards, title, said[1] ? '6-8' : '9-12'), keys: cards.map((item) => item.key) };
+    return { id, kind: 'phrases', title, steps: sentenceSteps(cards, title, said[1] ? 'easy' : 'full'), keys: cards.map((item) => item.key) };
   }
   const [lessonId, part] = id.split('~');
   const lesson = getLesson(lessonId);
   if (!lesson || (part && part !== '1' && part !== '2')) return null;
   const chosen = part ? lesson.words.slice((Number(part) - 1) * 4, Number(part) * 4) : lesson.words;
   const cards = chosen.map((word) => toCard({ lessonId, word }));
-  // A whole topic opened on the 6-8 path would be too long, so the exercises of the next group are used.
-  return { id, kind: 'words', title: t(lesson.title), keys: cards.map((card) => card.key), steps: wordSteps(cards, part ? '6-8' : '9-12') };
+  return { id, kind: 'words', title: t(lesson.title), keys: cards.map((card) => card.key), steps: wordSteps(cards, part ? 'easy' : 'full') };
 }

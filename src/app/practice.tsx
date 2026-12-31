@@ -17,11 +17,11 @@ import { theme, ui } from '@/theme';
 const open = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
 
 export default function PracticeScreen() {
-  const { progress, stats, ageGroup, start } = useProgress();
+  const { progress, stats, style, start } = useProgress();
   const { available, fontScale } = usePageLayout();
   const due = countDueReviews(progress, stats.reviewSchedule);
   const mistakes = stats.difficult.length;
-  const first = hasStudiedWords(progress, stats.reviewSchedule) ? undefined : nextNode(ageGroup, start[ageGroup], { progress, stats });
+  const first = hasStudiedWords(progress, stats.reviewSchedule) ? undefined : nextNode(start, { progress, stats });
   /** A new game opens with every level. */
   const { level } = learnerLevel(stats.xp);
   const wide = available >= 760;
@@ -48,14 +48,14 @@ export default function PracticeScreen() {
         </View>
         <View style={{ flex: wide ? 1 : undefined }}><DailyGoal /></View>
       </View>
-      {ageGroup === '6-8' && <Push onPress={() => router.push('/alphabet')} border={theme.line} radius={18} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: ui.space.card }}>
+      {style === 'easy' && <Push onPress={() => router.push('/alphabet')} border={theme.line} radius={18} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: ui.space.card }}>
         <Text style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', color: theme.brand }}>Abc</Text>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={{ ...ui.type.card, fontWeight: '800' }}>{t('Ingliz alifbosi')}</Text>
         </View>
       </Push>}
       <TileGroup title={t('O‘yinlar')}>
-        {gameList[ageGroup].map((game, index) => (
+        {gameList.map((game, index) => (
           <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={level > index ? t(game.detail) : t('{n}-darajada ochiladi', { n: index + 1 })} locked={level <= index} onPress={() => open(`game-${game.id}`)} />
         ))}
       </TileGroup>

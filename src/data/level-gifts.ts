@@ -1,28 +1,29 @@
-import type { AgeGroup } from './ages';
 import { conversations, stories } from './conversations';
 import { isReached, pathNodes } from './curriculum';
 import { gameList } from './session';
 
-/** The stories or talks of an age, from easy to hard: a new one opens with every level. */
-export function tales(kind: 'story' | 'talk', group: AgeGroup) {
-  const order = pathNodes(group).map((node) => node.id);
-  const all: { id: string; age: AgeGroup; title: string; coverKey: string; lines: unknown[] }[] = kind === 'story' ? stories : conversations;
-  return all.filter((item) => item.age === group).map((item) => ({ item, id: `${kind}-${item.id}` })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+/** The stories or talks, from easy to hard, with the level that opens each: a new one with every level from the learner's own start; the ones before it are open. */
+export function tales(kind: 'story' | 'talk', start?: string) {
+  const order = pathNodes.map((node) => node.id);
+  const all: { id: string; title: string; coverKey: string; lines: unknown[] }[] = kind === 'story' ? stories : conversations;
+  const sorted = all.map((item) => ({ item, id: `${kind}-${item.id}` })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const before = sorted.filter(({ id }) => order.indexOf(id) < order.indexOf(start ?? '')).length;
+  return sorted.map((tale, index) => ({ ...tale, level: Math.max(1, index - before + 1) }));
 }
 
 /** Levels that bring a badge on the profile. */
 export const levelBadges = [5, 10, 20, 30];
 
-type Learner = { group: AgeGroup; start?: string } & Parameters<typeof isReached>[2];
+type Learner = { start?: string } & Parameters<typeof isReached>[1];
 /** `id` is the address of the lesson, `title` is written in Uzbek; a badge has neither. */
 export type Gift = { kind: 'game' | 'story' | 'talk'; id: string; title: string; coverKey: string } | { kind: 'badge' };
 
 /** What a level opens. Stories that the path has opened already are nothing new. */
-export function levelGifts(level: number, { group, start, progress, stats }: Learner): Gift[] {
-  const game = gameList[group][level - 1];
-  const story = tales('story', group)[level - 1];
-  const talk = tales('talk', group)[level - 1];
-  const fresh = (id: string, done: Record<string, boolean>, key: string) => !done[key] && !isReached(group, start, { progress, stats }, id);
+export function levelGifts(level: number, { start, progress, stats }: Learner): Gift[] {
+  const game = gameList[level - 1];
+  const story = tales('story', start).findLast((tale) => tale.level === level);
+  const talk = tales('talk', start).findLast((tale) => tale.level === level);
+  const fresh = (id: string, done: Record<string, boolean>, key: string) => !done[key] && !isReached(start, { progress, stats }, id);
   return [
     ...(game ? [{ kind: 'game' as const, id: `game-${game.id}`, title: game.title, coverKey: game.coverKey }] : []),
     ...(story && fresh(story.id, stats.stories, story.item.id) ? [{ kind: 'story' as const, id: story.id, title: story.item.title, coverKey: story.item.coverKey }] : []),

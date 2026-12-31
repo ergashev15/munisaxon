@@ -12,9 +12,9 @@ export const giftName = (gift: Gift) => (gift.kind === 'badge' ? t('nishon') : t
 
 /** The learner's own level, the stars that are left to the next one, and what opens next. */
 export function LevelBar({ light = false }: { /** On the dark card of the profile. */ light?: boolean }) {
-  const { progress, stats, ageGroup, start } = useProgress();
+  const { progress, stats, start } = useProgress();
   const { level, have, need } = learnerLevel(stats.xp);
-  const next = nextGift(level, { group: ageGroup, start: start[ageGroup], progress, stats });
+  const next = nextGift(level, { start, progress, stats });
   const opens = next && `${t('{n}-daraja', { n: next.level })}: ${giftName(next.gift)}`;
   const color = light ? theme.card : theme.ink;
   return (

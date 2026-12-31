@@ -1,4 +1,3 @@
-import type { AgeGroup } from './ages';
 import { emptyHome, type CareId, type CatHome } from './cat-home';
 import type { ReviewSchedule } from './review';
 
@@ -33,17 +32,17 @@ export const initialStats: Stats = {
   reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, home: emptyHome,
 };
 
-export type Start = Partial<Record<AgeGroup, string>>;
+/** `path` is the lesson this learner starts from. Older versions had one start for each age; theirs are kept as they are. */
+export type Start = Partial<Record<string, string>>;
 
 /** Everything that is kept in the account. */
 export type Snapshot = {
-  progress: Progress; stats: Stats; age: number | null;
-  /** The lesson each path starts from, by the learner's level. */
+  progress: Progress; stats: Stats;
   start: Start;
   /** Marks of the last saves, only in the saved copy: they tell a device that a save arrived although its answer was lost. */
   saves?: string[];
 };
-export const emptySnapshot: Snapshot = { progress: {}, stats: initialStats, age: null, start: {} };
+export const emptySnapshot: Snapshot = { progress: {}, stats: initialStats, start: {} };
 
 const dayNumber = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
@@ -66,10 +65,13 @@ function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = 
   for (const [id, day] of Object.entries(l.care) as [CareId, string][]) if (day > (care[id] ?? '')) care[id] = day;
   // An older version drops the wall from the saved copy; it stays on the device that chose it.
   const wall = l.wall !== b.wall ? l.wall : r.wall ?? l.wall;
+  // What this device put away or back since the last sync is done to the saved copy as well.
+  const [mine, before] = [l.away ?? [], b.away ?? []];
+  const away = [...new Set([...(r.away ?? before).filter((place) => mine.includes(place) || !before.includes(place)), ...mine.filter((place) => !before.includes(place) || !r.away)])];
   return {
     spent: r.spent + Math.max(0, l.spent - b.spent), owned: [...new Set([...r.owned, ...l.owned])], care,
     careCount: r.careCount + Math.max(0, l.careCount - b.careCount),
-    ...(wall ? { wall } : null),
+    ...(wall ? { wall } : null), ...(away.length || r.away || l.away ? { away } : null),
   };
 }
 
@@ -113,7 +115,7 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
   const streak = mergeStreak(l, r);
 
   const start = { ...local.start, ...remote.start };
-  for (const [group, id] of Object.entries(local.start) as [AgeGroup, string][]) if (id !== base.start?.[group]) start[group] = id;
+  for (const [group, id] of Object.entries(local.start) as [string, string][]) if (id !== base.start?.[group]) start[group] = id;
 
   // The same order of keys as on the device: the two are compared as text.
   return {
@@ -126,7 +128,6 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
       reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount, extraDay, extraCount,
       home: mergeHome(r.home, l.home, b.home),
     },
-    age: local.age !== null && base.age !== null && local.age !== base.age ? local.age : remote.age ?? local.age,
     start,
   };
 }

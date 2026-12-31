@@ -1,8 +1,5 @@
-import type { AgeGroup } from './ages';
-
 export type Conversation = {
   id: string;
-  age: AgeGroup;
   title: string;
   coverKey: string;
   lines: { speaker: string; english: string; uzbek: string }[];
@@ -13,7 +10,7 @@ export type Conversation = {
 
 export const conversations: Conversation[] = [
   {
-    id: 'greeting', age: '6-8', title: 'Salomlashish', coverKey: 'greetings:Hello',
+    id: 'greeting', title: 'Salomlashish', coverKey: 'greetings:Hello',
     lines: [
       { speaker: 'Mushukcha', english: 'Hello! My name is Mimi.', uzbek: 'Salom! Mening ismim Mimi.' },
       { speaker: 'Do‘st', english: 'Hello, Mimi! How are you?', uzbek: 'Salom, Mimi! Ahvoling qanday?' },
@@ -26,7 +23,7 @@ export const conversations: Conversation[] = [
     ], answer: 'I am happy, thanks!',
   },
   {
-    id: 'fruit', age: '6-8', title: 'Meva tanlash', coverKey: 'things:Apple',
+    id: 'fruit', title: 'Meva tanlash', coverKey: 'things:Apple',
     lines: [
       { speaker: 'Do‘st', english: 'Do you like apples?', uzbek: 'Sen olmalarni yoqtirasanmi?' },
       { speaker: 'Mushukcha', english: 'Yes, I like apples!', uzbek: 'Ha, men olmalarni yoqtiraman!' },
@@ -39,7 +36,7 @@ export const conversations: Conversation[] = [
     ], answer: 'I like red apples.',
   },
   {
-    id: 'school', age: '9-12', title: 'Maktabda', coverKey: 'school:Pencil',
+    id: 'school', title: 'Maktabda', coverKey: 'school:Pencil',
     lines: [
       { speaker: 'Mushukcha', english: 'I have a pencil.', uzbek: 'Menda qalam bor.' },
       { speaker: 'Do‘st', english: 'Can I have a pencil, please?', uzbek: 'Iltimos, menga qalam bera olasanmi?' },
@@ -52,7 +49,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, here you are!',
   },
   {
-    id: 'weather', age: '9-12', title: 'Ob-havo', coverKey: 'weather:Sunny',
+    id: 'weather', title: 'Ob-havo', coverKey: 'weather:Sunny',
     lines: [
       { speaker: 'Do‘st', english: 'What is the weather like today?', uzbek: 'Bugun ob-havo qanday?' },
       { speaker: 'Mushukcha', english: 'Look! The sun is shining.', uzbek: 'Qara! Quyosh charaqlayapti.' },
@@ -65,7 +62,7 @@ export const conversations: Conversation[] = [
     ], answer: 'It is sunny today.',
   },
   {
-    id: 'family', age: '6-8', title: 'Oilam', coverKey: 'family:Mother',
+    id: 'family', title: 'Oilam', coverKey: 'family:Mother',
     lines: [
       { speaker: 'Mushukcha', english: 'This is my mother.', uzbek: 'Bu mening onam.' },
       { speaker: 'Do‘st', english: 'Hello! Nice to meet you.', uzbek: 'Salom! Tanishganimdan xursandman.' },
@@ -78,7 +75,7 @@ export const conversations: Conversation[] = [
     ], answer: 'This is my mother.',
   },
   {
-    id: 'directions', age: '9-12', title: 'Yo‘l so‘rash', coverKey: 'places:Library',
+    id: 'directions', title: 'Yo‘l so‘rash', coverKey: 'places:Library',
     lines: [
       { speaker: 'Mushukcha', english: 'Excuse me, where is the library?', uzbek: 'Kechirasiz, kutubxona qayerda?' },
       { speaker: 'Do‘st', english: 'It is next to the museum.', uzbek: 'U muzeyning yonida.' },
@@ -92,7 +89,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, take bus number five.',
   },
   {
-    id: 'cafe', age: '9-12', title: 'Kafeda', coverKey: 'food:Sandwich',
+    id: 'cafe', title: 'Kafeda', coverKey: 'food:Sandwich',
     lines: [
       { speaker: 'Do‘st', english: 'Hi! What would you like to order?', uzbek: 'Salom! Nima buyurtma qilasiz?' },
       { speaker: 'Mushukcha', english: 'I would like a cheese sandwich, please.', uzbek: 'Pishloqli sendvich bersangiz.' },
@@ -106,7 +103,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Just a glass of water, please.',
   },
   {
-    id: 'weekend', age: '9-12', title: 'Dam olish rejasi', coverKey: 'days:Weekend',
+    id: 'weekend', title: 'Dam olish rejasi', coverKey: 'days:Weekend',
     lines: [
       { speaker: 'Mushukcha', english: 'Are you doing anything this weekend?', uzbek: 'Dam olish kunlari biror rejang bormi?' },
       { speaker: 'Do‘st', english: 'Not really. Do you have an idea?', uzbek: 'Uncha emas. Biror taklifing bormi?' },
@@ -120,7 +117,7 @@ export const conversations: Conversation[] = [
     ], answer: 'That sounds great! What time shall we meet?',
   },
   {
-    id: 'toy', age: '6-8', title: 'Yo‘qolgan to‘p', coverKey: 'things:Ball',
+    id: 'toy', title: 'Yo‘qolgan to‘p', coverKey: 'things:Ball',
     lines: [
       { speaker: 'Mushukcha', english: 'Where is my ball?', uzbek: 'To‘pim qayerda?' },
       { speaker: 'Do‘st', english: 'It is under the table.', uzbek: 'U stol tagida.' },
@@ -133,7 +130,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Thanks! You are a good friend.',
   },
   {
-    id: 'birthday', age: '9-12', title: 'Tug‘ilgan kun', coverKey: 'food:Cake',
+    id: 'birthday', title: 'Tug‘ilgan kun', coverKey: 'food:Cake',
     lines: [
       { speaker: 'Do‘st', english: 'When is your birthday?', uzbek: 'Tug‘ilgan kuning qachon?' },
       { speaker: 'Mushukcha', english: 'It is on Saturday. Can you come to my party?', uzbek: 'Shanba kuni. Bayramimga kela olasanmi?' },
@@ -146,7 +143,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Yes, I can! What time does it start?',
   },
   {
-    id: 'snack', age: '6-8', title: 'Och qoldim', coverKey: 'food:Sandwich',
+    id: 'snack', title: 'Och qoldim', coverKey: 'food:Sandwich',
     lines: [
       { speaker: 'Do‘st', english: 'I am hungry.', uzbek: 'Qornim och.' },
       { speaker: 'Mushukcha', english: 'Do you like cheese?', uzbek: 'Pishloqni yoqtirasanmi?' },
@@ -160,7 +157,7 @@ export const conversations: Conversation[] = [
     ], answer: 'Here is a cheese sandwich.',
   },
   {
-    id: 'pet', age: '6-8', title: 'Mening itim', coverKey: 'animals:Dog',
+    id: 'pet', title: 'Mening itim', coverKey: 'animals:Dog',
     lines: [
       { speaker: 'Mushukcha', english: 'Is this your dog?', uzbek: 'Bu sening itingmi?' },
       { speaker: 'Do‘st', english: 'Yes, his name is Rex.', uzbek: 'Ha, uning ismi Reks.' },
@@ -174,7 +171,7 @@ export const conversations: Conversation[] = [
     ], answer: 'He can jump high.',
   },
   {
-    id: 'shop', age: '9-12', title: 'Do‘konda', coverKey: 'things:Book',
+    id: 'shop', title: 'Do‘konda', coverKey: 'things:Book',
     lines: [
       { speaker: 'Do‘st', english: 'Hello, I want to buy a notebook.', uzbek: 'Salom, daftar sotib olmoqchiman.' },
       { speaker: 'Mushukcha', english: 'What colour do you like?', uzbek: 'Qaysi rangni yoqtirasan?' },
@@ -188,7 +185,7 @@ export const conversations: Conversation[] = [
     ], answer: 'It is two dollars.',
   },
   {
-    id: 'sports-club', age: '9-12', title: 'Sport to‘garagi', coverKey: 'sports:Basketball',
+    id: 'sports-club', title: 'Sport to‘garagi', coverKey: 'sports:Basketball',
     lines: [
       { speaker: 'Mushukcha', english: 'What do you do after school?', uzbek: 'Maktabdan keyin nima qilasan?' },
       { speaker: 'Do‘st', english: 'I play basketball on Tuesday and Friday.', uzbek: 'Seshanba va juma kunlari basketbol o‘ynayman.' },
@@ -205,7 +202,6 @@ export const conversations: Conversation[] = [
 
 export type Story = {
   id: string;
-  age: AgeGroup;
   title: string;
   coverKey: string;
   lines: { english: string; uzbek: string; imageKey?: string; speaker?: string }[];
@@ -215,7 +211,7 @@ export type Story = {
 /** The last eight are Aesop’s fables (public domain), told again in short sentences for each age. */
 export const stories: Story[] = [
   {
-    id: 'meeting', age: '6-8', title: 'Tanishamiz', coverKey: 'greetings:Hello',
+    id: 'meeting', title: 'Tanishamiz', coverKey: 'greetings:Hello',
     lines: [
       { speaker: 'Mushukcha', english: 'Hello! My name is Mimi.', uzbek: 'Salom! Mening ismim Mimi.' },
       { speaker: 'Mushukcha', english: 'What is your name?', uzbek: 'Isming nima?' },
@@ -228,7 +224,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'new-friend', age: '9-12', title: 'Yangi do‘st', coverKey: 'greetings:Hello',
+    id: 'new-friend', title: 'Yangi do‘st', coverKey: 'greetings:Hello',
     lines: [
       { speaker: 'Do‘st', english: 'Hello, my name is Aziz.', uzbek: 'Salom, mening ismim Aziz.' },
       { speaker: 'Mushukcha', english: 'Hello! Nice to meet you.', uzbek: 'Salom! Tanishganimizdan xursandman.' },
@@ -244,7 +240,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'market', age: '6-8', title: 'Bozordagi mevalar', coverKey: 'places:Market',
+    id: 'market', title: 'Bozordagi mevalar', coverKey: 'places:Market',
     lines: [
       { english: 'Mimi goes to the market.', uzbek: 'Mimi bozorga boradi.', imageKey: 'places:Market' },
       { english: 'She sees a red apple and a yellow banana.', uzbek: 'U qizil olma va sariq bananni ko‘radi.', imageKey: 'fruits:Banana' },
@@ -256,7 +252,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'park', age: '6-8', title: 'Bog‘dagi do‘st', coverKey: 'places:Park',
+    id: 'park', title: 'Bog‘dagi do‘st', coverKey: 'places:Park',
     lines: [
       { english: 'It is a sunny day.', uzbek: 'Bugun havo quyoshli.', imageKey: 'weather:Sunny' },
       { english: 'Mimi goes to the park with a ball.', uzbek: 'Mimi to‘p bilan bog‘ga boradi.', imageKey: 'things:Ball' },
@@ -268,7 +264,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'school-day', age: '6-8', title: 'Maktab kuni', coverKey: 'school:Bag',
+    id: 'school-day', title: 'Maktab kuni', coverKey: 'school:Bag',
     lines: [
       { english: 'Mimi puts a book in her bag.', uzbek: 'Mimi sumkasiga kitob soladi.', imageKey: 'things:Book' },
       { english: 'She takes a pencil to school.', uzbek: 'U maktabga qalam olib boradi.', imageKey: 'school:Pencil' },
@@ -280,7 +276,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'lost-dog', age: '9-12', title: 'Yo‘qolgan it', coverKey: 'animals:Dog',
+    id: 'lost-dog', title: 'Yo‘qolgan it', coverKey: 'animals:Dog',
     lines: [
       { english: 'Aziz finds a small dog near the school.', uzbek: 'Aziz maktab yonida kichkina itni topib oladi.', imageKey: 'animals:Dog' },
       { english: 'The dog is cold and hungry.', uzbek: 'It sovqotgan va och.', imageKey: 'weather:Cold' },
@@ -294,7 +290,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'first-concert', age: '9-12', title: 'Birinchi konsert', coverKey: 'music:Guitar',
+    id: 'first-concert', title: 'Birinchi konsert', coverKey: 'music:Guitar',
     lines: [
       { english: 'Lola plays the guitar every evening.', uzbek: 'Lola har oqshom gitara chaladi.', imageKey: 'music:Guitar' },
       { english: 'On Saturday there is a concert at school.', uzbek: 'Shanba kuni maktabda konsert bor.', imageKey: 'days:Saturday' },
@@ -308,7 +304,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'farm-day', age: '6-8', title: 'Fermada bir kun', coverKey: 'farm:Cow',
+    id: 'farm-day', title: 'Fermada bir kun', coverKey: 'farm:Cow',
     lines: [
       { english: 'Mimi is on a farm.', uzbek: 'Mimi fermada.', imageKey: 'farm:Goat' },
       { english: 'She sees a big cow and a small duck.', uzbek: 'U katta sigir va kichik o‘rdakni ko‘radi.', imageKey: 'farm:Cow' },
@@ -321,7 +317,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'snow-day', age: '9-12', title: 'Qorli kun', coverKey: 'weather:Snowy',
+    id: 'snow-day', title: 'Qorli kun', coverKey: 'weather:Snowy',
     lines: [
       { english: 'It was cold on Monday morning.', uzbek: 'Dushanba ertalab havo sovuq edi.', imageKey: 'weather:Cold' },
       { english: 'There was a lot of snow, and the bus was late.', uzbek: 'Qor ko‘p yoqqan, avtobus kechikkan edi.', imageKey: 'transport:Bus' },
@@ -335,7 +331,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'birthday-cake', age: '6-8', title: 'Tug‘ilgan kun torti', coverKey: 'food:Cake',
+    id: 'birthday-cake', title: 'Tug‘ilgan kun torti', coverKey: 'food:Cake',
     lines: [
       { english: 'Today is Mimi’s birthday.', uzbek: 'Bugun Mimining tug‘ilgan kuni.', imageKey: 'feelings:Happy' },
       { english: 'Her mother makes a big cake.', uzbek: 'Onasi katta tort tayyorlaydi.', imageKey: 'food:Cake' },
@@ -348,7 +344,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'lost-hat', age: '6-8', title: 'Shlyapa qayerda?', coverKey: 'clothes:Hat',
+    id: 'lost-hat', title: 'Shlyapa qayerda?', coverKey: 'clothes:Hat',
     lines: [
       { english: 'Mimi can’t find her blue hat.', uzbek: 'Mimi ko‘k shlyapasini topa olmayapti.', imageKey: 'clothes:Hat' },
       { english: 'It is not under the bed.', uzbek: 'U karavot tagida emas.', imageKey: 'home:Bed' },
@@ -361,7 +357,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'rainy-day', age: '6-8', title: 'Yomg‘irli kun', coverKey: 'weather:Rainy',
+    id: 'rainy-day', title: 'Yomg‘irli kun', coverKey: 'weather:Rainy',
     lines: [
       { english: 'It is rainy today.', uzbek: 'Bugun havo yomg‘irli.', imageKey: 'weather:Rainy' },
       { english: 'Mimi can’t go to the park.', uzbek: 'Mimi bog‘ga bora olmaydi.', imageKey: 'places:Park' },
@@ -374,7 +370,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'school-garden', age: '9-12', title: 'Maktab bog‘i', coverKey: 'vegetables:Carrot',
+    id: 'school-garden', title: 'Maktab bog‘i', coverKey: 'vegetables:Carrot',
     lines: [
       { english: 'Our class has a small garden behind the school.', uzbek: 'Sinfimizning maktab orqasida kichik bog‘i bor.', imageKey: 'nature:Tree' },
       { english: 'On Monday we put the carrot seeds in the ground.', uzbek: 'Dushanba kuni yerga sabzi urug‘ini ekdik.', imageKey: 'vegetables:Carrot' },
@@ -389,7 +385,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'big-match', age: '9-12', title: 'Katta o‘yin', coverKey: 'sports:Football',
+    id: 'big-match', title: 'Katta o‘yin', coverKey: 'sports:Football',
     lines: [
       { english: 'Today our team plays an important match.', uzbek: 'Bugun jamoamiz muhim o‘yin o‘ynaydi.', imageKey: 'sports:Football' },
       { english: 'Jasur is the smallest boy in the team, but he is very fast.', uzbek: 'Jasur jamoadagi eng kichkina bola, lekin u juda tez.', imageKey: 'sports:Running' },
@@ -404,7 +400,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'night-train', age: '9-12', title: 'Tungi poyezd', coverKey: 'transport:Train',
+    id: 'night-train', title: 'Tungi poyezd', coverKey: 'transport:Train',
     lines: [
       { english: 'Laylo and her father are on the train to Khiva.', uzbek: 'Laylo otasi bilan Xivaga ketayotgan poyezdda.', imageKey: 'transport:Train' },
       { english: 'It is night, and she can see many stars.', uzbek: 'Tun, u ko‘p yulduzlarni ko‘ryapti.', imageKey: 'nature:Star' },
@@ -419,7 +415,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'cooking-contest', age: '9-12', title: 'Oshpazlar bellashuvi', coverKey: 'jobs:Chef',
+    id: 'cooking-contest', title: 'Oshpazlar bellashuvi', coverKey: 'jobs:Chef',
     lines: [
       { english: 'Madina entered a cooking contest at her school.', uzbek: 'Madina maktabidagi pazandalik tanlovida qatnashdi.', imageKey: 'jobs:Chef' },
       { english: 'She wanted to make her grandmother’s soup.', uzbek: 'U buvisining sho‘rvasini pishirmoqchi edi.', imageKey: 'food:Soup' },
@@ -435,7 +431,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'lion-mouse', age: '6-8', title: 'Sher va sichqon', coverKey: 'animals:Lion',
+    id: 'lion-mouse', title: 'Sher va sichqon', coverKey: 'animals:Lion',
     lines: [
       { english: 'A big lion catches a little mouse.', uzbek: 'Katta sher kichkina sichqonni tutib oladi.', imageKey: 'animals:Lion' },
       { english: 'The mouse says, “Please let me go!”', uzbek: 'Sichqon: «Iltimos, qo‘yib yubor!» deydi.', imageKey: 'feelings:Scared' },
@@ -449,7 +445,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'rabbit-turtle', age: '6-8', title: 'Quyon va toshbaqa', coverKey: 'animals:Rabbit',
+    id: 'rabbit-turtle', title: 'Quyon va toshbaqa', coverKey: 'animals:Rabbit',
     lines: [
       { english: 'The rabbit is fast. The turtle is slow.', uzbek: 'Quyon tez. Toshbaqa sekin.', imageKey: 'animals:Rabbit' },
       { english: 'They run to the big tree.', uzbek: 'Ular katta daraxtgacha yugurishadi.', imageKey: 'nature:Tree' },
@@ -462,7 +458,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'clever-bird', age: '9-12', title: 'Aqlli qush', coverKey: 'animals:Bird',
+    id: 'clever-bird', title: 'Aqlli qush', coverKey: 'animals:Bird',
     lines: [
       { english: 'It was a hot summer day, and a bird was very thirsty.', uzbek: 'Issiq yoz kuni edi, bir qush juda chanqagan edi.', imageKey: 'weather:Hot' },
       { english: 'She found a tall jug with a little water in it.', uzbek: 'U ichida ozgina suvi bor baland ko‘za topdi.', imageKey: 'animals:Bird' },
@@ -477,7 +473,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'ant-grasshopper', age: '9-12', title: 'Chumoli va chigirtka', coverKey: 'insects:Ant',
+    id: 'ant-grasshopper', title: 'Chumoli va chigirtka', coverKey: 'insects:Ant',
     lines: [
       { english: 'All summer the grasshopper sang and danced.', uzbek: 'Chigirtka butun yoz kuylab, raqsga tushdi.', imageKey: 'insects:Grasshopper' },
       { english: 'The ant carried food to her house every day.', uzbek: 'Chumoli har kuni uyiga ovqat tashidi.', imageKey: 'insects:Ant' },
@@ -492,7 +488,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'wind-sun', age: '9-12', title: 'Shamol va quyosh', coverKey: 'weather:Windy',
+    id: 'wind-sun', title: 'Shamol va quyosh', coverKey: 'weather:Windy',
     lines: [
       { english: 'The wind and the sun saw a man in a long coat.', uzbek: 'Shamol va quyosh uzun palto kiygan odamni ko‘rdi.', imageKey: 'clothes:Coat' },
       { english: '“I am stronger than you,” said the wind.', uzbek: '«Men sendan kuchliroqman», dedi shamol.', imageKey: 'weather:Windy' },
@@ -507,7 +503,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'boy-wolf', age: '9-12', title: 'Yolg‘onchi cho‘pon', coverKey: 'farm:Sheep',
+    id: 'boy-wolf', title: 'Yolg‘onchi cho‘pon', coverKey: 'farm:Sheep',
     lines: [
       { english: 'A boy looked after the sheep of his village.', uzbek: 'Bir bola qishlog‘ining qo‘ylarini boqardi.', imageKey: 'farm:Sheep' },
       { english: 'He was bored, so he shouted, “A wolf! A wolf!”', uzbek: 'U zerikib: «Bo‘ri! Bo‘ri!» deb qichqirdi.', imageKey: 'music:Microphone' },
@@ -523,7 +519,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'golden-egg', age: '9-12', title: 'Oltin tuxum', coverKey: 'food:Egg',
+    id: 'golden-egg', title: 'Oltin tuxum', coverKey: 'food:Egg',
     lines: [
       { english: 'A poor farmer had a very unusual goose.', uzbek: 'Bir kambag‘al dehqonning juda g‘alati g‘ozi bor edi.', imageKey: 'jobs:Farmer' },
       { english: 'Every morning there was a golden egg under it.', uzbek: 'Har kuni ertalab uning tagida bitta oltin tuxum bo‘lardi.', imageKey: 'food:Egg' },
@@ -539,7 +535,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'bear-friends', age: '9-12', title: 'Ikki do‘st va ayiq', coverKey: 'animals:Bear',
+    id: 'bear-friends', title: 'Ikki do‘st va ayiq', coverKey: 'animals:Bear',
     lines: [
       { english: 'Two friends were walking through a forest when they saw a bear.', uzbek: 'Ikki do‘st o‘rmonda ketayotib, ayiqni ko‘rib qoldi.', imageKey: 'animals:Bear' },
       { english: 'One of them climbed a tree and didn’t help his friend.', uzbek: 'Bittasi daraxtga chiqib oldi va do‘stiga yordam bermadi.', imageKey: 'nature:Tree' },

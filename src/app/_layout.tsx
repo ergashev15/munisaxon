@@ -13,14 +13,11 @@ import { ProfileName } from '@/components/profile-name';
 import { GoalStrip } from '@/components/daily-goal';
 import { MascotFace } from '@/components/mascot';
 import { MenuIcon } from '@/components/menu-icon';
-import { Placement } from '@/components/placement';
 import { usePageLayout } from '@/components/screen';
 import { Sheets, useSheet } from '@/components/sheets';
 import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
 import { Welcome } from '@/components/welcome';
-import { isNodeDone, pathNodes } from '@/data/curriculum';
-import { levelChecks } from '@/data/level';
 import { cheapestFood, isCaredFor, starsLeft } from '@/data/cat-home';
 import { countDueReviews, metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -77,16 +74,13 @@ function Menu({ side }: { side: boolean }) {
 function App() {
   const pathname = usePathname();
   const { insets, side, rail, gutter } = usePageLayout();
-  const { ready, age, ageGroup, language, progress, stats, start, account, syncState, canSignIn } = useProgress();
-  const open = ready && age !== null && language !== null;
+  const { ready, language, stats, start, account, canSignIn } = useProgress();
+  const open = ready && start !== undefined && language !== null;
   const path = useRef(pathname);
   path.current = pathname;
   useEffect(() => (open ? followReminders(() => path.current.startsWith('/lesson/')) : undefined), [open]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: theme.ground }} />;
-  if (age === null || language === null) return <Welcome />;
-  // Asked once per path, before its first lesson; results that are still arriving may already hold the answer.
-  if (pathname === '/' && levelChecks[ageGroup] && !start[ageGroup] && !(account && syncState === 'loading')
-    && !pathNodes(ageGroup).some((node) => isNodeDone(node, { progress, stats }))) return <Placement />;
+  if (start === undefined || language === null) return <Welcome />;
   const tabs = menu.some((item) => item.path === pathname);
   // On the other pages the reminder waits until there is something to save.
   const reminder = tabs && !account && canSignIn && (stats.xp > 0 || pathname === '/rewards');
@@ -114,10 +108,10 @@ function App() {
             <Stack.Screen key={name} name={name} options={{ title: `${t(menu.find((item) => item.path === `/${name}`)!.label)} | Jajji English`, animation: 'none' }} />
           ))}
           <Stack.Screen name="lesson/[id]" options={{ title: 'Jajji English', gestureEnabled: false }} />
-          <Stack.Screen name="age" options={{ title: `${t('Yoshing nechada?')} | Jajji English` }} />
           <Stack.Screen name="settings" options={{ title: `${t('Sozlamalar')} | Jajji English` }} />
           <Stack.Screen name="account" options={{ title: `${t('Hisob')} | Jajji English` }} />
-          <Stack.Screen name="level" options={{ title: `${t('Daraja')} | Jajji English` }} />
+          <Stack.Screen name="level" options={{ title: `${t('Bosqich')} | Jajji English` }} />
+          <Stack.Screen name="room/[id]" options={{ title: 'Jajji English', animation: 'fade' }} />
           <Stack.Screen name="cat" options={{ title: `${t('Mushukcha uyi')} | Jajji English` }} />
           <Stack.Screen name="shop" options={{ title: `${t('Do‘kon')} | Jajji English` }} />
           <Stack.Screen name="alphabet" options={{ title: `${t('Ingliz alifbosi')} | Jajji English` }} />

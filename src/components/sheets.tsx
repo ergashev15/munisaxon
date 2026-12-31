@@ -1,6 +1,5 @@
 import { usePathname } from 'expo-router';
 import { useRef } from 'react';
-import { AgeForm } from '@/components/age-form';
 import { Settings } from '@/components/settings';
 import { backSheet, closeSheets, Sheet, useCloseSheet, useSheets } from '@/components/sheet';
 import { LanguageChoice } from '@/components/welcome';
@@ -16,11 +15,6 @@ export function useSheet() {
   return pathname === from.current ? sheets : [];
 }
 
-function AgeSheet({ under }: { under: boolean }) {
-  const close = useCloseSheet();
-  return <AgeForm onSaved={under ? backSheet : close} />;
-}
-
 function LanguageSheet({ under }: { under: boolean }) {
   const { language, setLanguage } = useProgress();
   const close = useCloseSheet();
@@ -32,8 +26,8 @@ export function Sheets({ sheets, covered }: { sheets: ReturnType<typeof useSheet
   if (!name) return null;
   const under = sheets.length > 1;
   return (
-    <Sheet covered={covered} title={name === 'age' ? t('Yoshing nechada?') : name === 'language' ? t('Til') : t('Sozlamalar')} onClose={closeSheets} onBack={under ? backSheet : undefined}>
-      {name === 'age' ? <AgeSheet under={under} /> : name === 'language' ? <LanguageSheet under={under} /> : <Settings />}
+    <Sheet covered={covered} title={name === 'language' ? t('Til') : t('Sozlamalar')} onClose={closeSheets} onBack={under ? backSheet : undefined}>
+      {name === 'language' ? <LanguageSheet under={under} /> : <Settings />}
     </Sheet>
   );
 }

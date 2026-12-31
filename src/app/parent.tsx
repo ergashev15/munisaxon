@@ -5,7 +5,7 @@ import { Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
-import { curriculum, isNodeDone, ownNodes } from '@/data/curriculum';
+import { isNodeDone, stages, units } from '@/data/curriculum';
 import { lessons, wordKey } from '@/data/lessons';
 import { countDueReviews } from '@/data/review';
 import { wordImages } from '@/data/word-images';
@@ -25,11 +25,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function ParentScreen() {
-  const { progress, stats, age, ageGroup, start } = useProgress();
+  const { progress, stats, stage } = useProgress();
   const { available } = usePageLayout();
   const [all, setAll] = useState(false);
   const wide = available >= 820;
-  const nodes = ownNodes(ageGroup, start[ageGroup], { progress, stats });
+  const current = units.filter((unit) => unit.stage === stage);
+  const nodes = current.flatMap((unit) => unit.nodes);
   const done = nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
   const studied = Object.keys(stats.reviewSchedule).length;
   const difficult = lessons.flatMap((lesson) => lesson.words
@@ -45,9 +46,9 @@ export default function ParentScreen() {
     <Screen back title={t('Ota-ona uchun')}>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 44 : 30 }}>
         <View style={{ flex: wide ? 1 : undefined, gap: 30 }}>
-          <Section title={t('{n} yoshlilar yo‘li', { n: age ?? '' })}>
+          <Section title={`${t('{n}-bosqich', { n: stage + 1 })}: ${t(stages[stage].title)}`}>
             <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('{a} / {b} dars tugatildi', { a: done, b: nodes.length })}</Text>
-            {curriculum[ageGroup].map((unit) => {
+            {current.map((unit) => {
               const finished = unit.nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
               return (
                 <View key={unit.id} style={{ gap: 6 }}>

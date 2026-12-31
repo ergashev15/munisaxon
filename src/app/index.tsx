@@ -12,7 +12,7 @@ import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
 import { letterGroup, letterRange } from '@/data/alphabet';
-import { curriculum, describeNode, isNodeDone, isOpen, nextNode, type Node, type Unit } from '@/data/curriculum';
+import { describeNode, isNodeDone, isOpen, nextNode, type Node, type Unit, stages, units } from '@/data/curriculum';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { easeOut, theme, tones, ui } from '@/theme';
@@ -39,7 +39,7 @@ function Paw({ size, color }: { size: number; color: string }) {
 }
 
 /** A lesson is a picture card, not a coin: the picture fills it and the unit's colour frames it. */
-function PathNode({ node, state, tone, onPress, label }: { node: Node; state: NodeState; tone: typeof tones[number]; onPress: () => void; label: string }) {
+function PathNode({ node, near, state, tone, onPress, label }: { node: Node; near: boolean; state: NodeState; tone: typeof tones[number]; onPress: () => void; label: string }) {
   const lit = state === 'done' || state === 'current';
   const image = node.kind === 'words' || node.kind === 'sentences';
   const quiet = '#4F6A3D';
@@ -48,7 +48,7 @@ function PathNode({ node, state, tone, onPress, label }: { node: Node; state: No
       style={{ width: NODE, height: NODE, alignItems: 'center', justifyContent: 'center' }}>
       {image ? (
         <View style={{ width: NODE - 10, height: NODE - 10, borderRadius: 19, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          <View style={{ opacity: lit ? 1 : 0.62 }}><WordPicture imageKey={node.coverKey!} size={62} still={state !== 'current'} /></View>
+          {near && <View style={{ opacity: lit ? 1 : 0.62 }}><WordPicture imageKey={node.coverKey!} size={62} still={state !== 'current'} /></View>}
         </View>
       ) : node.kind === 'letters' ? <Text maxFontSizeMultiplier={1} style={{ fontSize: 27, lineHeight: 34, fontWeight: '900', color: lit ? theme.card : quiet }}>{letterRange(letterGroup(node.id))}</Text>
         : <Icon name={node.kind === 'story' ? 'book' : node.kind === 'talk' ? 'chat' : node.kind === 'check' ? 'star' : 'letters'} size={46} color={lit ? theme.card : quiet} />}
@@ -65,13 +65,14 @@ function PathNode({ node, state, tone, onPress, label }: { node: Node; state: No
   );
 }
 
-function UnitBanner({ unit, index, done, minHeight, onHeight }: { unit: Unit; index: number; done: number; minHeight?: number; onHeight: (height: number) => void }) {
+function UnitBanner({ unit, done, minHeight, onHeight }: { unit: typeof units[number]; done: number; minHeight?: number; onHeight: (height: number) => void }) {
   const tone = tones[unit.tone];
   return (
     <View onLayout={({ nativeEvent }) => onHeight(nativeEvent.layout.height)} style={{ minHeight, backgroundColor: theme.ground, paddingTop: 10, paddingBottom: 6 }}>
       <View style={{ minHeight: bannerHeight, borderRadius: 18, backgroundColor: tone.face, flexDirection: 'row' }}>
         <View style={{ flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, gap: 2, justifyContent: 'center' }}>
-          <Text accessibilityRole="header" style={{ color: theme.card, ...ui.type.section, fontWeight: '800' }}>{index + 1}. {t(unit.title)}</Text>
+          <Text style={{ color: theme.card, ...ui.type.label, fontWeight: '700' }}>{t('{n}-bosqich', { n: unit.stage + 1 })}: {t(stages[unit.stage].title)}</Text>
+          <Text accessibilityRole="header" style={{ color: theme.card, ...ui.type.section, fontWeight: '800' }}>{unit.place + 1}. {t(unit.title)}</Text>
           <Text style={{ color: theme.card, ...ui.type.label, fontWeight: '700' }}>{t(unit.detail)}</Text>
         </View>
         <Text style={{ alignSelf: 'center', color: theme.card, fontSize: 16, lineHeight: 22, fontWeight: '800', paddingRight: 14 }}>{done}/{unit.nodes.length}</Text>
@@ -82,7 +83,7 @@ function UnitBanner({ unit, index, done, minHeight, onHeight }: { unit: Unit; in
 
 type PathSize = { height: number; nodes: number[] };
 
-function UnitPath({ unit, width, states, current, selected, onSelect, onSize }: { /** The lesson that comes next, wherever it is on the path. */ current?: Node; unit: Unit; width: number; states: NodeState[]; selected: string | null; onSelect: (id: string | null) => void; onSize: (size: PathSize) => void }) {
+function UnitPath({ unit, near, width, states, current, selected, onSelect, onSize }: { /** The lesson that comes next, wherever it is on the path. */ current?: Node; unit: Unit; /** Close to the screen: only then are its pictures loaded. */ near: boolean; width: number; states: NodeState[]; selected: string | null; onSelect: (id: string | null) => void; onSize: (size: PathSize) => void }) {
   const reducedMotion = useReducedMotion();
   const [labelHeights, setLabelHeights] = useState<Record<string, number>>({});
   const [cardHeight, setCardHeight] = useState(206);
@@ -115,13 +116,13 @@ function UnitPath({ unit, width, states, current, selected, onSelect, onSize }: 
         {last > 0 && <Path d={road(0, last)} stroke={theme.line} strokeWidth={16} fill="none" strokeLinecap="round" />}
         {reached !== 0 && last > 0 && <Path d={road(0, reached === -1 ? last : reached)} stroke={tone.face} strokeOpacity={0.45} strokeWidth={16} fill="none" strokeLinecap="round" />}
       </Svg>
-      {unit.nodes.length > 3 && kitten > 84 && <View style={{ position: 'absolute', top: y(2) - kitten * 0.5, [flip > 0 ? 'left' : 'right']: Math.max(0, kittenRoom - kitten) / 2 }}><Mascot size={kitten} /></View>}
+      {near && unit.nodes.length > 3 && kitten > 84 && <View style={{ position: 'absolute', top: y(2) - kitten * 0.5, [flip > 0 ? 'left' : 'right']: Math.max(0, kittenRoom - kitten) / 2 }}><Mascot size={kitten} /></View>}
       {unit.nodes.map((node, index) => {
         const { title } = describeNode(node);
         const state = states[index];
         return [
           <View key={node.id} style={{ position: 'absolute', left: x(index) - NODE / 2, top: y(index) - NODE / 2 }}>
-            <PathNode node={node} state={state} tone={tone} onPress={() => onSelect(selected === node.id ? null : node.id)}
+            <PathNode node={node} near={near} state={state} tone={tone} onPress={() => onSelect(selected === node.id ? null : node.id)}
               label={`${title}${state === 'done' ? `, ${t('tugatilgan')}` : state === 'locked' ? `, ${t('hali yopiq')}` : ''}`} />
           </View>,
           // The button already says the name to screen readers. The open card takes the place of the label.
@@ -173,18 +174,33 @@ function UnitPath({ unit, width, states, current, selected, onSelect, onSize }: 
 }
 
 export default function HomeScreen() {
-  const { progress, stats, ageGroup, start: starts } = useProgress();
+  const { progress, stats, start: from } = useProgress();
   const { available, gutter, side, rail } = usePageLayout();
   const [selected, setSelected] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const [banners, setBanners] = useState<Record<string, number>>({});
   const [paths, setPaths] = useState<Record<string, PathSize>>({});
-  const units = curriculum[ageGroup];
   // On the web the pinned banners lie on top of each other, so a taller one would show under the next.
   const tallest = process.env.EXPO_OS === 'web' && Object.keys(banners).length ? Math.ceil(Math.max(...Object.values(banners))) : undefined;
   const done = units.map((unit) => unit.nodes.map((node) => isNodeDone(node, { progress, stats })));
-  const current = nextNode(ageGroup, starts[ageGroup], { progress, stats });
+  const current = nextNode(from, { progress, stats });
   const currentId = current?.id;
+  // The pictures of the whole path would fill the memory of a small phone, so only the units around the screen have theirs.
+  const [near, setNear] = useState(() => {
+    const index = Math.max(0, units.findIndex((unit) => unit.nodes.some((node) => node.id === currentId)));
+    return [index - 1, index + 1];
+  });
+  const look = (y: number, height: number) => {
+    let top = 0;
+    let first = units.length;
+    let last = -1;
+    units.forEach((unit, index) => {
+      const bottom = top + (banners[unit.id] ?? 0) + (paths[unit.id]?.height ?? 0);
+      if (bottom > y - height * 1.5 && top < y + height * 2.5) { first = Math.min(first, index); last = index; }
+      top = bottom;
+    });
+    if (last >= 0) setNear((old) => (old[0] === first && old[1] === last ? old : [first, last]));
+  };
   const width = Math.min(540, available - (side ? 248 : 0) - (rail ? 320 : 0) - gutter * 2);
 
   // Open the page at the lesson that comes next.
@@ -209,17 +225,17 @@ export default function HomeScreen() {
     // The second, one-point move tells them where the page is.
     const timers = [setTimeout(() => go(target), 100), setTimeout(() => go(target + 1), 600)];
     return () => timers.forEach(clearTimeout);
-  }, [units, currentId, banners, paths]);
+  }, [currentId, banners, paths]);
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center' }}>
-      <ScrollView ref={scroll} onScrollBeginDrag={() => { touched.current = true; }} style={{ flex: 1 }} stickyHeaderIndices={units.map((_, index) => index * 2)}
+      <ScrollView ref={scroll} scrollEventThrottle={50} onScroll={({ nativeEvent }) => look(nativeEvent.contentOffset.y, nativeEvent.layoutMeasurement.height)} onScrollBeginDrag={() => { touched.current = true; }} style={{ flex: 1 }} stickyHeaderIndices={units.map((_, index) => index * 2)}
         contentContainerStyle={{ width: width + gutter * 2, alignSelf: 'center', paddingHorizontal: gutter, paddingBottom: 60 }}>
         {units.flatMap((unit, index) => [
-          <UnitBanner key={`${unit.id}-banner`} unit={unit} index={index} done={done[index].filter(Boolean).length} minHeight={tallest}
+          <UnitBanner key={`${unit.id}-banner`} unit={unit} done={done[index].filter(Boolean).length} minHeight={tallest}
             onHeight={(height) => setBanners((old) => old[unit.id] === height ? old : { ...old, [unit.id]: height })} />,
-          <UnitPath key={unit.id} unit={unit} width={width} current={current} selected={selected} onSelect={setSelected}
-            states={unit.nodes.map((node, i) => (done[index][i] ? 'done' : node.id === currentId ? 'current' : isOpen(ageGroup, starts[ageGroup], { progress, stats }, node.id) ? 'later' : 'locked'))}
+          <UnitPath key={unit.id} unit={unit} near={index >= near[0] && index <= near[1]} width={width} current={current} selected={selected} onSelect={setSelected}
+            states={unit.nodes.map((node, i) => (done[index][i] ? 'done' : node.id === currentId ? 'current' : isOpen(from, { progress, stats }, node.id) ? 'later' : 'locked'))}
             onSize={(size) => setPaths((old) => JSON.stringify(old[unit.id]) === JSON.stringify(size) ? old : { ...old, [unit.id]: size })} />,
         ])}
       </ScrollView>

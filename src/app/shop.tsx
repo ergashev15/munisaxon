@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Both } from '@/components/both';
@@ -8,8 +8,9 @@ import { Button, Push } from '@/components/push';
 import { Screen } from '@/components/screen';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cares, cheapestFood, goods, isWall, lessonBefore, lessonFor, lessonName, nameChoices, starsLeft, thing, wallOf, walls } from '@/data/cat-home';
+import { cares, cheapestFood, goodsFor, isWall, lessonBefore, lessonFor, lessonName, nameChoices, starsLeft, thing, wallOf, walls } from '@/data/cat-home';
 import { describeNode, isOpen, pathNodes } from '@/data/curriculum';
+import { roomOf, rooms } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -17,24 +18,29 @@ import { theme, ui } from '@/theme';
 
 /** Things for the kitten's room. Only things whose words have been learned are for sale; the others are shadows that lead to their lesson. Whoever finds the English name may buy it; the stars come only from lessons. */
 export default function ShopScreen() {
-  const { progress, stats, sounds, ageGroup, start, buyForCat, paintRoom } = useProgress();
+  const { progress, stats, sounds, start, buyForCat, paintRoom } = useProgress();
   const stars = starsLeft(stats.xp, stats.home);
   const met = metWords(progress, stats.reviewSchedule);
   const cheapest = cheapestFood(met);
-  const foodLesson = lessonBefore('food', ageGroup, met);
+  const { room: asked, item: wanted } = useLocalSearchParams<{ room?: string; item?: string }>();
+  const [room, setRoom] = useState(roomOf(asked) ?? rooms[0]);
+  const goods = goodsFor(room);
+  const foodLesson = lessonBefore('food', met);
   const forSale = goods.filter((item) => met[item.key] || stats.home.owned.includes(item.key));
   /** The first colour comes back into the list once there is another one to change it for. */
-  const shown = stats.home.owned.some(isWall) ? [walls[0], ...forSale] : forSale;
-  const closed = new Map<string, typeof goods>();
+  const shown = room.id === 'living' && stats.home.owned.some(isWall) ? [walls[0], ...forSale] : [...forSale];
+  // What the learner touched in the room comes first.
+  shown.sort((a, b) => Number(b.key === wanted) - Number(a.key === wanted));
+  const closed = new Map<string, ReturnType<typeof goodsFor>>();
   for (const item of goods) {
     if (forSale.includes(item)) continue;
-    const lesson = lessonFor(item.key, ageGroup);
+    const lesson = lessonFor(item.key);
     closed.set(lesson, [...(closed.get(lesson) ?? []), item]);
   }
   /** The lessons in the order in which they open. */
-  const order = pathNodes(ageGroup).map((node) => node.id);
+  const order = pathNodes.map((node) => node.id);
   const learn = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
-  const [open, setOpen] = useState<{ key: string; names: string[]; wrong: string[] } | null>(null);
+  const [open, setOpen] = useState<{ key: string; names: string[]; wrong: string[] } | null>(() => (wanted && met[wanted] && !stats.home.owned.includes(wanted) && goods.some((item) => item.key === wanted && item.price <= stars) ? { key: wanted, names: nameChoices(wanted, met), wrong: [] } : null));
   const [bought, setBought] = useState<string | null>(null);
   useEffect(() => stopSpeaking, []);
 
@@ -58,10 +64,22 @@ export default function ShopScreen() {
         <Kitten key={bought} mood="star" height={76} />
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
           <Both english={thing(bought).english} own={t(thing(bought).uzbek)} style={{ color: theme.successEdge }} />
-          <Button label="See it at home" own={t('Uyda ko‘rish')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cat'))} />
+          <Button label="See it at home" own={t('Uyda ko‘rish')} onPress={() => (asked === room.id && router.canGoBack() ? router.back() : router.replace({ pathname: '/room/[id]', params: { id: room.id } }))} />
         </View>
       </View>}
-      <Push disabled={!foodLesson && stars < cheapest} onPress={() => (foodLesson ? learn(foodLesson) : router.push({ pathname: '/care/[id]', params: { id: 'food' } }))} border={theme.line} accessibilityState={{ disabled: !foodLesson && stars < cheapest }}
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {rooms.map((item) => {
+          const on = item.id === room.id;
+          return (
+            <Push key={item.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { setRoom(item); setOpen(null); setBought(null); }} radius={14}
+              face={on ? theme.actionSoft : theme.card} border={on ? theme.actionEdge : theme.line} outer={{ flexGrow: 1, flexBasis: '30%' }} style={{ paddingHorizontal: 6, paddingVertical: 7 }}>
+              <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: '900', textAlign: 'center' }}>{item.english}</Text>
+              <Text style={{ fontSize: 13, lineHeight: 17, color: theme.muted, textAlign: 'center' }}>{t(item.own)}</Text>
+            </Push>
+          );
+        })}
+      </View>
+      {room.id === 'kitchen' && <Push disabled={!foodLesson && stars < cheapest} onPress={() => (foodLesson ? learn(foodLesson) : router.push({ pathname: '/care/[id]', params: { id: 'food' } }))} border={theme.line} accessibilityState={{ disabled: !foodLesson && stars < cheapest }}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
         <Image source={cares[0].image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60, opacity: foodLesson ? 0.45 : 1 }} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -69,7 +87,7 @@ export default function ShopScreen() {
           {foodLesson && <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: '700', color: theme.brand }}>{t('Avval dars: {title}', { title: `${lessonName(foodLesson)} - ${describeNode({ id: foodLesson, kind: 'words' }).title}` })}</Text>}
         </View>
         <Icon name="chevron" size={20} color={theme.brand} />
-      </Push>
+      </Push>}
       <View style={{ gap: 10 }}>
         {shown.map((item) => {
           const word = thing(item.key);
@@ -112,7 +130,7 @@ export default function ShopScreen() {
       {closed.size > 0 && <View style={{ gap: 10 }}>
         <Both english="Learn to unlock" own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
         {[...closed].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([lesson, items]) => {
-          const ready = isOpen(ageGroup, start[ageGroup], { progress, stats }, lesson);
+          const ready = isOpen(start, { progress, stats }, lesson);
           return <Push key={lesson} disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {items.map((item) => <Image key={item.key} source={item.image} accessible={false} resizeMode="contain" style={{ width: items.length > 2 ? 34 : 44, height: 44, ...(isWall(item.key) ? { borderRadius: 10, opacity: 0.45 } : { tintColor: '#A9BA93' }) }} />)}

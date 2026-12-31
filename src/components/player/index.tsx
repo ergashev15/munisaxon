@@ -12,6 +12,7 @@ import { BuildStep, ChoiceStep, LetterStep, PairsStep, ReadStep, TipStep, VoiceS
 import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
+import { styleOf } from '@/data/curriculum';
 import type { Session, Step } from '@/data/session';
 import type { Earned } from '@/data/stars';
 import { t } from '@/i18n';
@@ -45,7 +46,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
-  const { ageGroup, sounds, stats, completeSession, offerAccount, accountOffered } = useProgress();
+  const { style, sounds, stats, completeSession, offerAccount, accountOffered } = useProgress();
   /** Where to go after the question about an account. */
   const [offer, setOffer] = useState<(() => void) | null>(null);
   const [queue, setQueue] = useState(session.steps);
@@ -133,7 +134,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 
-  const instant = ageGroup === '6-8';
+  const instant = (styleOf(session.id) ?? style) === 'easy';
   const props: StepProps = {
     status, instant, paused: leaving, onMistake: miss,
     onAnswer: (ok, now) => { setAnswer(ok); if (now) check(ok); },

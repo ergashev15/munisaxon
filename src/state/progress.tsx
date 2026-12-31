@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { AppState } from 'react-native';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { ageInfo, groupForAge, MIN_AGE, readAge, type AgeGroup } from '@/data/ages';
+import { stageOf, styleOfStage } from '@/data/curriculum';
+import { dailyGoal, type Style } from '@/data/styles';
+import { readSnapshot } from '@/data/move';
 import { foodPrice, goods, isCaredFor, isWall, starsLeft, type CareId } from '@/data/cat-home';
 import { finishSession } from '@/data/finish';
 import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Start, type Stats } from '@/data/merge';
@@ -26,19 +28,16 @@ type ProgressContextValue = {
   progress: Progress;
   stats: Stats;
   ready: boolean;
-  /** `null` until the learner has picked an age. */
-  age: number | null;
-  ageGroup: AgeGroup;
+  /** The stage of the path the learner is in, from 0, and the style of its lessons. */
+  stage: number;
+  style: Style;
   sounds: boolean;
   /** The language translations and explanations are shown in; `null` until it is picked. */
   language: Language | null;
   setLanguage: (language: Language) => void;
-  setAge: (age: number) => void;
   /** Where each path starts for this learner; empty until the level is known. */
-  start: Start;
-  setStart: (group: AgeGroup, nodeId: string) => void;
-  /** Keeps the age for after signing in, without leaving the first-run page yet. */
-  holdAge: (age: number) => void;
+  start: string | undefined;
+  setStart: (nodeId: string) => void;
   setSounds: (on: boolean) => void;
   /** Whether the kitten may remind the learner once a day; `null` until it has been asked. */
   reminders: boolean | null;
@@ -53,6 +52,8 @@ type ProgressContextValue = {
   buyForCat: (key: string) => boolean;
   /** Paints the kitten's room in a colour that is there already. */
   paintRoom: (key: string) => void;
+  /** Puts a thing of a room away, or back in its place. */
+  moveThing: (place: string) => void;
   /** The ways to sign in that work right now; empty while the server cannot be reached. */
   providers: Provider[];
   /** False when there is neither a way to sign in nor an open account; the account parts are then hidden. */
@@ -83,6 +84,7 @@ type ProgressContextValue = {
 
 const STORAGE_KEY = 'jajji-english-progress-v1';
 const STATS_KEY = 'jajji-english-stats-v1';
+/** Only read: older versions asked for the age. */
 const AGE_KEY = 'jajji-english-age-v2';
 const LANGUAGE_KEY = 'jajji-english-language-v1';
 /** What this device and the account had in common after the last sync, and whose account it was. */
@@ -126,7 +128,6 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const [progress, setProgress] = useState<Progress>({});
   const [stats, setStats] = useState<Stats>(initialStats);
   const [ready, setReady] = useState(false);
-  const [age, setAgeState] = useState<number | null>(null);
   const [offered, setOffered] = useState(true);
   const [sounds, setSoundsState] = useState(true);
   const [reminders, setRemindersState] = useState<boolean | null>(null);
@@ -136,8 +137,8 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const languageRef = useRef<Language>('uz');
   const progressRef = useRef<Progress>({});
   const statsRef = useRef<Stats>(initialStats);
-  const ageRef = useRef<number | null>(null);
-  const [start, setStartState] = useState<Start>({});
+  /** What the screens show; `undefined` until the learner has said where to start. */
+  const [start, setStartState] = useState<string>();
   const startRef = useRef<Start>({});
   const [user, setUser] = useState<User | null>(null);
   const [syncState, setSyncState] = useState<SyncState>(cloud ? 'loading' : 'idle');
@@ -165,28 +166,29 @@ export function ProgressProvider({ children }: PropsWithChildren) {
 
   const setNews = (value: AccountNews | null) => { openNews = value; setNewsState(value); };
   /** The screens under the news stay as they are until it is closed. */
-  const showAge = () => { if (!openNews) setAgeState(ageRef.current); };
+  const showStart = () => { if (!openNews) setStartState(startRef.current.path); };
 
-  const snapshot = (): Snapshot => ({ progress: progressRef.current, stats: statsRef.current, age: ageRef.current, start: startRef.current });
+  const snapshot = (): Snapshot => ({ progress: progressRef.current, stats: statsRef.current, start: startRef.current });
 
   useEffect(() => {
     Promise.all([STORAGE_KEY, STATS_KEY, AGE_KEY, SOUNDS_KEY, LANGUAGE_KEY, SYNC_KEY, OFFER_KEY, SENT_KEY, START_KEY, NAMED_KEY, REMINDERS_KEY, CONSENT_KEY].map((key) => AsyncStorage.getItem(key)))
       .then(([savedProgress, savedStats, savedAge, savedSounds, savedLanguage, savedSync, savedOffer, savedSent, savedStart, savedNamed, savedReminders, savedConsent]) => {
         allowedRef.current = savedConsent;
-        progressRef.current = (parse(savedProgress) ?? {}) as Progress;
         const restored = { ...initialStats, ...parse(savedStats) } as Stats;
         restored.bestStreak = Math.max(restored.bestStreak, restored.streak);
-        statsRef.current = restored;
-        setProgress(progressRef.current);
-        setStats(restored);
-        const number = readAge(Number(savedAge));
-        if (savedAge && number >= MIN_AGE) { ageRef.current = number; setAgeState(number); }
+        const saved = readSnapshot({ progress: (parse(savedProgress) ?? {}) as Progress, stats: restored, start: (parse(savedStart) ?? {}) as Start, age: Number(savedAge) || null });
+        progressRef.current = saved.progress;
+        statsRef.current = saved.stats;
+        startRef.current = saved.start;
+        // The start worked out for a learner of an older version stays where it is from now on.
+        if (saved.start.path && saved.start.path !== parse(savedStart)?.path) { save(START_KEY, JSON.stringify(saved.start)); save(AGE_KEY, ''); }
+        setProgress(saved.progress);
+        setStats(saved.stats);
+        setStartState(saved.start.path);
         const base = parse(savedSync);
-        if (base && typeof base.owner === 'string' && base.data) baseRef.current = base as { owner: string; data: Snapshot };
-        startRef.current = (parse(savedStart) ?? {}) as Start;
-        setStartState(startRef.current);
+        if (base && typeof base.owner === 'string' && base.data) baseRef.current = { owner: base.owner, data: readSnapshot(base.data as Snapshot) };
         const sent = parse(savedSent);
-        if (sent && typeof sent.owner === 'string' && Array.isArray(sent.saves)) sentRef.current = sent as Sent;
+        if (sent && typeof sent.owner === 'string' && Array.isArray(sent.saves)) sentRef.current = { owner: sent.owner, saves: (sent as Sent).saves.map(({ mark, data }) => ({ mark, data: readSnapshot(data) })) };
         openedRef.current = { data: snapshot(), sync: savedSync ?? '', marks: sentRef.current?.saves.map((item) => item.mark) ?? [] };
         setSoundsState(savedSounds !== 'off');
         setOffered(savedOffer === 'yes');
@@ -201,16 +203,14 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const apply = (next: Snapshot) => {
     progressRef.current = next.progress;
     statsRef.current = next.stats;
-    ageRef.current = next.age === null ? null : readAge(next.age);
-    startRef.current = next.start ?? {};
-    setStartState(startRef.current);
+    startRef.current = next.start;
     save(START_KEY, JSON.stringify(startRef.current));
     setProgress(next.progress);
     setStats(next.stats);
-    showAge();
+    showStart();
     save(STORAGE_KEY, JSON.stringify(next.progress));
     save(STATS_KEY, JSON.stringify(next.stats));
-    save(AGE_KEY, ageRef.current === null ? '' : String(ageRef.current));
+    save(AGE_KEY, '');
   };
 
   const setBase = (base: { owner: string; data: Snapshot } | null) => {
@@ -261,7 +261,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       openedRef.current = null;
       // A lesson may have been finished while the request was on its way.
       const latest = snapshot();
-      const moved = latest.progress !== local.progress || latest.stats !== local.stats || latest.age !== local.age || latest.start !== local.start;
+      const moved = latest.progress !== local.progress || latest.stats !== local.stats || latest.start !== local.start;
       setBase({ owner, data: merged });
       if (sentRef.current) setSent(null);
       apply(moved ? mergeSnapshots(merged, latest, local) : merged);
@@ -396,11 +396,9 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     setNews({ kind: 'deleted', email });
   };
 
-  const holdAge = (value: number) => { ageRef.current = value; save(AGE_KEY, String(value)); };
-  const setAge = (value: number) => { holdAge(value); setAgeState(value); void sync(); };
-  const setStart = (group: AgeGroup, nodeId: string) => {
-    startRef.current = { ...startRef.current, [group]: nodeId };
-    setStartState(startRef.current);
+  const setStart = (nodeId: string) => {
+    startRef.current = { ...startRef.current, path: nodeId };
+    setStartState(nodeId);
     save(START_KEY, JSON.stringify(startRef.current));
     void sync();
   };
@@ -422,9 +420,11 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     return () => active.remove();
   }, [ready, reminders, stats.lastDay, language]);
 
+  const stage = stageOf(start, { progress, stats });
+  const style = styleOfStage(stage);
   const completeSession = (session: Session, missed: string[]) => {
     const { progress: updated, stats: next, earned } = finishSession({
-      progress: progressRef.current, stats: statsRef.current, session, missed, goal: ageInfo[groupForAge(age ?? MIN_AGE)].dailyXp, now: new Date(),
+      progress: progressRef.current, stats: statsRef.current, session, missed, goal: dailyGoal[style], now: new Date(),
     });
     if (updated !== progressRef.current) {
       progressRef.current = updated;
@@ -438,11 +438,15 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     return earned;
   };
 
-  const saveHome = (home: Stats['home']) => {
+  /** Furnishing is many touches in a row: with `wait` they reach the account together, a little later. */
+  const homeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saveHome = (home: Stats['home'], wait = false) => {
     statsRef.current = { ...statsRef.current, home };
     setStats(statsRef.current);
     save(STATS_KEY, JSON.stringify(statsRef.current));
-    void sync();
+    clearTimeout(homeTimer.current);
+    if (wait) homeTimer.current = setTimeout(() => void sync(), 3000);
+    else void sync();
   };
   const careForCat = (id: CareId) => {
     const { home } = statsRef.current;
@@ -461,15 +465,20 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     saveHome({ ...home, spent: home.spent + price, owned: [...home.owned, key], ...(isWall(key) ? { wall: key } : null) });
     return true;
   };
-  const paintRoom = (key: string) => saveHome({ ...statsRef.current.home, wall: key });
+  const paintRoom = (key: string) => saveHome({ ...statsRef.current.home, wall: key }, true);
+  const moveThing = (place: string) => {
+    const { home } = statsRef.current;
+    const away = home.away ?? [];
+    saveHome({ ...home, away: away.includes(place) ? away.filter((item) => item !== place) : [...away, place] }, true);
+  };
 
   return <ProgressContext.Provider value={{
-    careForCat, feedCat, buyForCat, paintRoom, reminders, setReminders,
-    progress, stats, ready, age, ageGroup: groupForAge(age ?? MIN_AGE), sounds, language, setLanguage, setAge, holdAge, start, setStart, setSounds, completeSession,
+    careForCat, feedCat, buyForCat, paintRoom, moveThing, reminders, setReminders,
+    progress, stats, ready, stage, style, sounds, language, setLanguage, start, setStart, setSounds, completeSession,
     providers, canSignIn: providers.length > 0 || !!user, syncState, signIn, signOut, deleteAccount,
     consent, askParent: async () => await checkConsent(true) ?? 'confirmed',
     offerAccount: !offered && !user && providers.length > 0, accountOffered,
-    news, closeNews: () => { setNews(null); showAge(); },
+    news, closeNews: () => { setNews(null); showStart(); },
     account: user && { name: accountName(user.user_metadata), email: user.email ?? null },
     // Results that are still arriving come first; without internet nobody is held up here for long, because the page can be skipped.
     naming: !!user && !news && consent === 'given' && (renaming || (syncState !== 'loading' && named !== user.id && !isDisplayName(user.user_metadata.display_name))),

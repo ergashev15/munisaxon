@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { Mascot } from '@/components/mascot';
@@ -45,6 +46,29 @@ export function Kitten({ mood, height }: { mood: keyof typeof moods; height: num
 export function KittenScene({ source, size }: { source: number; size: number }) {
   const still = useReducedMotion();
   return <Image source={source} autoplay={!still} contentFit="contain" accessible={false} style={{ width: size, height: size, marginBottom: -size * 0.1, pointerEvents: 'none' }} />;
+}
+
+const clips = {
+  left: require('../../assets/images/cat/walk_left.webp') as number,
+  right: require('../../assets/images/cat/walk_right.webp') as number,
+  jump: require('../../assets/images/cat/jump.webp') as number,
+  stretch: require('../../assets/images/cat/stretch.webp') as number,
+  sleep: require('../../assets/images/cat/sleep_curl.webp') as number,
+};
+export type Clip = keyof typeof clips;
+/** The kitten in motion, with its feet on the lower edge. `height` is the sitting kitten. The `children` stand there until the clip is loaded, and in place of it when motion is reduced. */
+export function KittenClip({ clip, height, children }: { clip: Clip; height: number; children: ReactNode }) {
+  const still = useReducedMotion();
+  const [loaded, setLoaded] = useState(false);
+  if (still) return children;
+  // The sitting kitten takes 245 of the 340 lines of the drawing.
+  const side = height * 340 / 245;
+  return (
+    <View style={{ width: side, height: side, alignItems: 'center', justifyContent: 'flex-end', pointerEvents: 'none' }}>
+      {!loaded && children}
+      <Image source={clips[clip]} onLoad={() => setLoaded(true)} contentFit="contain" accessible={false} style={{ position: 'absolute', left: 0, bottom: 0, width: side, height: side, opacity: loaded ? 1 : 0 }} />
+    </View>
+  );
 }
 
 /** The kitten as big as it has grown, breathing slowly. `size` is the side of its square picture. */

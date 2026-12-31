@@ -6,11 +6,11 @@ import Svg, { Path } from 'react-native-svg';
 import { SignIn } from '@/components/account';
 import { Icon } from '@/components/icon';
 import { Kitten } from '@/components/kitten';
-import { Reveal } from '@/components/player/parts';
+import { Placement } from '@/components/placement';
 import { Button, Push } from '@/components/push';
 import { useTyping } from '@/components/screen';
 import { Text } from '@/components/text';
-import { ageInfo, ages, groupForAge } from '@/data/ages';
+import { firstNode } from '@/data/curriculum';
 import { t, type Language } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme } from '@/theme';
@@ -38,49 +38,19 @@ export function LanguageChoice({ value, onPick }: { value: Language | null; onPi
   );
 }
 
-export function AgeChoice({ value, onPick }: { value: number | null; onPick: (age: number) => void }) {
-  return (
-    <View style={{ gap: 10 }}>
-      {[ages.slice(0, 4), ages.slice(4)].map((row) => (
-        <View key={row[0]} style={{ flexDirection: 'row', gap: 10 }}>
-          {row.map((age) => {
-            const active = value === age;
-            return (
-              <Push key={age} onPress={() => onPick(age)} outer={{ flex: 1 }} accessibilityLabel={t('{n} yosh', { n: age })} accessibilityState={{ selected: active }}
-                face={active ? theme.action : theme.card} border={active ? theme.actionEdge : theme.line}
-                style={{ minHeight: 58, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 23, lineHeight: 30, fontWeight: '900' }}>{age}</Text>
-              </Push>
-            );
-          })}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function AgeSummary({ age }: { age: number }) {
-  const info = ageInfo[groupForAge(age)];
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{t(info.title)}</Text>
-      <Text style={{ fontSize: 16, lineHeight: 24, fontWeight: '800', color: theme.brand }}>{info.samples.map((sample) => t(sample)).join(', ')}</Text>
-    </View>
-  );
-}
-
-/** First run: pick the language you already speak, then your age. An account is offered after the first lesson; here only a learner who has one signs in. */
+/** First run: pick the language you already speak, then say whether you know some English. An account is offered after the first lesson; here only a learner who has one signs in. */
 export function Welcome() {
-  const { language, setLanguage, setAge, holdAge, providers, account, syncState } = useProgress();
+  const { language, setLanguage, setStart, providers, account, syncState } = useProgress();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [picked, setPicked] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
   const [asked, setAsked] = useState(language !== null);
   const [entering, setEntering] = useState(false);
   const typing = useTyping();
   const wide = width >= 900;
   // The kitten makes room for the keyboard.
   const mascot = wide ? 340 : typing ? 64 : height < 720 ? 130 : height < 850 ? 190 : 240;
+  if (checking) return <Placement checking onBack={() => setChecking(false)} />;
 
   return (
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'web' ? undefined : 'padding'} style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: theme.ground }}>
@@ -103,15 +73,20 @@ export function Welcome() {
           <Text accessibilityLiveRegion="polite" style={{ fontSize: 22, lineHeight: 30, fontWeight: '900', textAlign: 'center' }}>{t('Natijalaring yuklanmoqda...')}</Text>
         ) : entering && !account ? <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Hisobga kirish')}</Text>
-          {/* A picked age is kept first: on the web the page leaves for Google or Apple and starts again. */}
-          <SignIn onStart={() => { if (picked !== null) holdAge(picked); }} />
+          <SignIn />
           <Button label={t('Orqaga')} look="quiet" onPress={() => setEntering(false)} />
         </> : <>
-          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Yoshing nechada?')}</Text>
-          <AgeChoice value={picked} onPick={setPicked} />
-          {picked !== null && <Reveal key={groupForAge(picked)}><AgeSummary age={picked} /></Reveal>}
+          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900' }}>{t('Ingliz tilini bilasanmi?')}</Text>
+          <View style={{ gap: 12 }}>
+            <Push onPress={() => setStart(firstNode(0))} border={theme.line} style={{ minHeight: 64, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 }}>
+              <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{t('Hali bilmayman')}</Text>
+            </Push>
+            <Push onPress={() => setChecking(true)} border={theme.line} style={{ minHeight: 64, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 }}>
+              <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{t('Biroz bilaman')}</Text>
+              <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{t('8 ta savolgacha')}</Text>
+            </Push>
+          </View>
           <View style={{ gap: 10 }}>
-            <Button label={t('Boshlash')} disabled={picked === null} onPress={() => { if (picked !== null) setAge(picked); }} />
             {providers.length > 0 && !account && <Button label={t('Hisobim bor')} look="quiet" onPress={() => setEntering(true)} />}
             <Button label={language === 'ru' ? 'Сменить язык' : 'Tilni almashtirish'} look="quiet" onPress={() => setAsked(false)} />
           </View>

@@ -3,6 +3,7 @@ import { createClient, type User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { emptySnapshot, initialStats, type Snapshot } from '@/data/merge';
+import { readSnapshot } from '@/data/move';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -63,7 +64,7 @@ export async function loadSnapshot(userId: string): Promise<{ data: Snapshot; ve
   if (error) throw error;
   if (!data) return null;
   const saved = data.data ?? {};
-  return { version: data.version, data: { ...emptySnapshot, ...saved, stats: { ...initialStats, ...saved.stats } } };
+  return { version: data.version, data: readSnapshot({ ...emptySnapshot, ...saved, stats: { ...initialStats, ...saved.stats } }) };
 }
 
 /** Saves over the version that was read; returns false when another device was faster. */

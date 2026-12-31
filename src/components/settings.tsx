@@ -7,13 +7,12 @@ import { Push } from '@/components/push';
 import { closeSheets, openSheet } from '@/components/sheet';
 import { Text } from '@/components/text';
 import { languages } from '@/components/welcome';
-import { levelChecks } from '@/data/level';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { canRemind } from '@/state/reminders';
 import { theme, ui } from '@/theme';
 
-type RowIcon = 'calendar' | 'letters' | 'speaker' | 'chat' | 'parent' | 'eye' | 'bell';
+type RowIcon = 'letters' | 'speaker' | 'chat' | 'parent' | 'eye' | 'bell';
 
 function Group({ title, bare, children }: { title?: string; bare?: boolean; children: ReactNode }) {
   return (
@@ -51,13 +50,12 @@ function LinkRow({ icon, title, detail, value, onPress }: { icon: RowIcon; title
 
 /** Everything in the settings; shown in a sheet, and as a page for the address /settings. */
 export function Settings() {
-  const { age, ageGroup, sounds, setSounds, language, canSignIn, reminders, setReminders } = useProgress();
+  const { stage, sounds, setSounds, language, canSignIn, reminders, setReminders } = useProgress();
   return (
     <>
       {canSignIn && <Group title={t('Hisob')} bare><AccountPanel /></Group>}
       <Group>
-        <LinkRow icon="calendar" title={t('Yosh')} value={String(age ?? '')} onPress={() => openSheet('age')} />
-        {levelChecks[ageGroup] && <>{divider}<LinkRow icon="letters" title={t('Daraja')} onPress={() => { closeSheets(); router.push('/level'); }} /></>}
+        <LinkRow icon="letters" title={t('Bosqich')} value={String(stage + 1)} onPress={() => { closeSheets(); router.push('/level'); }} />
         {divider}
         <View style={row}>
           <RowBody icon="speaker" title={t('Javob ovozlari')} end={<Switch value={sounds} onValueChange={setSounds} accessibilityLabel={t('Javob ovozlari')}

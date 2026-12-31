@@ -8,7 +8,7 @@ import { Text } from '@/components/text';
 import { t } from '@/i18n';
 import { theme, ui } from '@/theme';
 
-export type SheetName = 'settings' | 'age' | 'language';
+export type SheetName = 'settings' | 'language';
 /** The open sheets, the last one on top. Kept outside the screens, so that a sheet can cover the menu as well. */
 let open: SheetName[] = [];
 const listeners = new Set<() => void>();
