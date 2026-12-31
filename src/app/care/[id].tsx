@@ -9,7 +9,7 @@ import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
-import { careRequests, cares, catStage, foodPrice, isCaredFor, lineOf, requestText, starsLeft } from '@/data/cat-home';
+import { careRequests, cares, catStage, foodPrice, growsWith, illFilm, isCaredFor, lineOf, requestText, starsLeft } from '@/data/cat-home';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -23,7 +23,7 @@ export default function CareScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   // Chosen once: what is saved at the end must not change the questions on the screen.
-  const [requests] = useState(() => (care ? careRequests(care.id, style, metWords(progress, stats.reviewSchedule), starsLeft(stats.xp, stats.home)) : []));
+  const [requests] = useState(() => (care ? careRequests(care.id, style, metWords(progress, stats.reviewSchedule), starsLeft(stats.xp, stats.home), stats.home.fed?.keys) : []));
   // Food can be bought again and again; the other care is for once a day.
   const [allowed] = useState(() => !!care && requests.length > 0 && (care.id === 'food' || !isCaredFor(stats.home, care.id)));
   /** The film of the kitten growing, when this care has made it bigger. */
@@ -34,13 +34,16 @@ export default function CareScreen() {
   const request = requests[turn];
   const right = !!request && picked === request.target.key;
   const target = request?.target.english;
+  const say = request?.say;
+  const repeat = (item: typeof request) => speak(item.say ?? [item.target.english, 'Please']);
   const ask = care && lineOf(care, { progress, stats }).ask;
 
   useEffect(() => {
     if (!allowed || !care) { router.replace('/cat'); return; }
-    if (target && ask) speak(turn === 0 ? [ask, target, 'Please'] : [target, 'Please']);
+    if (say) speak(say);
+    else if (target && ask) speak(turn === 0 ? [ask, target, 'Please'] : [target, 'Please']);
     return stopSpeaking;
-  }, [allowed, ask, care, target, turn]);
+  }, [allowed, ask, care, say, target, turn]);
 
   if (!allowed || !care) return <View style={{ flex: 1, backgroundColor: theme.ground }} />;
 
@@ -52,14 +55,14 @@ export default function CareScreen() {
     // The right food is paid for the moment it is given; a wrong one costs nothing.
     if (ok && care.id === 'food') feedCat(key);
     if (sounds) playEffect(ok ? 'correct' : 'wrong');
-    if (!ok) setTimeout(() => speak([request.target.english, 'Please']), 500);
+    if (!ok) setTimeout(() => repeat(request), 500);
   };
   const go = () => {
     setPicked(null);
     setTurn(turn + 1);
     if (turn + 1 < requests.length) return;
     const { home } = stats;
-    const after = catStage({ ...home, careCount: home.careCount + (isCaredFor(home, care.id) ? 0 : 1) });
+    const after = catStage({ ...home, careCount: home.careCount + (growsWith(home, care.id) ? 1 : 0) });
     if (after !== catStage(home)) setGrown(after.grow);
     careForCat(care.id);
     if (sounds) playEffect('finish');
@@ -68,7 +71,7 @@ export default function CareScreen() {
   const cell = Math.min(168, (Math.min(width, 640) - 52) / 2);
   const scene = height < 700 ? 176 : 250;
   const stage = Math.min(width - 40, scene * 1.5);
-  const picture = done ? grown ?? (care.id === 'sleep' ? care.action : require('../../../assets/images/cat/satisfied.webp') as number) : right ? care.action : null;
+  const picture = done ? grown ?? (care.id === 'sleep' ? care.action : require('../../../assets/images/cat/satisfied.webp') as number) : right ? request.film ?? care.action : care.id === 'doctor' && turn === 0 && !picked ? illFilm : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}>
@@ -97,12 +100,12 @@ export default function CareScreen() {
           {/* On phones a growing card would stretch over the free height of the page. */}
           <View>
           <View style={{ position: 'absolute', top: -7, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderLeftWidth: 2, borderTopWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }], zIndex: 1 }} />
-          <Push onPress={() => speak([request.target.english, 'Please'])} accessibilityLabel={requestText(care.id, request.target.english)} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
+          <Push onPress={() => repeat(request)} accessibilityLabel={say ?? requestText(care.id, request.target.english)} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
             style={{ flexGrow: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12 }}>
             <Icon name="speaker" size={28} color={theme.brand} />
             <View style={{ flexShrink: 1 }}>
-              <Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900' }}>{requestText(care.id, request.target.english)}</Text>
-              {!!picked && <Text accessibilityLiveRegion="polite" style={{ fontSize: 17, lineHeight: 24, color: theme.muted }}>{t(request.target.uzbek)}</Text>}
+              <Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900' }}>{say ?? requestText(care.id, request.target.english)}</Text>
+              {!!picked && <Text accessibilityLiveRegion="polite" style={{ fontSize: 17, lineHeight: 24, color: theme.muted }}>{t(request.uz ?? request.target.uzbek)}</Text>}
             </View>
           </Push>
           </View>

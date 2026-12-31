@@ -3,26 +3,24 @@ import { ScrollView, View } from 'react-native';
 import { Bar } from '@/components/daily-goal';
 import { Icon } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
-import { ChoiceStep } from '@/components/player/steps';
+import { BuildStep, ChoiceStep } from '@/components/player/steps';
 import { Button, Push } from '@/components/push';
 import { usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { firstNode, isNodeDone, reachedStage, stages } from '@/data/curriculum';
-import { levelCheck, readLevel } from '@/data/level';
-import { levelStep } from '@/data/session';
+import { firstNode, isNodeDone, reachedStage, stages, units } from '@/data/curriculum';
+import { readLevel } from '@/data/level';
+import { levelQuestions } from '@/data/session';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme } from '@/theme';
 
 const ignore = () => {};
 
-const makeQuestions = () => levelCheck.flatMap((stage) => stage.questions).map(levelStep);
-
 /** The five stages to choose from, and a short check that finds the right one. `checking` begins with the check. `onDone` runs once the start is stored. */
 export function Placement({ checking = false, onDone, onBack }: { checking?: boolean; onDone?: () => void; onBack: () => void }) {
   const { stage, start, progress, stats, setStart } = useProgress();
   const { insets, gutter } = usePageLayout();
-  const [questions, setQuestions] = useState(() => (checking ? makeQuestions() : null));
+  const [questions, setQuestions] = useState(() => (checking ? levelQuestions() : null));
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [current, setCurrent] = useState<boolean | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -30,6 +28,8 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
   const level = readLevel(answers);
   const suggested = questions ? level.stage : undefined;
   const selected = picked ?? suggested ?? stage;
+  /** The unit that the check has found, in its own stage. */
+  const place = questions && selected === level.stage ? units.find((unit) => unit.stage === level.stage && unit.place === level.unit) : undefined;
   const highest = Math.max(reachedStage(start, { progress, stats }), suggested ?? 0);
   const step = questions?.[answers.length];
   const next = (ok: boolean) => { setAnswers([...answers, ok]); setCurrent(null); };
@@ -48,6 +48,8 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
         contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 640, alignSelf: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 20, paddingVertical: 16 }}>
         {questions && !level.finished && step?.kind === 'choice' ? (
           <ChoiceStep step={step} status="idle" instant={false} paused={false} onAnswer={(ok) => setCurrent(ok)} onMistake={ignore} />
+        ) : questions && !level.finished && step?.kind === 'build' ? (
+          <BuildStep step={step} status="idle" instant={false} paused={false} onAnswer={(ok) => setCurrent(ok)} onMistake={ignore} />
         ) : <>
           {questions && <View style={{ alignItems: 'center' }}><Mascot size={130} happy /></View>}
           <Text accessibilityRole="header" style={{ fontSize: 26, lineHeight: 34, fontWeight: '900' }}>{questions ? t('Senga mos bosqichni topdik') : t('Bosqichni tanla')}</Text>
@@ -65,6 +67,7 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '900', color: locked ? theme.muted : theme.ink }}>{index + 1}. {t(item.title)}</Text>
                     <Text style={{ fontSize: 14, lineHeight: 19, color: theme.muted }}>{t(item.detail)}</Text>
+                    {index === suggested && place && <Text style={{ fontSize: 14, lineHeight: 19, fontWeight: '800', color: theme.brand }}>{t('{n}-bo‘limdan: {title}', { n: place.place + 1, title: t(place.title) })}</Text>}
                     {!questions && !locked && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
                       <View style={{ flex: 1 }}><Bar value={finished / nodes.length} color={all ? theme.brand : undefined} /></View>
                       <Text style={{ fontSize: 14, lineHeight: 19, fontWeight: '800', color: theme.muted }}>{finished}/{nodes.length}</Text>
@@ -81,8 +84,8 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
       <View style={{ borderTopWidth: 2, borderTopColor: theme.line, paddingTop: 14, paddingBottom: Math.max(insets.bottom, 14) }}>
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, gap: 9 }}>
           {!questions || level.finished ? <>
-            <Button label={t('Shu yerdan boshlash')} onPress={() => { setStart(firstNode(selected)); onDone?.(); }} />
-            {!questions && <Button label={t('Bosqichimni aniqlash')} look="quiet" onPress={() => { setPicked(null); setQuestions(makeQuestions()); }} />}
+            <Button label={t('Shu yerdan boshlash')} onPress={() => { setStart(place ? place.nodes[0].id : firstNode(selected)); onDone?.(); }} />
+            {!questions && <Button label={t('Bosqichimni aniqlash')} look="quiet" onPress={() => { setPicked(null); setQuestions(levelQuestions()); }} />}
           </> : <>
             <Button label={t('Davom etish')} disabled={current === null} onPress={() => { if (current !== null) next(current); }} />
             <Button label={t('Bilmayman')} look="quiet" onPress={() => next(false)} />

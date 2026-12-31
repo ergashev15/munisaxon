@@ -20,8 +20,8 @@ export function RoomTray({ room, width, height, onDone }: { room: Room; width: n
   const met = metWords(progress, stats.reviewSchedule);
   const stars = starsLeft(xp, home);
   const placed = placedIn(room, home);
-  const things = room.pieces.filter((piece) => !piece.care).map((piece) => ({ key: piece.key, image: piece.image, price: goods.find((item) => item.key === piece.key)!.price, owned: home.owned.includes(piece.key), on: placed.includes(piece) }));
-  const colours = room.id !== 'living' ? [] : walls.map((wall) => ({ ...wall, owned: !wall.price || home.owned.includes(wall.key), on: wallOf(home).key === wall.key }));
+  const things = room.pieces.filter((piece) => !piece.care).map((piece) => ({ key: piece.key, image: piece.image, say: piece.say, price: goods.find((item) => item.key === piece.key)?.price ?? 0, owned: home.owned.includes(piece.key), on: placed.includes(piece) }));
+  const colours = room.id !== 'living' ? [] : walls.map((wall) => ({ ...wall, say: '', owned: !wall.price || home.owned.includes(wall.key), on: wallOf(home).key === wall.key }));
   const rank = (item: { owned: boolean; price: number }) => (item.owned ? 1 : item.price <= stars ? 0 : 2);
   const items = [...things, ...colours.filter((item) => item.price || home.owned.some(isWall))].filter((item) => item.owned || met[item.key])
     // First what can be bought now, then what is there already, then what still costs too much.
@@ -29,7 +29,7 @@ export function RoomTray({ room, width, height, onDone }: { room: Room; width: n
 
   const press = (item: typeof items[number]) => {
     if (!item.owned) { setAsked({ key: item.key, names: nameChoices(item.key, met), wrong: [] }); return; }
-    speak(thing(item.key).english);
+    speak(thing(item.key).english || item.say);
     if (isWall(item.key)) { if (!item.on) paintRoom(item.key); } else moveThing(placeOf(room, item.key));
   };
   const answer = (name: string) => {
@@ -80,8 +80,8 @@ export function RoomTray({ room, width, height, onDone }: { room: Room; width: n
               accessibilityState={{ selected: item.on, disabled: poor }} accessibilityHint={!item.owned || isWall(item.key) ? undefined : item.on ? t('Olib qo‘yish') : t('Joyiga qo‘yish')}
               accessibilityLabel={[item.owned && word.english, t(word.uzbek), !item.owned && t('{n} yulduz', { n: item.price })].filter(Boolean).join(', ')}>
               <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 50, height: 44, borderRadius: isWall(item.key) ? 8 : 0, opacity: poor ? 0.5 : 1 }} />
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontSize: 13, lineHeight: 17, fontWeight: '900' }}>{item.owned ? word.english : t(word.uzbek)}</Text>
-              {item.owned ? <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontSize: 11, lineHeight: 15, fontWeight: '700', color: theme.muted }}>{t(word.uzbek)}</Text>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontSize: 13, lineHeight: 17, fontWeight: '900' }}>{(item.owned && word.english) || t(word.uzbek)}</Text>
+              {item.owned ? !!word.english && <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontSize: 11, lineHeight: 15, fontWeight: '700', color: theme.muted }}>{t(word.uzbek)}</Text>
                 : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Icon name="star" size={14} /><Text maxFontSizeMultiplier={1.1} style={{ fontSize: 13, lineHeight: 16, fontWeight: '900' }}>{item.price}</Text></View>}
               {item.on && <View style={{ position: 'absolute', right: 3, top: 3, width: 20, height: 20, borderRadius: 10, backgroundColor: theme.success, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color={theme.card} /></View>}
             </Push>

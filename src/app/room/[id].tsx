@@ -9,7 +9,7 @@ import { RoomTray } from '@/components/room-tray';
 import { RoomScene, type Said } from '@/components/room-scene';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cheapestFood, goodsFor, isCaredFor, isNamed, isRoomOpen, knownCares, nextCare, starsLeft } from '@/data/cat-home';
+import { cheapestFood, goodsFor, isCaredFor, isNamed, isRoomOpen, knownCares, nextCare, partOfDay, starsLeft } from '@/data/cat-home';
 import { placedIn, roomOf, rooms } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -36,7 +36,8 @@ export default function RoomScreen() {
   const move = (step: 1 | -1) => { stopSpeaking(); setSaid(null); setPlace({ id: open[(index + step + open.length) % open.length].id, from: step }); };
   const stars = starsLeft(xp, home);
   const next = nextCare(home, met);
-  const care = knownCares(met).find((item) => item.id === room.care);
+  // The kitten goes to bed only in the evening.
+  const care = knownCares(met).find((item) => item.id === room.care && (item.id !== 'sleep' || partOfDay() === 'evening'));
   const known = { progress, stats };
   const named = isNamed(room, known);
   const food = care?.id === 'food';

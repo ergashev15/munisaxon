@@ -6,7 +6,7 @@ import { Mascot } from '@/components/mascot';
 import { Push } from '@/components/push';
 import { speak } from '@/components/speak';
 import { Text } from '@/components/text';
-import { WordPicture } from '@/components/word-picture';
+import { isScene, WordPicture } from '@/components/word-picture';
 import type { Line, Prompt } from '@/data/session';
 import { t } from '@/i18n';
 import { easeOut, theme } from '@/theme';
@@ -85,6 +85,7 @@ export function PromptView({ prompt, children }: { prompt: Prompt; children?: Re
 
 export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boolean }) {
   const [translated, setTranslated] = useState(false);
+  const { width } = useWindowDimensions();
   return (
     <View style={{ gap: compact ? 8 : 12 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -105,12 +106,13 @@ export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boo
       </View>}
       {!compact && lines.map((line) => {
         const reply = line.speaker === 'Do‘st';
+        const scene = !!line.imageKey && isScene(line.imageKey);
         return (
           <Push key={line.english} onPress={() => speak(line.english)} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
             face={reply ? theme.wash : theme.card} outer={{ marginLeft: reply ? 28 : 0, marginRight: line.speaker && !reply ? 28 : 0 }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, paddingHorizontal: 14, overflow: 'hidden' }}>
-            {line.imageKey && <View style={{ backgroundColor: theme.card, borderRadius: 12 }}><WordPicture imageKey={line.imageKey} size={62} /></View>}
-            <View style={{ flex: 1, gap: 2 }}>
+            style={{ flexDirection: scene ? 'column' : 'row', alignItems: 'center', gap: scene ? 6 : 12, padding: 13, paddingHorizontal: 14, overflow: 'hidden' }}>
+            {line.imageKey && <View style={{ backgroundColor: theme.card, borderRadius: 12 }}><WordPicture imageKey={line.imageKey} size={scene ? Math.min(260, width - 90) : 62} /></View>}
+            <View style={{ ...(scene ? { alignSelf: 'stretch' } : { flex: 1 }), gap: 2 }}>
               {line.speaker && <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '800' }}>{t(line.speaker)}</Text>}
               <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{line.english}</Text>
               {translated && <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 21 }}>{t(line.uzbek)}</Text>}

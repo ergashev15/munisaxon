@@ -39,9 +39,10 @@ function Progress({ value }: { value: number }) {
 }
 
 /** Plays a list of steps: check, feedback, and a second try at the end for everything answered wrongly. */
-export function Player({ session, onExit, onAgain, next: following, enough, onPractice }: {
+export function Player({ session, onExit, onAgain, next: following, enough, onPractice, onFix, note }: {
   session: Session; onExit: () => void; onAgain?: () => void; /** The lesson that comes after this one on the path. */ next?: { title: string; open: () => void };
   /** How many new lessons were finished today, once that is enough for one day. */ enough?: number;
+  /** To the mistakes of an exam. */ onFix?: () => void; note?: string;
   /** To the other tasks of this day. */ onPractice?: () => void;
 }) {
   const insets = useSafeAreaInsets();
@@ -131,7 +132,7 @@ export function Player({ session, onExit, onAgain, next: following, enough, onPr
     const total = session.keys.length;
     if (offer) return <SaveOffer onDone={offer} />;
     const leave = (go: () => void) => { if (!offerAccount) { go(); return; } accountOffered(); setOffer(() => go); };
-    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onOpen={(id) => leave(() => router.replace({ pathname: '/lesson/[id]', params: { id } }))} onAgain={onAgain} enough={enough} onPractice={onPractice && (() => leave(onPractice))} next={following && { title: following.title, open: () => leave(following.open) }}
+    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} exam={earned.exam === 'passed' ? session.id : undefined} onCat={(room) => leave(() => { router.replace('/cat'); if (room) router.push({ pathname: '/room/[id]', params: { id: room } }); })} onOpen={(id) => leave(() => router.replace({ pathname: '/lesson/[id]', params: { id } }))} onAgain={onAgain} enough={enough} note={note} onFix={onFix && (() => leave(onFix))} onPractice={onPractice && (() => leave(onPractice))} next={following && { title: following.title, open: () => leave(following.open) }}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 

@@ -22,6 +22,8 @@ export type Piece = {
   on?: string;
   /** The same word, bought once, also furnishes this room with another picture. */
   also?: true;
+  /** Comes only with a passed exam, never for stars. Its word is not taught, so it has a name in the learner's own language only. */
+  prize?: true; own?: string;
   /** Belongs to the kitten and is never sold: the place of this care. */
   care?: CareId;
   /** How it looks until this day's care is done. */
@@ -73,6 +75,8 @@ export const rooms: Room[] = [
     { key: 'furniture:Rug', image: require('../../assets/images/house/rug.png') as number, say: 'My rug is soft.', uz: 'Gilamim yumshoq.', later: { after: 'g-my-your', say: 'I love this rug!', uz: 'Bu gilamni yaxshi ko‘raman!' }, ratio: 2.93, x: 0.5, y: 0.925, w: 0.8, layer: 'rug', act: 'enjoy', at: [0.5, 0.88] },
     { key: 'furniture:Armchair', image: require('../../assets/images/house/armchair.png') as number, say: 'My armchair is big.', uz: 'Kreslom katta.', ratio: 1.077, x: 0.17, y: 0.8, w: 0.31, layer: 'floor', up: true, act: 'read', at: [0.17, 0.77] },
     { key: 'music:Guitar', image: require('../../assets/images/house/guitar.png') as number, say: 'This is my guitar.', uz: 'Bu mening gitaram.', later: { after: 'say-music', say: 'Listen to the guitar!', uz: 'Gitarani tingla!' }, ratio: 0.953, x: 0.88, y: 0.83, w: 0.23, layer: 'floor', act: 'listen', at: [0.62, 0.85] },
+    { key: 'prize:1', prize: true, own: 'Tirnoq ustuni', image: require('../../assets/images/house/prize_1.png') as number, say: 'I am happy, thanks!', uz: 'Men xursandman, rahmat!', ratio: 0.645, x: 0.6, y: 0.78, w: 0.2, layer: 'floor', act: 'play', at: [0.42, 0.82] },
+    { key: 'prize:5', prize: true, own: 'Oltin kubok', image: require('../../assets/images/house/prize_5.png') as number, say: 'We are very happy today.', uz: 'Bugun biz juda xursandmiz.', ratio: 1.017, x: 0.4, y: 0.74, w: 0.17, layer: 'floor', act: 'love', at: [0.56, 0.8] },
   ] },
   { id: 'kitchen', english: 'Kitchen', own: 'Oshxona', image: require('../../assets/images/house/room_kitchen.jpg') as number, night: require('../../assets/images/house/room_kitchen_night.jpg') as number, care: 'food', named: 'home', pieces: [
     { key: 'things:Clock', image: require('../../assets/images/house/clock.png') as number, say: 'This is my clock.', uz: 'Bu mening soatim.', later: { after: 'g-time', say: 'What time is it?', uz: 'Soat necha bo‘ldi?' }, ratio: 0.986, x: 0.88, y: 0.225, w: 0.15, layer: 'wall', act: 'look' },
@@ -91,6 +95,8 @@ export const rooms: Room[] = [
     { key: 'animals:Rabbit', image: require('../../assets/images/house/rabbit.png') as number, say: 'Hello, little rabbit!', uz: 'Salom, quyoncha!', ratio: 1.103, x: 0.24, y: 0.94, w: 0.18, layer: 'floor', act: 'love', at: [0.46, 0.92] },
     { key: 'home:Lamp', image: require('../../assets/images/house/night_lamp.png') as number, say: 'Hello, lamp!', uz: 'Salom, chiroq!', ratio: 0.483, x: 0.585, y: 0.575, w: 0.14, layer: 'floor', also: true, turn: { say: 'Good night, lamp!', uz: 'Xayrli tun, chiroq!' }, act: 'light', at: [0.58, 0.665] },
     { key: 'care:sleep', image: require('../../assets/images/house/pet_bed.png') as number, say: 'I am sleepy.', uz: 'Uyqum keldi.', ratio: 1.581, x: 0.6, y: 0.77, w: 0.3, layer: 'floor', care: 'sleep', up: true, act: 'sleep', at: [0.6, 0.745] },
+    { key: 'prize:3', prize: true, own: 'Mushukcha minorasi', image: require('../../assets/images/house/prize_3.png') as number, say: 'I can jump.', uz: 'Men sakray olaman.', ratio: 0.727, x: 0.45, y: 0.6, w: 0.27, layer: 'floor', act: 'enjoy', at: [0.45, 0.72] },
+    { key: 'prize:4', prize: true, own: 'Raketa karavot', image: require('../../assets/images/house/prize_4.png') as number, say: 'I am sleepy.', uz: 'Uyqum keldi.', ratio: 0.736, x: 0.35, y: 0.75, w: 0.24, layer: 'floor', act: 'sleep', at: [0.5, 0.84] },
   ] },
   { id: 'bathroom', english: 'Bathroom', own: 'Vannaxona', image: require('../../assets/images/house/room_bathroom.jpg') as number, night: require('../../assets/images/house/room_bathroom_night.jpg') as number, care: 'wash', named: 'bathroom', pieces: [
     { key: 'bathroom:Bath', image: require('../../assets/images/house/bath.png') as number, say: 'Hello, water!', uz: 'Salom, suv!', ratio: 1.433, x: 0.3, y: 0.665, w: 0.54, layer: 'floor', turn: { image: require('../../assets/images/house/bath_full.png') as number, say: 'Goodbye, water!', uz: 'Xayr, suv!' }, inFilm: true, act: 'wash', at: [0.3, 0.68] },
@@ -110,6 +116,7 @@ export const rooms: Room[] = [
     { key: 'tidy:Robot', image: require('../../assets/images/house/robot.png') as number, say: 'My robot can walk!', uz: 'Robotim yura oladi!', ratio: 0.734, x: 0.13, y: 0.96, w: 0.16, layer: 'floor', act: 'play', at: [0.38, 0.91] },
     { key: 'transport:Train', image: require('../../assets/images/house/train.png') as number, say: 'My train is fast!', uz: 'Poyezdim tez yuradi!', ratio: 1.163, x: 0.82, y: 0.94, w: 0.2, layer: 'floor', act: 'play', at: [0.54, 0.92] },
     { key: 'school:Chair', image: require('../../assets/images/house/chair.png') as number, say: 'This is my chair.', uz: 'Bu mening stulim.', ratio: 0.65, x: 0.44, y: 0.7, w: 0.19, layer: 'floor', also: true, act: 'enjoy', at: [0.44, 0.65] },
+    { key: 'prize:2', prize: true, own: 'Baliqli akvarium', image: require('../../assets/images/house/prize_2.png') as number, say: 'The fish is orange.', uz: 'Baliq to‘q sariq.', ratio: 1.097, x: 0.64, y: 0.77, w: 0.2, layer: 'floor', act: 'look', at: [0.42, 0.82] },
   ] },
   { id: 'garden', english: 'Garden', own: 'Bog‘', image: require('../../assets/images/house/room_garden.jpg') as number, night: require('../../assets/images/house/room_garden_night.jpg') as number, named: 'say2-family', pieces: [
     { key: 'nature:Tree', image: require('../../assets/images/house/tree.png') as number, say: 'I am sleeping under the tree.', uz: 'Daraxt tagida uxlayapman.', ratio: 0.99, x: 0.8, y: 0.6, w: 0.4, layer: 'floor', act: 'sleep', at: [0.6, 0.66] },
@@ -153,6 +160,9 @@ export function settle(room: Room, pieces: Piece[], spots: Spots): Piece[] {
   return pieces.map(shift);
 }
 export const roomOf = (id?: string) => rooms.find((room) => room.id === id);
+
+/** What the exam of a stage brings, by its number, from 1. */
+export const prizeOf = (exam: string) => rooms.flatMap((room) => room.pieces.map((piece) => ({ room, piece }))).find(({ piece }) => piece.key === exam.replace('exam-', 'prize:') && piece.prize);
 
 /** What the things cost in stars. */
 export const prices: Record<string, number> = {

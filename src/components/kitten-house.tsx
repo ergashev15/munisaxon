@@ -5,7 +5,7 @@ import { GrownKitten, KittenScene, SadKitten } from '@/components/kitten';
 import { Push } from '@/components/push';
 import { speak } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cares, catStage, isCaredFor, isNamed, isRoomOpen, knownCares, nextCare } from '@/data/cat-home';
+import { cares, catStage, illFilm, isCaredFor, isNamed, isRoomOpen, knownCares, nextCare, partOfDay, wantedCares } from '@/data/cat-home';
 import { greetings, roomOf, type RoomId } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -27,7 +27,8 @@ function Resident({ size }: { size: number }) {
   const met = metWords(progress, stats.reviewSchedule);
   const next = nextCare(home, met);
   const stage = catStage(home);
-  return !next && knownCares(met).length ? <KittenScene source={cares[3].action} size={size} /> : next?.id === 'food' ? <SadKitten height={size * stage.tall} /> : <GrownKitten image={stage.image} size={size} />;
+  if (next?.id === 'doctor') return <KittenScene source={illFilm} size={size * Math.max(0.86, stage.tall * 1.25)} />;
+  return !next && knownCares(met).length && partOfDay() === 'evening' ? <KittenScene source={cares[3].action} size={size} /> : next?.id === 'food' ? <SadKitten height={size * stage.tall} /> : <GrownKitten image={stage.image} size={size} />;
 }
 
 function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: number }) {
@@ -37,11 +38,12 @@ function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: nu
   const met = metWords(progress, stats.reviewSchedule);
   const open = isRoomOpen(room, met, home);
   const next = nextCare(home, met);
-  const bed = isRoomOpen(roomOf('bedroom')!, met, home) && knownCares(met).length ? 'bedroom' : 'living';
-  const here = open && (next ? next.id === room.care : id === bed);
+  const bed = isRoomOpen(roomOf('bedroom')!, met, home) && knownCares(met).length && partOfDay() === 'evening' ? 'bedroom' : 'living';
+  const here = open && (next && next.id !== 'doctor' ? next.id === room.care : id === bed);
   const care = knownCares(met).find((item) => item.id === room.care);
   const named = isNamed(room, { progress, stats });
   const done = !!care && isCaredFor(home, care.id);
+  const wanted = !!care && wantedCares(home, met).includes(care);
   const kitten = height * 0.8;
   return (
     <Push radius={14} face="transparent" disabled={!open} accessibilityState={{ disabled: !open }} onPress={() => router.push({ pathname: '/room/[id]', params: { id } })}
@@ -51,7 +53,7 @@ function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: nu
       {!open && <View style={{ position: 'absolute', left: 0, right: 0, top: height * 0.2, alignItems: 'center' }}>
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}><Icon name="lock" size={18} color={theme.muted} /></View>
       </View>}
-      {care && <View style={{ position: 'absolute', right: 4, top: 4, width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: done ? theme.success : here ? theme.actionEdge : theme.line, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}>
+      {care && (done || wanted) && <View style={{ position: 'absolute', right: 4, top: 4, width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: done ? theme.success : here ? theme.actionEdge : theme.line, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center' }}>
         {done ? <Icon name="check" size={17} color={theme.success} /> : <Image source={care.image} accessible={false} resizeMode="contain" style={{ width: 21, height: 21 }} />}
       </View>}
       <View style={{ position: 'absolute', left: 4, bottom: 4, maxWidth: width - 8, backgroundColor: theme.card, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 2 }}>

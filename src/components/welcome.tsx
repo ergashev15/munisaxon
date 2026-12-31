@@ -83,7 +83,7 @@ export function Welcome() {
             </Push>
             <Push onPress={() => setChecking(true)} border={theme.line} style={{ minHeight: 64, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 12 }}>
               <Text style={{ fontSize: 20, lineHeight: 27, fontWeight: '900' }}>{t('Biroz bilaman')}</Text>
-              <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{t('8 ta savolgacha')}</Text>
+              <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{t('20 ta savolgacha')}</Text>
             </Push>
           </View>
           <View style={{ gap: 10 }}>

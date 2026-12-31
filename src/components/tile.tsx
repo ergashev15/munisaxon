@@ -11,7 +11,7 @@ export function Tile({ imageKey, title, detail, done = false, locked = false, on
   return (
     <Push disabled={locked} accessibilityState={{ disabled: locked }} onPress={onPress} face={locked ? theme.ground : theme.card} border={theme.line} radius={18} outer={{ flexGrow: 1, flexShrink: 1, flexBasis: 280, maxWidth: 480, minWidth: 0 }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }}>
-      <View style={{ opacity: locked ? 0.45 : 1 }}><WordPicture imageKey={imageKey} size={60} still={locked} /></View>
+      <WordPicture imageKey={imageKey} size={60} still={locked} tinted={locked} opacity={locked ? 0.45 : 1} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={{ ...ui.type.card, fontWeight: '800', color: locked ? theme.muted : theme.ink }}>{title}</Text>
         <Text style={{ fontSize: 15, lineHeight: 21, color: theme.muted }}>{detail}</Text>

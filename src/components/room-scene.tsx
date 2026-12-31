@@ -5,7 +5,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Draggable } from '@/components/draggable';
 import { GrownKitten, Kitten, KittenClip, KittenScene, SadKitten, type Clip } from '@/components/kitten';
 import { speak } from '@/components/speak';
-import { cares, catStage, isCaredFor, isNamed, knownCares, lineOf, nextCare, thing, wallOf } from '@/data/cat-home';
+import { cares, catStage, illFilm, isCaredFor, isNamed, knownCares, lineOf, nextCare, thing, wallOf } from '@/data/cat-home';
 import { boxOf, depth, fit, HOME, KITTEN_KEY, placedIn, placeOf, restOf, settle, zOf, type Act, type Piece, type Room } from '@/data/house';
 import type { Done } from '@/data/curriculum';
 import { metWords } from '@/data/review';
@@ -23,7 +23,7 @@ const STRETCH = 1850;
 /** The name of a thing: its word from the lessons, or the care that happens there, in English only once that was taught. */
 const nameOf = (piece: Piece, done: Done): { english?: string; own: string } => {
   const care = cares.find((item) => item.id === piece.care);
-  return care ? { english: isNamed(care, done) ? care.english : undefined, own: t(care.title) } : { english: thing(piece.key).english, own: t(thing(piece.key).uzbek) };
+  return care ? { english: isNamed(care, done) ? care.english : undefined, own: t(care.title) } : { english: thing(piece.key).english || undefined, own: t(thing(piece.key).uzbek) };
 };
 /** How long the kitten stays busy with a thing. */
 const BUSY = 3800;
@@ -86,7 +86,7 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
     later(() => { setClip(null); then(); }, STRETCH);
   };
   /** Now and then the resting kitten stretches; a hungry one just waits. */
-  const idle = () => { if (!still && nextCare(home, met)?.id !== 'food') later(() => stretch(idle), 11000); };
+  const idle = () => { if (!still && !['food', 'doctor'].includes(nextCare(home, met)?.id ?? '')) later(() => stretch(idle), 11000); };
   // The kitten's own places come with the first words for them.
   const here = settle(room, placedIn(room, home).filter((piece) => !piece.care || knownCares(met).some((care) => care.id === piece.care)), home.spots);
   const bed = restOf(room, home.spots);
@@ -189,7 +189,7 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
           // The small things have a larger area for the finger around them.
           <Draggable key={piece.key} onLift={() => { if (!furnishing) { onSay(null); speak(nameOf(piece, done).english ?? piece.say); } }} onDrop={(dx, dy) => putPiece(piece, dx, dy)}
             style={{ position: 'absolute', zIndex, left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2, padding: pad }}>
-          <Pressable disabled={furnishing && !!piece.care} onPress={() => (furnishing ? speak(thing(piece.key).english) : touch(piece))} accessibilityRole="button" accessibilityLabel={Object.values(nameOf(piece, done)).filter(Boolean).join(', ')}
+          <Pressable disabled={furnishing && !!piece.care} onPress={() => (furnishing ? speak(thing(piece.key).english || piece.say) : touch(piece))} accessibilityRole="button" accessibilityLabel={Object.values(nameOf(piece, done)).filter(Boolean).join(', ')}
             style={{ width: box.width, height: box.height, opacity: piece.inFilm && active && act === piece.act ? 0 : 1 }}>
             <Animated.View key={active ? touched.count : 0} style={{
               transformOrigin: piece.layer === 'wall' ? '50% 0%' : '50% 100%', animationName: active && !still && !furnishing ? (piece.layer === 'wall' ? swing : nudge) : 'none',
@@ -226,6 +226,7 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
             {clip || act === 'sleep' ? <KittenClip key={`${clip ?? act}-${touched.count}`} clip={clip ?? 'sleep'} height={size * stage.tall}><GrownKitten image={stage.image} size={size} /></KittenClip>
               : film ? <KittenScene key={`${act}-${touched.count}`} source={film} size={size * Math.max(0.86, stage.tall * 1.25) * (user?.inFilm && act === 'wash' ? 1.5 : 1)} />
               : mood ? <Kitten key={`${mood}-${touched.count}`} mood={mood} height={size * Math.max(0.56, stage.tall * 0.9)} />
+                : next?.id === 'doctor' ? <KittenScene source={illFilm} size={size * Math.max(0.86, stage.tall * 1.25)} />
                 : next?.id === 'food' ? <SadKitten height={size * stage.tall} />
                   : <GrownKitten image={stage.image} size={size} />}
           </View>

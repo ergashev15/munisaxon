@@ -78,18 +78,18 @@ function App() {
   const { insets, side, rail, gutter } = usePageLayout();
   const { ready, language, stats, start, account, canSignIn } = useProgress();
   const open = ready && start !== undefined && language !== null;
-  const version = useNewVersion(language ?? 'uz');
   /** The version whose notice was closed. */
   const [closed, setClosed] = useState('');
   const path = useRef(pathname);
   path.current = pathname;
+  const version = useNewVersion(language ?? 'uz', () => /^\/(lesson|care|room|level|account)/.test(path.current));
   useEffect(() => (open ? followReminders(() => path.current.startsWith('/lesson/')) : undefined), [open]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: theme.ground }} />;
   if (start === undefined || language === null) return <Welcome />;
   const tabs = menu.some((item) => item.path === pathname);
   // On the other pages the reminder waits until there is something to save.
-  // The news stand on the first page only, never over a lesson.
-  const update = pathname === '/' && version && version.id !== closed ? version : null;
+  // The news stand on the main pages only, never over a lesson.
+  const update = tabs && version && version.id !== closed ? version : null;
   const reminder = !update && tabs && !account && canSignIn && (stats.xp > 0 || pathname === '/rewards');
 
   return (

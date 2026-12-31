@@ -6,6 +6,7 @@ import { Player } from '@/components/player';
 import { Button } from '@/components/push';
 import { Text } from '@/components/text';
 import { describeNode, nextNode, pathNodes } from '@/data/curriculum';
+import { examState, FIX } from '@/data/exam';
 import { countDueReviews } from '@/data/review';
 import { todayTasks } from '@/data/tasks';
 import { buildSession } from '@/data/session';
@@ -20,7 +21,9 @@ const REVIEW_FIRST = 5;
 function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   const { stage, progress, stats, start } = useProgress();
   // Built once: the answers recorded at the end must not reshuffle the lesson that is on screen.
-  const [session] = useState(() => buildSession(id, stage, { progress, difficult: stats.difficult, schedule: stats.reviewSchedule }));
+  const [session] = useState(() => buildSession(id, stage, { progress, difficult: stats.difficult, schedule: stats.reviewSchedule, missed: stats.exam?.missed }));
+  // Looked at once: an exam that has just failed still shows its result.
+  const [gate] = useState(() => examState(stats, id));
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const onPath = pathNodes.some((node) => node.id === id);
@@ -31,8 +34,24 @@ function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   const next = onPath && countDueReviews(progress, stats.reviewSchedule) >= REVIEW_FIRST ? { id: 'review', title: t('Takrorlash') } : following && { id: following.id, title: describeNode(following).title };
   const today = newToday(stats);
   // A lesson leads on to the other tasks of the day.
-  const practice = onPath && todayTasks(start, { progress, stats }).some((task) => !task.done);
+  const practice = (onPath || id === FIX) && todayTasks(start, { progress, stats }).some((task) => !task.done);
 
+  const wait = stats.exam ? examState(stats, stats.exam.id).minutes : 0;
+
+  if (!gate.open) {
+    const go = (target: string) => router.replace({ pathname: '/lesson/[id]', params: { id: target } });
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, padding: 24, backgroundColor: theme.ground }}>
+        <Mascot size={170} />
+        <Text style={{ fontSize: 22, lineHeight: 30, fontWeight: '900', textAlign: 'center', maxWidth: 420 }}>
+          {gate.repeat ? t('Avval sinovdagi xatolaringni takrorla') : t('Sinov {n} daqiqadan keyin ochiladi.', { n: gate.minutes })}
+        </Text>
+        {gate.repeat ? <Button label={t('Xatolarni takrorlash')} onPress={() => go(FIX)} outer={{ minWidth: 240 }} />
+          : <Button label={t('Mashq')} onPress={() => router.replace('/practice')} outer={{ minWidth: 240 }} />}
+        <Button label={t('Bosh sahifaga')} look="quiet" onPress={() => router.replace('/')} outer={{ minWidth: 240 }} />
+      </View>
+    );
+  }
   if (!session || session.steps.length === 0) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, padding: 24, backgroundColor: theme.ground }}>
@@ -46,7 +65,7 @@ function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   }
   return <>
     <Stack.Screen options={{ title: `${session.title} | Jajji English` }} />
-    <Player session={session} onExit={exit} onAgain={session.kind === 'game' || exam ? onAgain : undefined} onPractice={practice ? () => router.replace('/practice') : undefined}
+    <Player session={session} onExit={exit} onAgain={session.kind === 'game' && id !== FIX ? onAgain : undefined} onFix={() => router.replace({ pathname: '/lesson/[id]', params: { id: FIX } })} note={id === FIX && wait ? t('Sinov {n} daqiqadan keyin ochiladi.', { n: wait }) : undefined} onPractice={practice ? () => router.replace('/practice') : undefined}
       enough={onPath && today >= DAILY_LESSONS ? today : undefined} next={next && { title: next.title, open: () => router.replace({ pathname: '/lesson/[id]', params: { id: next.id } }) }} />
   </>;
 }

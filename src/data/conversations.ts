@@ -431,13 +431,13 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'lion-mouse', title: 'Sher va sichqon', coverKey: 'animals:Lion',
+    id: 'lion-mouse', title: 'Sher va sichqon', coverKey: 'lion-mouse:cover',
     lines: [
-      { english: 'A big lion catches a little mouse.', uzbek: 'Katta sher kichkina sichqonni tutib oladi.', imageKey: 'animals:Lion' },
-      { english: 'The mouse says, “Please let me go!”', uzbek: 'Sichqon: «Iltimos, qo‘yib yubor!» deydi.', imageKey: 'feelings:Scared' },
-      { english: 'The lion is kind and lets the mouse go.', uzbek: 'Sher mehribon, u sichqonni qo‘yib yuboradi.', imageKey: 'feelings:Happy' },
-      { english: 'One day the lion can’t walk. He is in a net.', uzbek: 'Bir kuni sher yura olmaydi. U to‘rga tushgan.', imageKey: 'feelings:Sad' },
-      { english: 'The little mouse cuts the net, and they are friends.', uzbek: 'Kichkina sichqon to‘rni kesadi, ular do‘st bo‘ladi.', imageKey: 'family:Friend' },
+      { english: 'A big lion catches a little mouse.', uzbek: 'Katta sher kichkina sichqonni tutib oladi.', imageKey: 'lion-mouse:1' },
+      { english: 'The mouse says, “Please let me go!”', uzbek: 'Sichqon: «Iltimos, qo‘yib yubor!» deydi.', imageKey: 'lion-mouse:2' },
+      { english: 'The lion is kind and lets the mouse go.', uzbek: 'Sher mehribon, u sichqonni qo‘yib yuboradi.', imageKey: 'lion-mouse:3' },
+      { english: 'One day the lion can’t walk. He is in a net.', uzbek: 'Bir kuni sher yura olmaydi. U to‘rga tushgan.', imageKey: 'lion-mouse:4' },
+      { english: 'The little mouse cuts the net, and they are friends.', uzbek: 'Kichkina sichqon to‘rni kesadi, ular do‘st bo‘ladi.', imageKey: 'lion-mouse:5' },
     ],
     questions: [
       { prompt: 'Sher kimni tutib oldi?', choices: ['Sichqonni', 'Quyonni', 'Qushni'], answer: 'Sichqonni' },

@@ -1,4 +1,5 @@
 import { emptyHome, type CareId, type CatHome } from './cat-home';
+import type { Failed } from './exam';
 import type { ReviewSchedule } from './review';
 
 export type Progress = Record<string, number>;
@@ -24,12 +25,14 @@ export type Stats = {
   /** Games and repeated lessons finished on `extraDay`; a copy saved by an older version has none. */
   extraDay: string | null;
   extraCount: number;
+  /** The last exam, while it is not passed. */
+  exam: Failed | null;
   home: CatHome;
 };
 export const initialStats: Stats = {
   xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
   todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, home: emptyHome,
+  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, exam: null, home: emptyHome,
 };
 
 /** `path` is the lesson this learner starts from. Older versions had one start for each age; theirs are kept as they are. */
@@ -59,6 +62,13 @@ function mergeStreak(a: Stats, b: Stats) {
   return olderEnd >= start - 1 ? end - Math.min(start, olderStart) + 1 : newer.streak;
 }
 
+/** The later try counts; an exam that one device has passed is over for all. */
+function mergeExam(r: Failed | null, l: Failed | null, b: Failed | null, progress: Progress): Failed | null {
+  const last = !r || (l && l.at > r.at) ? l : r;
+  if (!last || progress[last.id] !== undefined || (last.at === b?.at && (!l || !r))) return null;
+  return { ...last, ready: [r, l].some((item) => item?.at === last.at && item.ready) };
+}
+
 /** Everything bought on either device stays; only stars spent since the last sync are added. */
 function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = emptyHome): CatHome {
   const care = { ...r.care };
@@ -72,10 +82,11 @@ function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = 
   for (const [place, spot] of Object.entries(l.spots ?? {})) if (String(spot) !== String(b.spots?.[place])) spots[place] = spot;
   for (const place of Object.keys(b.spots ?? {})) if ((l.spots && !l.spots[place]) || (r.spots && !r.spots[place] && String(l.spots?.[place]) === String(b.spots?.[place]))) delete spots[place];
   const away = [...new Set([...(r.away ?? before).filter((place) => mine.includes(place) || !before.includes(place)), ...mine.filter((place) => !before.includes(place) || !r.away)])];
+  const fed = !r.fed || (l.fed && l.fed.day > r.fed.day) ? l.fed : !l.fed || r.fed.day > l.fed.day ? r.fed : { ...l.fed, parts: [...new Set([...r.fed.parts, ...l.fed.parts])] };
   return {
     spent: r.spent + Math.max(0, l.spent - b.spent), owned: [...new Set([...r.owned, ...l.owned])], care,
     careCount: r.careCount + Math.max(0, l.careCount - b.careCount),
-    ...(wall ? { wall } : null), ...(away.length || r.away || l.away ? { away } : null), ...(Object.keys(spots).length || r.spots || l.spots ? { spots } : null),
+    ...(wall ? { wall } : null), ...(away.length || r.away || l.away ? { away } : null), ...(Object.keys(spots).length || r.spots || l.spots ? { spots } : null), ...(fed ? { fed } : null),
   };
 }
 
@@ -130,6 +141,7 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
       matched: { ...r.matched, ...l.matched }, games, difficult: [...difficult], todayDay, todayXp,
       practiceDay: later(l.practiceDay, r.practiceDay), reviewCount: r.reviewCount + added(l.reviewCount, b.reviewCount),
       reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount, extraDay, extraCount,
+      exam: mergeExam(r.exam ?? null, l.exam ?? null, b.exam ?? null, progress),
       home: mergeHome(r.home, l.home, b.home),
     },
     start,

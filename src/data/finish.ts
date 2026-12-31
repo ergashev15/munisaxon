@@ -1,4 +1,5 @@
 import { stageOfLesson } from './curriculum';
+import { FIX } from './exam';
 import { getLesson } from './lessons';
 import type { Progress, Stats } from './merge';
 import { dateKey, nextReview } from './review';
@@ -45,7 +46,14 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
 
   const exam = !id.startsWith('exam-') ? undefined : right >= keys.length * EXAM_PASS ? 'passed' as const : 'failed' as const;
 
-  // An exam that was not passed leaves no trace; it can be tried again at once.
+  // An exam that was not passed leaves no progress: first its mistakes are repeated, then it opens again.
+  const fix = id === FIX;
+  if (exam === 'failed') next.exam = { id, at: now.toISOString(), missed: missed.slice(0, 10), ready: false };
+  if (exam === 'passed') {
+    next.exam = null;
+    next.home = { ...before.home, owned: [...new Set([...before.home.owned, id.replace('exam-', 'prize:')])] };
+  }
+  if (fix) { xp = 10; next.exam = before.exam && { ...before.exam, ready: true }; }
   if (exam !== 'failed' && (kind === 'words' || kind === 'phrases' || kind === 'letters')) {
     const [lessonId, part] = id.split('~');
     // Whoever has finished the whole topic knows its halves too.
@@ -76,7 +84,7 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
     xp = reviewStars(right, before.practiceDay !== today);
     next.practiceDay = today;
     next.reviewCount = before.reviewCount + 1;
-  } else if (kind === 'game') {
+  } else if (kind === 'game' && !fix) {
     next.games = { ...before.games, [id]: (before.games[id] ?? 0) + 1 };
   }
 
@@ -92,7 +100,7 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
     next.difficult = [...difficult];
   }
 
-  const extra = !isNew && kind !== 'review';
+  const extra = !isNew && kind !== 'review' && !fix;
   if (extra) { next.extraCount = played + 1; next.extraDay = today; }
   if (isNew) { next.newCount = newToday(before, now) + 1; next.newDay = today; }
   next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;

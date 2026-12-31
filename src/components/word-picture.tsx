@@ -60,16 +60,22 @@ function delayFor(key: string) {
   return -(sum * 137) % 2600;
 }
 
-/** A word illustration. `still` keeps it from moving, for long lists and small covers. */
-export function WordPicture({ imageKey, size, label, still = false }: { imageKey: string; size: number; label?: string; still?: boolean }) {
+/** A drawing made for one sentence of a story: a whole scene, so it is shown large and does not move. */
+export const isScene = (key: string) => /:(\d+|cover)$/.test(key);
+
+/** A word illustration. `still` keeps it from moving, for long lists and small covers. `tinted` lets a coloured card show through the white paper of the drawing. */
+export function WordPicture({ imageKey, size, label, still = false, tinted = false, opacity = 1 }: { imageKey: string; size: number; label?: string; still?: boolean; tinted?: boolean; opacity?: number }) {
   const reducedMotion = useReducedMotion();
+  // On the outermost view: a moving view would keep the blending inside itself.
+  const paper = tinted ? { mixBlendMode: 'multiply', opacity } as const : { opacity };
+  const quiet = still || reducedMotion || isScene(imageKey);
   const image = <Image source={wordImages[imageKey]} accessible={!!label} accessibilityLabel={label} resizeMode="contain"
-    style={{ width: size, height: size, borderRadius: size * 0.1 }} />;
-  if (still || reducedMotion) return image;
+    style={{ width: size, height: size, borderRadius: size * 0.1, ...(quiet && paper) }} />;
+  if (quiet) return image;
   const { frames, duration, origin } = moves[wordMoves[imageKey] ?? topicMoves[imageKey.split(':')[0]] ?? 'breathe'];
   return (
     <Animated.View style={{
-      width: size, height: size, transformOrigin: origin ?? '50% 50%',
+      ...paper, width: size, height: size, transformOrigin: origin ?? '50% 50%',
       animationName: frames, animationDuration: duration, animationDelay: delayFor(imageKey),
       animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out',
     }}>{image}</Animated.View>

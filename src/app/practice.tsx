@@ -38,7 +38,7 @@ export default function PracticeScreen() {
           </View>
           <View style={{ gap: 10 }}>
             {tasks.map(({ kind, id, count, done }) => {
-              const title = kind === 'lesson' ? t('Yangi dars') : kind === 'review' ? (done ? t('So‘zlarni takrorlash') : t('{n} ta so‘zni takrorlash', { n: count! })) : t('O‘yin: {title}', { title: t(gameList.find((game) => `game-${game.id}` === id)!.title) });
+              const title = kind === 'lesson' ? t('Yangi dars') : kind === 'fix' ? t('Sinovdagi xatolarni takrorlash') : kind === 'review' ? (done ? t('So‘zlarni takrorlash') : t('{n} ta so‘zni takrorlash', { n: count! })) : t('O‘yin: {title}', { title: t(gameList.find((game) => `game-${game.id}` === id)!.title) });
               return (
                 <Push key={kind} disabled={done || !id} onPress={() => open(id!)} accessibilityLabel={title} accessibilityState={{ checked: done, disabled: done }} face={done ? theme.successSoft : theme.card} border={done ? theme.success : theme.line} radius={16}
                   style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 8 }}>

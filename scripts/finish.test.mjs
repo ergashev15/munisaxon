@@ -6,13 +6,14 @@ const { finishSession } = await import('../src/data/finish.ts');
 const { emptySnapshot, initialStats, mergeSnapshots } = await import('../src/data/merge.ts');
 const { goods, isWall, starsLeft, thing, wallOf } = await import('../src/data/cat-home.ts');
 const { levelGifts, nextGift } = await import('../src/data/level-gifts.ts');
-const { buildSession, plain } = await import('../src/data/session.ts');
+const { buildSession, levelQuestions, plain } = await import('../src/data/session.ts');
 const { dailyGoal, hardness } = await import('../src/data/styles.ts');
 const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, reachedStage, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
 const { readSnapshot } = await import('../src/data/move.ts');
 const { getLesson, lessons } = await import('../src/data/lessons.ts');
 const { todayTasks } = await import('../src/data/tasks.ts');
-const { levelCheck, readLevel } = await import('../src/data/level.ts');
+const { readLevel } = await import('../src/data/level.ts');
+const { examState } = await import('../src/data/exam.ts');
 
 const day = (number) => new Date(2026, 0, number, 17);
 const lesson = (id = 'colors', count = 8) => ({ id, kind: 'words', keys: buildSession(id, 4, { progress: {}, difficult: [], schedule: {} }).keys.slice(0, count) });
@@ -179,18 +180,53 @@ test('sentences and halves done in an older version count on the new path', () =
   assert.ok(!done('home', 'home~1'));
 });
 
-test('the check finds every stage', () => {
-  const answers = (right) => Array.from({ length: levelCheck.length * 2 }, (_, i) => i < right * 2);
-  for (const stage of stages.keys()) assert.deepEqual(readLevel(answers(stage)), { finished: true, stage });
-  assert.deepEqual(readLevel([true, false, true, true, true, false, true, false]), { finished: true, stage: 2 });
-  assert.equal(readLevel([true]).finished, false);
+test('the level check finds the stage and the unit, and guessing does not pass it', () => {
+  for (const stage of stages.keys()) assert.deepEqual(readLevel(Array.from({ length: 20 }, (_, i) => i < stage * 5)), { finished: true, stage, unit: 0 });
+  // One slip is forgiven; the next one in the same stage ends the check at the first unit that went wrong.
+  assert.deepEqual(readLevel([true, false, true, true, true, true, true, false, false]), { finished: true, stage: 1, unit: 2 });
+  assert.equal(readLevel([true, false, true]).finished, false);
+  for (let round = 0; round < 40; round++) {
+    const questions = levelQuestions();
+    assert.equal(questions.length, 20);
+    assert.ok(questions.filter((step) => step.kind === 'build' && step.tiles.length > 3).length >= 14);
+    for (const step of questions) if (step.kind === 'choice') assert.ok(step.options.length >= 5 && step.options.some((option) => option.id === step.answer), step.key);
+  }
 });
 
-const { boxOf, fit, placedIn, placeOf, prices, rooms, settle } = await import('../src/data/house.ts');
+test('an exam that failed opens again after its mistakes were repeated and an hour has passed', () => {
+  const exam = buildSession('exam-3', 2, { progress: {}, difficult: [], schedule: {} });
+  const at = (hour, minute = 0) => new Date(2026, 0, 3, hour, minute);
+  const run = (state, session, missed, now) => finishSession({ ...state, session, missed, goal: 1000, now });
+  const failed = run({ progress: {}, stats: initialStats }, exam, exam.keys.slice(0, 7), at(10));
+  assert.deepEqual(examState(failed.stats, 'exam-3', at(10, 5)), { open: false, repeat: true, minutes: 55 });
+  const fix = buildSession('fix-exam', 2, { progress: {}, difficult: [], schedule: {}, missed: failed.stats.exam.missed });
+  assert.deepEqual(new Set(fix.keys), new Set(exam.keys.slice(0, 7)));
+  // Mistakes in the repeat come back in it until they are right, so any way through it is enough.
+  const slow = run(failed, fix, fix.keys, at(10, 20));
+  assert.equal(slow.earned.exam, undefined);
+  assert.equal(slow.stats.exam.ready, true);
+  const fixed = run(failed, fix, [], at(10, 20));
+  assert.deepEqual(fixed.stats.games, {});
+  assert.deepEqual(examState(fixed.stats, 'exam-3', at(10, 20)), { open: false, repeat: false, minutes: 40 });
+  assert.equal(examState(fixed.stats, 'exam-3', at(11)).open, true);
+  // An hour alone is not enough.
+  assert.equal(examState(failed.stats, 'exam-3', at(15)).open, false);
+  const snap = (state) => ({ progress: state.progress, stats: state.stats, start: {} });
+  assert.equal(mergeSnapshots(snap(fixed), snap(failed), snap(failed)).stats.exam.ready, true);
+  const passed = run(fixed, exam, [], at(12));
+  assert.equal(passed.stats.exam, null);
+  // The prize stands in the house at once and is never for sale.
+  assert.deepEqual(passed.stats.home.owned, ['prize:3']);
+  assert.equal(prizeOf('exam-3').piece.key, 'prize:3');
+  assert.equal(goods.some((item) => item.key.startsWith('prize')), false);
+  assert.equal(mergeSnapshots(snap(fixed), snap(passed), snap(fixed)).stats.exam, null);
+});
+
+const { boxOf, fit, placedIn, placeOf, prices, prizeOf, rooms, settle } = await import('../src/data/house.ts');
 const { goodsFor, isRoomOpen } = await import('../src/data/cat-home.ts');
 
 test('every room keeps its things inside, with a price and a known word', () => {
-  const all = rooms.flatMap((room) => room.pieces).filter((piece) => !piece.care);
+  const all = rooms.flatMap((room) => room.pieces).filter((piece) => !piece.care && !piece.prize);
   assert.equal(rooms.length, 6);
   for (const piece of all) { assert.ok(prices[piece.key] > 0); assert.ok(thing(piece.key).english, piece.key); assert.ok(piece.at ? piece.at.every((n) => n > 0 && n < 1) : piece.layer === 'wall'); }
   assert.deepEqual(Object.keys(prices).filter((key) => !all.some((piece) => piece.key === key)), []);
@@ -206,7 +242,8 @@ test('every room keeps its things inside, with a price and a known word', () => 
 const { phraseLessons } = await import('../src/data/phrases.ts');
 const { sentences } = await import('../src/data/sentences.ts');
 const { conversations, stories } = await import('../src/data/conversations.ts');
-const { cares, isNamed, knownCares, lessonFor, lineOf, nextCare } = await import('../src/data/cat-home.ts');
+const catHome = await import('../src/data/cat-home.ts');
+const { cares, isNamed, knownCares, lessonFor, lineOf, nextCare } = catHome;
 const { metWords } = await import('../src/data/review.ts');
 const tokens = (text) => text.toLowerCase().match(/[a-z]+/g) ?? [];
 const taughtAt = new Map();
@@ -240,7 +277,7 @@ test('the kitten never says a word that has not been taught yet', () => {
   for (const room of rooms) {
     if (room.named) check(room.id, room.english, room.named);
     for (const piece of room.pieces) {
-      const from = piece.care ? firstOf(cares.find((care) => care.id === piece.care)) : lessonFor(piece.key);
+      const from = piece.care ? firstOf(cares.find((care) => care.id === piece.care)) : piece.prize ? piece.key.replace('prize:', 'exam-') : lessonFor(piece.key);
       for (const line of [piece, piece.turn, piece.empty]) if (line) check(piece.key, line.say, from);
       if (piece.later) { check(piece.key, piece.later.say, piece.later.after); assert.ok(placeOfLesson(piece.later.after) >= placeOfLesson(from), piece.key); }
     }
@@ -273,7 +310,8 @@ test('the house grows with the path, and nothing in it runs ahead', () => {
     before = now;
   }
   assert.deepEqual(before.rooms, rooms.map((room) => room.id));
-  assert.equal(before.cares.length, 4);
+  assert.equal(before.cares.length, 5);
+  assert.equal(seen.doctor, 'health');
   assert.equal(seen.sleep, 'home');
   assert.equal(seen.food, 'fruits~1');
   assert.equal(seen.wash, 'body~1');
@@ -387,4 +425,66 @@ test('an exam ends every stage: passing it opens the next one, failing it costs 
   assert.equal(nextNode(undefined, { ...before, progress: { ...before.progress, 'body~1': 4 } }).id, 'body~2');
   // The big reward comes once.
   assert.doesNotMatch(play([[exam], [exam]], { from: before }).parts[1], /exam/);
+});
+
+test('three meals a day, each with other food, and only the first one makes the kitten older', () => {
+  const { withCare, withFood, isCaredFor, careRequests, wantedCares } = catHome;
+  const names = ['Banana', 'Cherry', 'Grape', 'Orange', 'Peach', 'Pear', 'Strawberry', 'Watermelon'];
+  const met = Object.fromEntries(names.map((name) => [`fruits:${name}`, true]));
+  let home = { spent: 0, owned: [], care: {}, careCount: 0 };
+  let before = [];
+  for (const hour of [8, 13, 19]) {
+    const now = new Date(2026, 0, 5, hour);
+    assert.equal(wantedCares(home, met, now)[0]?.id, 'food', `${hour}`);
+    const meal = careRequests('food', 'easy', met, 100, home.fed?.keys).map((item) => item.target.key);
+    assert.equal(meal.length, 3);
+    assert.equal(meal.filter((key) => before.includes(key)).length, 0);
+    for (const key of meal) home = withFood(home, key, now);
+    home = withCare(home, 'food', now);
+    assert.equal(isCaredFor(home, 'food', now), true);
+    before = meal;
+  }
+  assert.equal(home.careCount, 1);
+  // A copy of an older version knows only the day.
+  assert.equal(isCaredFor({ spent: 0, owned: [], careCount: 1, care: { food: '2026-01-05' } }, 'food', new Date(2026, 0, 5, 19)), true);
+});
+
+test('the kitten falls ill after the health lesson, at most once a week, whatever care it had', () => {
+  const { wantedCares, withCare, careRequests, WELL_DAYS } = catHome;
+  const names = ['Headache', 'Toothache', 'Stomach ache', 'Cough', 'Temperature', 'Medicine', 'Plaster', 'Nurse'];
+  const met = { 'fruits:Banana': true, ...Object.fromEntries(names.map((name) => [`health:${name}`, true])) };
+  const at = (date) => new Date(2026, 0, date, 9);
+  const first = (home, date, words = met) => wantedCares(home, words, at(date))[0]?.id;
+  let home = { spent: 0, owned: [], care: {}, careCount: 0 };
+  assert.equal(first(home, 1, { 'fruits:Banana': true }), 'food');
+  assert.equal(first(home, 1), 'doctor');
+  home = withCare(home, 'doctor', at(1));
+  for (let date = 1; date <= WELL_DAYS; date++) assert.equal(first(home, date), 'food', `${date}`);
+  assert.equal(first(home, 1 + WELL_DAYS), 'doctor');
+  for (let round = 0; round < 20; round++) {
+    const visit = careRequests('doctor', 'easy', met, 0);
+    assert.deepEqual(visit.slice(1).map((item) => item.target.english), ['Medicine', 'Nurse']);
+    for (const { target, options } of visit) { assert.equal(options.length, 3); assert.ok(options.includes(target)); }
+  }
+});
+
+test('greetings are never asked with a picture', () => {
+  for (const id of ['greetings~1', 'greetings~2', 'say1-greetings', 'say2-greetings']) for (let round = 0; round < 10; round++)
+    for (const step of buildSession(id, 0, { progress: {}, difficult: [], schedule: {} })?.steps ?? []) assert.ok(step.kind !== 'choice' || (step.layout !== 'picture' && !step.prompt.imageKey), `${id} ${step.title}`);
+});
+
+test('the kitten asks for other things in the morning, by day and in the evening, never for more than two', () => {
+  const { wantedCares } = catHome;
+  const met = Object.fromEntries(['fruits:Banana', 'body:Nose', 'things:Ball', 'home:Bed'].map((key) => [key, true]));
+  const at = (hour) => new Date(2026, 0, 5, hour);
+  const ask = (hour, ...done) => wantedCares({ spent: 0, owned: [], careCount: 0, care: Object.fromEntries(done.map((id) => [id, '2026-01-05'])) }, met, at(hour)).map((care) => care.id).join(' ');
+  assert.equal(ask(8), 'food play');
+  assert.equal(ask(8, 'food', 'play'), '');
+  assert.equal(ask(14, 'food'), 'play wash');
+  assert.equal(ask(20), 'food wash');
+  assert.equal(ask(20, 'food', 'wash'), 'sleep');
+  assert.equal(ask(1, 'food', 'wash', 'sleep'), '');
+  // Food is asked for at any time of a day without it.
+  for (let hour = 0; hour < 24; hour++) assert.ok(ask(hour).startsWith('food'), `${hour}`);
+  assert.deepEqual(wantedCares({ spent: 0, owned: [], careCount: 0, care: {} }, {}, at(20)), []);
 });

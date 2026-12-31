@@ -12,9 +12,10 @@ import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
 import { cares, cheapestFood, goods, isCaredFor, lineOf, starsLeft, thing } from '@/data/cat-home';
 import { nextNode } from '@/data/curriculum';
+import { prizeOf } from '@/data/house';
 import { levelGifts, type Gift } from '@/data/level-gifts';
 import { metWords } from '@/data/review';
-import { EXAM_PASS, learnerLevel, type Earned, type StarPart } from '@/data/stars';
+import { EXAM_PASS, learnerLevel, type Earned } from '@/data/stars';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme, tones, ui } from '@/theme';
@@ -46,7 +47,7 @@ function Confetti() {
 }
 
 /** What the new stars are good for: food for the hungry kitten, or the next thing for its room. */
-function CatInvite({ onCat }: { onCat: () => void }) {
+function CatInvite({ onCat }: { onCat: (room?: string) => void }) {
   const { progress, stats } = useProgress();
   const { xp, home, reviewSchedule } = stats;
   const met = metWords(progress, reviewSchedule);
@@ -55,11 +56,27 @@ function CatInvite({ onCat }: { onCat: () => void }) {
   const item = goods.find(({ key, price }) => met[key] && !home.owned.includes(key) && price <= stars);
   if (!hungry && !item) return null;
   return (
-    <Push onPress={onCat} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 8 }}>
+    <Push onPress={() => onCat()} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 8 }}>
       {hungry || !item ? <SadKitten height={54} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 54, height: 54, borderRadius: 12 }} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{hungry || !item ? lineOf(cares[0], { progress, stats }).ask : thing(item.key).english}</Text>
         <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{hungry ? t('Yulduzlaringga menga taom ol!') : t('Mushukcha uyiga olasanmi?')}</Text>
+      </View>
+      <Icon name="chevron" size={20} color={theme.brand} />
+    </Push>
+  );
+}
+
+/** What a passed exam has brought for the kitten's house. */
+function Prize({ exam, onCat }: { exam: string; onCat: (room?: string) => void }) {
+  const prize = prizeOf(exam);
+  if (!prize) return null;
+  return (
+    <Push onPress={() => onCat(prize.room.id)} accessibilityLabel={`${t('Mushukchaga sovg‘a')}: ${t(prize.piece.own!)}`} border={theme.actionEdge} face={theme.actionSoft} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 }}>
+      <Image source={prize.piece.image} accessible={false} resizeMode="contain" style={{ width: 72, height: 72 }} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.muted }}>{t('Mushukchaga sovg‘a')}</Text>
+        <Text style={{ ...ui.type.card, fontWeight: '900' }}>{t(prize.piece.own!)}</Text>
       </View>
       <Icon name="chevron" size={20} color={theme.brand} />
     </Push>
@@ -75,7 +92,7 @@ function Gifts({ gifts, onOpen }: { gifts: Gift[]; onOpen: (id: string) => void 
       {gifts.map((gift) => {
         const badge = gift.kind === 'badge';
         const row = <>
-          {badge ? <Icon name="star" size={48} /> : <WordPicture imageKey={gift.coverKey} size={56} />}
+          {badge ? <Icon name="star" size={48} /> : <WordPicture imageKey={gift.coverKey} size={56} tinted />}
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ ...ui.type.label, fontWeight: '700', color: theme.muted }}>{giftLabel(gift.kind)}</Text>
             <Text style={{ ...ui.type.card, fontWeight: '900' }}>{badge ? t('Yutuqlarim') : giftName(gift)}</Text>
@@ -89,32 +106,14 @@ function Gifts({ gifts, onOpen }: { gifts: Gift[]; onOpen: (id: string) => void 
   );
 }
 
-const partName = (from: StarPart['from'], streak: number) => ({
-  lesson: t('Dars'), review: t('Takrorlash mashqi'), game: t('O‘yin'), fixed: t('Tuzatilgan xatolar'), perfect: t('Xatosiz dars'), exam: t('Bosqich sinovi'), goal: t('Bugungi maqsad'), streak: t('Ketma-ket {n} kun', { n: streak }),
-})[from];
-
-/** Says what the stars were for, once there is more than the lesson itself. */
-function Parts({ parts, streak }: { parts: StarPart[]; streak: number }) {
-  if (parts.length < 2) return null;
-  return (
-    <View style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
-      {parts.map(({ from, stars }) => (
-        <View key={from} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Text style={{ flexShrink: 1, ...ui.type.label, fontWeight: '700', color: theme.muted }}>{partName(from, streak)}</Text>
-          <Icon name="star" size={16} />
-          <Text style={{ ...ui.type.label, fontWeight: '900', fontVariant: ['tabular-nums'] }}>+{stars}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /** Between the parts of the page. */
 const GAP = 14;
 
-export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough, onPractice }: {
+export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough, onPractice, onFix, note, exam }: {
+  /** The exam that was passed. */ exam?: string;
+  /** To the mistakes of an exam that was not passed. */ onFix?: () => void; /** One more line under the title. */ note?: string;
   /** To the tasks of this day, while some are left. */ onPractice?: () => void;
-  earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; /** Starts what the new level has opened. */ onOpen: (id: string) => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
+  earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: (room?: string) => void; /** Starts what the new level has opened. */ onOpen: (id: string) => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
 }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -128,7 +127,9 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
   const { progress, stats, start } = useProgress();
   const learner = { start, progress, stats };
   const from = learnerLevel(stats.xp - earned.stars).level;
-  const gifts = earned.level ? Array.from({ length: earned.level - from }, (_, index) => levelGifts(from + 1 + index, learner)).flat().slice(0, 2) : [];
+  const gifts = earned.level ? Array.from({ length: earned.level - from }, (_, index) => levelGifts(from + 1 + index, learner)).flat() : [];
+  /** One new thing is enough to look at; a badge only when nothing else opened. */
+  const gift = exam ? undefined : gifts.find((item) => item.kind !== 'badge') ?? gifts[0];
   useEffect(() => { if (sounds) playEffect('finish'); }, [sounds]);
   const facts = [
     { icon: 'star' as const, value: `+${earned.stars}`, label: t('Yulduzlar') },
@@ -144,11 +145,13 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
         <View onLayout={({ nativeEvent }) => setRest(nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', gap: tiny ? 8 : GAP }}>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: small ? 26 : 30, lineHeight: small ? 33 : 38, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
+          {!!note && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{note}</Text>}
           {failed && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Sinovdan o‘tish uchun {n}% kerak.', { n: EXAM_PASS * 100 })}</Text>}
           {earned.tired && !failed && !!nextNode(start, { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
           {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
-        {gifts.length > 0 && <Gifts gifts={gifts} onOpen={onOpen} />}
+        {exam && <Prize exam={exam} onCat={onCat} />}
+        {gift && <Gifts gifts={[gift]} onOpen={onOpen} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: tiny ? 8 : 16, rowGap: 12 }}>
           {facts.map((fact, index) => (
             <Reveal key={fact.label} delay={200 + index * 70}>
@@ -162,20 +165,19 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
             </Reveal>
           ))}
         </View>
-        <View style={{ width: '100%', maxWidth: 440, gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: theme.line, backgroundColor: theme.card }}>
-          <Parts parts={earned.parts} streak={streak} />
+        {!gift && !exam && !failed && <View style={{ width: '100%', maxWidth: 440, gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: theme.line, backgroundColor: theme.card }}>
           <LevelBar />
-        </View>
-        {!gifts.length && <CatInvite onCat={onCat} />}
+        </View>}
+        {!gift && !exam && !failed && <CatInvite onCat={onCat} />}
         </View>
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20, gap: 10 }}>
         {/* After enough new lessons, resting comes first; going on stays possible. */}
-        {failed && onAgain && <Button label={t('Yana bir marta')} onPress={onAgain} />}
+        {failed && onFix && <Button label={t('Xatolarni takrorlash')} onPress={onFix} />}
         {onPractice && !failed && <Button label={t('Bugungi mashq')} onPress={onPractice} />}
         {enough && !failed && <Button label={t('Bugunga yetarli')} look={onPractice ? 'quiet' : 'main'} onPress={onDone} />}
         {next && !failed && !(enough && onPractice) && <Button label={t('Keyingi dars: {title}', { title: next.title })} look={enough || onPractice ? 'quiet' : 'main'} onPress={next.open} />}
-        {(failed || (!enough && !(next && onPractice))) && <Button label={next ? t('Bosh sahifaga') : t('Davom etish')} look={next || onPractice || failed ? 'quiet' : 'main'} onPress={onDone} />}
+        {(failed || (!enough && !(next && onPractice))) && <Button label={next || failed ? t('Bosh sahifaga') : t('Davom etish')} look={next || onPractice || failed ? 'quiet' : 'main'} onPress={onDone} />}
         {onAgain && !failed && <Button label={t('Yana bir marta')} look="quiet" onPress={onAgain} />}
       </View>
       <Confetti />

@@ -312,4 +312,10 @@ export const wordImages: Record<string, number> = {
   "tidy:Teddy bear": require("../../assets/images/words/tidy/teddy-bear.png"),
   "tidy:Balloon": require("../../assets/images/words/tidy/balloon.png"),
   "tidy:Robot": require("../../assets/images/words/tidy/robot.png"),
+  "lion-mouse:1": require("../../assets/images/stories/lion-mouse/1.jpg"),
+  "lion-mouse:2": require("../../assets/images/stories/lion-mouse/2.jpg"),
+  "lion-mouse:3": require("../../assets/images/stories/lion-mouse/3.jpg"),
+  "lion-mouse:4": require("../../assets/images/stories/lion-mouse/4.jpg"),
+  "lion-mouse:5": require("../../assets/images/stories/lion-mouse/5.jpg"),
+  "lion-mouse:cover": require("../../assets/images/stories/lion-mouse/cover.jpg"),
 };

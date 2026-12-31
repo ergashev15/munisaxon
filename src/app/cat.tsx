@@ -8,7 +8,7 @@ import { Button, Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { CARES_A_LEVEL, catLevel, cares, cheapestFood, isNamed, knownCares, lessonBefore, lineOf, nextCare, starsLeft, TOP_LEVEL } from '@/data/cat-home';
+import { CARES_A_LEVEL, catLevel, cares, cheapestFood, isNamed, knownCares, lessonBefore, lineOf, nextCare, partOfDay, starsLeft, TOP_LEVEL } from '@/data/cat-home';
 import { describeNode, isOpen } from '@/data/curriculum';
 import { rooms } from '@/data/house';
 import { metWords } from '@/data/review';
@@ -32,7 +32,8 @@ export default function CatScreen() {
   const learn = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
   const before = known.length ? undefined : cares.map((care) => lessonBefore(care.id, met)).find((id) => id && isOpen(start, { progress, stats }, id));
   const line = next && lineOf(next, { progress, stats });
-  const says = line ? line.ask : known.length ? 'Good night!' : 'Hello!';
+  const night = partOfDay() === 'evening';
+  const says = line ? line.ask : !known.length ? 'Hello!' : night ? 'Good night!' : 'I am happy, thanks!';
   const width = Math.min(available - gutter * 2, 520);
   // The kitten says what it needs when the learner comes in.
   useEffect(() => { speak(says); return stopSpeaking; }, [says]);
@@ -43,7 +44,7 @@ export default function CatScreen() {
         <Icon name="speaker" size={26} color={theme.brand} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ ...ui.type.section, fontWeight: '900' }}>{says}</Text>
-          <Text style={{ ...ui.type.body, color: theme.muted }}>{line ? t(line.asked) : known.length ? t('Xayrli tun!') : t('Salom!')}</Text>
+          <Text style={{ ...ui.type.body, color: theme.muted }}>{line ? t(line.asked) : !known.length ? t('Salom!') : night ? t('Xayrli tun!') : t('Men xursandman, rahmat!')}</Text>
         </View>
       </Push>
       <View style={{ position: 'absolute', bottom: -8, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />
@@ -57,7 +58,7 @@ export default function CatScreen() {
       </View>
       {before ? <Button label={t('Avval dars: {title}', { title: describeNode({ id: before, kind: 'words' }).title })} onPress={() => learn(before)} />
         : !known.length || (next?.id === 'food' && stars < cheapest) ? <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />
-        : next && <Button label={isNamed(next, { progress, stats }) ? next.english : t(next.title)} own={isNamed(next, { progress, stats }) ? t(next.title) : undefined} onPress={() => router.push({ pathname: '/room/[id]', params: { id: rooms.find((room) => room.care === next.id)!.id } })} />}
+        : next && <Button label={isNamed(next, { progress, stats }) ? next.english : t(next.title)} own={isNamed(next, { progress, stats }) ? t(next.title) : undefined} onPress={() => { const room = rooms.find((item) => item.care === next.id); router.push(room ? { pathname: '/room/[id]', params: { id: room.id } } : { pathname: '/care/[id]', params: { id: next.id } }); }} />}
       {canRemind && reminders === null && known.some((care) => care.id === 'food') && (
         <View style={{ gap: 12, padding: ui.space.card, borderRadius: 20, backgroundColor: theme.brandSoft }}>
           <Both center english="Can I remind you when I am hungry?" own={t('Och qolsam, senga eslataymi?')} />

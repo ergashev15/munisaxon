@@ -5,10 +5,9 @@ import { createContext, useContext, useEffect, useRef, useState, type PropsWithC
 import { stageOf, styleOfStage } from '@/data/curriculum';
 import { dailyGoal, type Style } from '@/data/styles';
 import { readSnapshot } from '@/data/move';
-import { foodPrice, goods, isCaredFor, isWall, starsLeft, type CareId } from '@/data/cat-home';
+import { foodPrice, goods, isCaredFor, isWall, starsLeft, withCare, withFood, type CareId } from '@/data/cat-home';
 import { finishSession } from '@/data/finish';
 import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Start, type Stats } from '@/data/merge';
-import { dateKey } from '@/data/review';
 import type { Session } from '@/data/session';
 import type { Earned } from '@/data/stars';
 import { applyLanguage, type Language } from '@/i18n';
@@ -471,12 +470,12 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   };
   const careForCat = (id: CareId) => {
     const { home } = statsRef.current;
-    if (!isCaredFor(home, id)) saveHome({ ...home, care: { ...home.care, [id]: dateKey(new Date()) }, careCount: home.careCount + 1 });
+    if (!isCaredFor(home, id)) saveHome(withCare(home, id));
   };
   const feedCat = (key: string) => {
     const { xp, home } = statsRef.current;
     if (starsLeft(xp, home) < foodPrice(key)) return false;
-    saveHome({ ...home, spent: home.spent + foodPrice(key) });
+    saveHome(withFood(home, key));
     return true;
   };
   const buyForCat = (key: string) => {

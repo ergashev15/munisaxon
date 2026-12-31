@@ -88,8 +88,8 @@
     "owner": "sureyya_erat",
     "extra": {
       "news": {
-        "uz": ["Har bosqich oxirida sinov bor, ko‘p yulduz beradi", "Mashqda har kunlik vazifalar", "Mushukcha endi sabzavot ham yeydi"],
-        "ru": ["В конце каждого этапа экзамен, за него много звёзд", "В практике задания на каждый день", "Котёнок теперь ест и овощи"]
+        "uz": ["Mushukcha kuniga uch marta ovqatlanadi va ba’zan kasal bo‘ladi", "Sinovdan o‘tsang, mushukchaga sovg‘a beriladi", "Bosqichni aniqlash savollari ko‘paydi"],
+        "ru": ["Котёнок ест три раза в день и иногда болеет", "За сданный экзамен котёнок получает подарок", "Больше вопросов, чтобы точнее найти свой этап"]
       },
       "updates": {
         "assetPatternsToBeBundled": [
@@ -293,7 +293,10 @@
           "assets/images/cat/jump.webp",
           "assets/images/cat/stretch.webp",
           "assets/images/cat/sleep_curl.webp",
-          "assets/images/house/*"
+          "assets/images/house/*",
+          "assets/images/care/*",
+          "assets/images/words/greetings/welcome.png",
+          "assets/images/stories/*/*.jpg"
         ]
       },
       "eas": {

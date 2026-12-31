@@ -4,7 +4,7 @@ import { getLesson, lessons, wordKey } from './lessons';
 import type { Style } from './styles';
 import { dateKey } from './review';
 
-export type CareId = 'food' | 'wash' | 'play' | 'sleep';
+export type CareId = 'food' | 'wash' | 'play' | 'sleep' | 'doctor';
 /** The kitten's life. Stars are the XP that has not been spent yet, so nothing here can lower the XP itself. */
 export type CatHome = {
   spent: number;
@@ -12,6 +12,8 @@ export type CatHome = {
   /** The last day of each kind of care. */
   care: Partial<Record<CareId, string>>;
   careCount: number;
+  /** The last day with a meal, the parts of that day that had one, and the last foods, the newest at the end. */
+  fed?: { day: string; parts: string[]; keys: string[] };
   /** The colour of the room, once one was bought. */
   wall?: string;
   /** Things put away, by room (`placeOf`). They stay bought. */
@@ -27,12 +29,19 @@ export const cares: { id: CareId; english: string; title: string; image: number;
   { id: 'wash', english: 'Wash', title: 'Yuvinish', image: require('../../assets/images/care/wash.png') as number, scene: require('../../assets/images/care/wash_place.jpg') as number, action: require('../../assets/images/care/wash_film.webp') as number, lessons: ['body'], named: 'say-bathroom', ask: 'My nose, please!', asked: 'Burnimni yuvib qo‘y, iltimos!', later: { after: 'g-can', ask: 'Can you wash me?', asked: 'Meni yuvintira olasanmi?' } },
   { id: 'play', english: 'Play', title: 'O‘yin', image: require('../../assets/images/care/play.png') as number, scene: require('../../assets/images/care/play_place.jpg') as number, action: require('../../assets/images/care/play_film.webp') as number, lessons: ['things', 'music'], first: 'things:Ball', named: 'g-present-simple', ask: 'My ball, please!', asked: 'To‘pimni ber, iltimos!', later: { after: 'talk-toy', ask: 'Where is my ball?', asked: 'To‘pim qayerda?' } },
   { id: 'sleep', english: 'Sleep', title: 'Uyqu', image: require('../../assets/images/care/sleep.png') as number, scene: require('../../assets/images/care/sleep_place.jpg') as number, action: require('../../assets/images/care/sleep_film.webp') as number, lessons: ['home'], first: 'home:Bed', named: 'say2-greetings', ask: 'I am sleepy.', asked: 'Uyqum keldi.' },
+  { id: 'doctor', english: 'Doctor', title: 'Shifokor', image: require('../../assets/images/care/doctor.png') as number, scene: require('../../assets/images/care/doctor_place.jpg') as number, action: require('../../assets/images/care/doctor_film.webp') as number, lessons: ['health'], named: 'jobs', ask: 'I have a temperature.', asked: 'Isitmam bor.' },
 ];
+/** The kitten before and after the doctor has listened to it. */
+export const illFilm = require('../../assets/images/care/sick_film.webp') as number;
+const medicineFilm = require('../../assets/images/care/medicine_film.webp') as number;
+/** After a visit to the doctor the kitten is well for this many days. It falls ill by itself, never because it was not cared for. */
+export const WELL_DAYS = 7;
+const daysSince = (day: string, now: Date) => { const [y, m, d] = day.split('-').map(Number); return Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000); };
 /** What a meal is bought for; the rest of the care is free. */
 const foodPrices: Record<string, number> = {
-  Banana: 3, Cherry: 3, Grape: 3, Orange: 3, Peach: 4, Pear: 3, Strawberry: 4, Watermelon: 5,
-  Bread: 3, Milk: 4, Egg: 3, Rice: 4, Cake: 7, Cheese: 5, Soup: 6, Sandwich: 6,
-  Carrot: 3, Potato: 3, Tomato: 3, Cucumber: 3, Corn: 4, Onion: 3, Broccoli: 4, Pepper: 4,
+  Banana: 1, Cherry: 1, Grape: 1, Orange: 1, Peach: 2, Pear: 1, Strawberry: 2, Watermelon: 2,
+  Bread: 1, Milk: 2, Egg: 1, Rice: 2, Cake: 3, Cheese: 2, Soup: 2, Sandwich: 3,
+  Carrot: 1, Potato: 1, Tomato: 1, Cucumber: 1, Corn: 2, Onion: 1, Broccoli: 2, Pepper: 2,
 };
 export const foodPrice = (key: string) => foodPrices[key.split(':')[1]] ?? 0;
 /** How many things the kitten asks for in one care. */
@@ -51,11 +60,36 @@ export const stages = [
 ];
 export const catStage = (home: CatHome) => stages.findLast((stage) => stage.from <= catLevel(home))!;
 export const starsLeft = (xp: number, home: CatHome) => Math.max(0, xp - home.spent);
-export const isCaredFor = (home: CatHome, id: CareId, now = new Date()) => home.care[id] === dateKey(now);
+/** Food is for every part of the day, the rest once a day. A copy saved by an older version knows only the day of the last meal. */
+export const isCaredFor = (home: CatHome, id: CareId, now = new Date()) => id === 'doctor' ? !!home.care.doctor && daysSince(home.care.doctor, now) < WELL_DAYS : home.care[id] === dateKey(now) && (id !== 'food' || home.fed?.day !== dateKey(now) || home.fed.parts.includes(partOfDay(now)));
+/** The kitten grows with the first care of each kind in a day, so three meals do not make it older faster. */
+export const growsWith = (home: CatHome, id: CareId, now = new Date()) => home.care[id] !== dateKey(now);
+const fedToday = ({ fed }: CatHome, now: Date) => ({ day: dateKey(now), parts: fed?.day === dateKey(now) ? fed.parts : [], keys: fed?.keys ?? [] });
+/** One care is finished. */
+export function withCare(home: CatHome, id: CareId, now = new Date()): CatHome {
+  const fed = fedToday(home, now);
+  return {
+    ...home, care: { ...home.care, [id]: dateKey(now) }, careCount: home.careCount + (growsWith(home, id, now) ? 1 : 0),
+    ...(id === 'food' ? { fed: { ...fed, parts: [...new Set([...fed.parts, partOfDay(now)])] } } : null),
+  };
+}
+/** Something was eaten and paid for. */
+export function withFood(home: CatHome, key: string, now = new Date()): CatHome {
+  const fed = fedToday(home, now);
+  return { ...home, spent: home.spent + foodPrice(key), fed: { ...fed, keys: [...fed.keys.filter((item) => item !== key), key].slice(-12) } };
+}
 /** What this learner can already do for the kitten: only the care whose words come from finished lessons. */
 export const knownCares = (met: Met) => cares.filter((care) => care.lessons.flatMap(wordsOf).some((item) => met[item.key]));
-/** What the kitten needs next today; nothing when the day is done, or before the first care is known. */
-export const nextCare = (home: CatHome, met: Met, now = new Date()) => knownCares(met).find((care) => !isCaredFor(home, care.id, now));
+/** The parts of the kitten's day, by the clock of the device. */
+export const partOfDay = (now = new Date()) => { const hour = now.getHours(); return hour >= 18 || hour < 5 ? 'evening' : hour < 11 ? 'morning' : 'day'; };
+/** What it may ask for in each part, the first need first. Each part has a meal of its own; one that was missed is simply not asked for any more. */
+const needs: Record<ReturnType<typeof partOfDay>, CareId[]> = { morning: ['food', 'play'], day: ['food', 'play', 'wash'], evening: ['food', 'wash', 'sleep'] };
+/** What the kitten needs now, never more than two things at once; nothing when this part of the day is done, or before the first care is known. */
+export const wantedCares = (home: CatHome, met: Met, now = new Date()) => {
+  const known = knownCares(met);
+  return (['doctor', ...needs[partOfDay(now)]] as CareId[]).flatMap((id) => known.filter((care) => care.id === id && !isCaredFor(home, id, now))).slice(0, 2);
+};
+export const nextCare = (home: CatHome, met: Met, now = new Date()) => wantedCares(home, met, now)[0];
 /** The line for this learner: the richer one once its lesson is done. */
 export const lineOf = <T extends { later?: { after: string } }>(item: T, done: Done): T | NonNullable<T['later']> => (item.later && isDone(item.later.after, done) ? item.later : item);
 /** Whether the English name of a room or a care has been taught. */
@@ -80,7 +114,11 @@ export const goods: { key: string; price: number; image: number }[] = [
 
 export type Thing = { key: string; english: string; uzbek: string };
 const wordsOf = (lessonId: string): Thing[] => getLesson(lessonId)!.words.map((word) => ({ key: wordKey(lessonId, word.english), english: word.english, uzbek: word.uzbek }));
-export const thing = (key: string) => wordsOf(key.split(':')[0]).find((word) => word.key === key)!;
+/** The word of a thing. A prize has only a name in the learner's own language, so `english` is empty. */
+export const thing = (key: string): Thing => {
+  const prize = rooms.flatMap((room) => room.pieces).find((piece) => piece.key === key && piece.prize);
+  return prize ? { key, english: '', uzbek: prize.own! } : wordsOf(key.split(':')[0]).find((word) => word.key === key)!;
+};
 
 const mix = <T,>(items: T[]) => {
   const result = [...items];
@@ -118,13 +156,37 @@ export function lessonBefore(id: CareId, met: Met): string | undefined {
   return care.lessons.flatMap(wordsOf).some((item) => met[item.key]) ? undefined : lessonFor(care.first ?? wordsOf(care.lessons[0])[0].key);
 }
 
+/** At the doctor: what hurts, then the medicine and the nurse. Every sentence is one of the health lesson. */
+function visit(met: Met): Request[] {
+  const words = wordsOf('health').filter((item) => met[item.key]);
+  const aches = mix(words.filter(({ english }) => ['Headache', 'Toothache', 'Stomach ache', 'Cough'].includes(english)));
+  const ask = (english: string | undefined, say: string, uz: string, film: number, among = words): Request[] => {
+    const target = words.find((item) => item.english === english);
+    // Two aches of the head look too much alike.
+    const others = mix((among.length > 2 ? among : allMet(met)).filter((item) => item.key !== target?.key && !(/^(Head|Tooth)ache$/.test(item.english) && /^(Head|Tooth)ache$/.test(english!)))).slice(0, 2);
+    return target ? [{ target, options: mix([target, ...others]), say, uz, film }] : [];
+  };
+  const lines: Record<string, [string, string]> = { Headache: ['I have a headache.', 'Boshim og‘riyapti.'], Toothache: ['I have a toothache.', 'Tishim og‘riyapti.'], 'Stomach ache': ['I have a stomach ache.', 'Qornim og‘riyapti.'], Cough: ['I have a bad cough.', 'Yo‘talim qattiq.'] };
+  const ache = aches[0]?.english;
+  const care = words.filter(({ english }) => ['Medicine', 'Plaster', 'Nurse', 'Temperature'].includes(english));
+  return [
+    ...(ache ? ask(ache, ...lines[ache], cares[4].action, aches) : []),
+    ...ask('Medicine', 'Take your medicine, please.', 'Iltimos, doringni ich.', medicineFilm, care),
+    ...ask('Nurse', 'The nurse helps me.', 'Hamshira menga yordam beradi.', require('../../assets/images/cat/satisfied.webp') as number, care),
+  ];
+}
+
+/** One question of a care. Without `say` the kitten asks for the thing itself. */
+export type Request = { target: Thing; options: Thing[]; say?: string; uz?: string; film?: number };
 /** What the kitten asks for. It never asks for more food than the stars can buy. */
-export function careRequests(id: CareId, style: Style, met: Met, stars: number): { target: Thing; options: Thing[] }[] {
+export function careRequests(id: CareId, style: Style, met: Met, stars: number, eaten: string[] = []): Request[] {
+  if (id === 'doctor') return visit(met);
   const care = cares.find((item) => item.id === id)!;
   const words = care.lessons.flatMap(wordsOf);
   const known = mix(words.filter((item) => met[item.key]));
   // The favourite word comes first; every request needs at least one other thing beside it.
-  const order = [...known].sort((a, b) => Number(b.key === care.first) - Number(a.key === care.first));
+  // A meal begins with what the kitten has not had lately, then comes what it ate longest ago.
+  const order = [...known].sort((a, b) => (id === 'food' ? eaten.indexOf(a.key) - eaten.indexOf(b.key) : Number(b.key === care.first) - Number(a.key === care.first)));
   const others = known.length > 1 ? known : allMet(met);
   let left = stars;
   const wanted = id !== 'food' ? order : order.filter((item) => {
