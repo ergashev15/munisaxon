@@ -54,6 +54,8 @@ type ProgressContextValue = {
   paintRoom: (key: string) => void;
   /** Puts a thing of a room away, or back in its place. */
   moveThing: (place: string) => void;
+  /** Remembers where a thing, or the kitten, was dragged to; without a spot it goes back to its own place. */
+  dragThing: (place: string, spot?: [number, number]) => void;
   /** The ways to sign in that work right now; empty while the server cannot be reached. */
   providers: Provider[];
   /** False when there is neither a way to sign in nor an open account; the account parts are then hidden. */
@@ -93,6 +95,9 @@ const SYNC_KEY = 'jajji-english-sync-v1';
 const SENT_KEY = 'jajji-english-sent-v1';
 /** Coming back to the app asks the server again only after this long, unless the last try failed. */
 const FRESH_MS = 60_000;
+/** The first new try after a failed sync, and the longest wait between tries. */
+const RETRY_MS = 10_000;
+const RETRY_MAX_MS = 300_000;
 const START_KEY = 'jajji-english-start-v1';
 const OFFER_KEY = 'jajji-english-offer-v1';
 /** The account that has already been asked for a nickname here. */
@@ -158,6 +163,8 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   /** When the server last answered; 0 after a failure. */
   const syncedAt = useRef(0);
   const askedAt = useRef(0);
+  /** How many times in a row the results could not be sent. */
+  const triesRef = useRef(0);
 
   // Writes run one after another, so an older value can never overwrite a newer one.
   const save = (key: string, value: string) => {
@@ -356,6 +363,20 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions only read refs
   }, [ready]);
 
+  // Results that could not be sent stay on the device and are tried again by themselves, less and less often.
+  useEffect(() => {
+    if (syncState === 'idle') triesRef.current = 0;
+    if (syncState !== 'error') return;
+    const wait = Math.min(RETRY_MS * 2 ** triesRef.current, RETRY_MAX_MS);
+    const again = () => { triesRef.current += 1; void sync(); };
+    const timer = setTimeout(again, wait * (0.8 + Math.random() * 0.4));
+    // Only a browser says when the connection is back.
+    const web = process.env.EXPO_OS === 'web';
+    if (web) window.addEventListener('online', again);
+    return () => { clearTimeout(timer); if (web) window.removeEventListener('online', again); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sync only reads refs
+  }, [syncState]);
+
   const signIn = async (provider: Provider) => {
     // On the web the page is about to leave.
     if (!await openProvider(provider) || process.env.EXPO_OS === 'web') return;
@@ -471,9 +492,14 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     const away = home.away ?? [];
     saveHome({ ...home, away: away.includes(place) ? away.filter((item) => item !== place) : [...away, place] }, true);
   };
+  const dragThing = (place: string, spot?: [number, number]) => {
+    const { home } = statsRef.current;
+    const { [place]: _, ...spots } = home.spots ?? {};
+    saveHome({ ...home, spots: spot ? { ...spots, [place]: spot } : spots }, true);
+  };
 
   return <ProgressContext.Provider value={{
-    careForCat, feedCat, buyForCat, paintRoom, moveThing, reminders, setReminders,
+    careForCat, feedCat, buyForCat, paintRoom, moveThing, dragThing, reminders, setReminders,
     progress, stats, ready, stage, style, sounds, language, setLanguage, start, setStart, setSounds, completeSession,
     providers, canSignIn: providers.length > 0 || !!user, syncState, signIn, signOut, deleteAccount,
     consent, askParent: async () => await checkConsent(true) ?? 'confirmed',

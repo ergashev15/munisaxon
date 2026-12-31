@@ -67,11 +67,15 @@ function mergeHome(r: CatHome = emptyHome, l: CatHome = emptyHome, b: CatHome = 
   const wall = l.wall !== b.wall ? l.wall : r.wall ?? l.wall;
   // What this device put away or back since the last sync is done to the saved copy as well.
   const [mine, before] = [l.away ?? [], b.away ?? []];
+  // The same for every thing that was dragged somewhere.
+  const spots = { ...b.spots, ...r.spots };
+  for (const [place, spot] of Object.entries(l.spots ?? {})) if (String(spot) !== String(b.spots?.[place])) spots[place] = spot;
+  for (const place of Object.keys(b.spots ?? {})) if ((l.spots && !l.spots[place]) || (r.spots && !r.spots[place] && String(l.spots?.[place]) === String(b.spots?.[place]))) delete spots[place];
   const away = [...new Set([...(r.away ?? before).filter((place) => mine.includes(place) || !before.includes(place)), ...mine.filter((place) => !before.includes(place) || !r.away)])];
   return {
     spent: r.spent + Math.max(0, l.spent - b.spent), owned: [...new Set([...r.owned, ...l.owned])], care,
     careCount: r.careCount + Math.max(0, l.careCount - b.careCount),
-    ...(wall ? { wall } : null), ...(away.length || r.away || l.away ? { away } : null),
+    ...(wall ? { wall } : null), ...(away.length || r.away || l.away ? { away } : null), ...(Object.keys(spots).length || r.spots || l.spots ? { spots } : null),
   };
 }
 

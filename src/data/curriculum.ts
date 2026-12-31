@@ -180,6 +180,12 @@ export function stageOf(start: string | undefined, done: Done) {
   return next ? stageOfNode.get(next.id)! : stages.length - 1;
 }
 
+/** The highest stage this learner may choose, from 0: every stage above it opens by lessons or by the level check. */
+export function reachedStage(start: string | undefined, done: Done) {
+  const finished = pathNodes.filter((node) => isNodeDone(node, done)).map((node) => stageOfNode.get(node.id)!);
+  return Math.max(stageOf(start, done), ...finished);
+}
+
 const isExtra = (node: Node) => node.kind === 'story' || node.kind === 'talk';
 
 /** Whether the lesson before this one, or any later one, is done. A topic added earlier in the path must not close the place a learner has already reached. */
@@ -205,8 +211,12 @@ export function isReached(start: string | undefined, done: Done, id: string) {
   return follows(nodes, index, done) || nodes.slice(indexOfStart(start), index).every((node) => isExtra(node) || isNodeDone(node, done));
 }
 
-type Done = { progress: Record<string, number>; stats: { stories: Record<string, boolean>; dialogues: Record<string, boolean> } };
+export type Done = { progress: Record<string, number>; stats: { stories: Record<string, boolean>; dialogues: Record<string, boolean> } };
 
+/** Whether the lesson with this address is done. */
+export const isDone = (id: string, done: Done) => { const node = pathNodes.find((item) => item.id === id); return !!node && isNodeDone(node, done); };
+/** The stage in which a lesson stands, from 0. */
+export const stageOfLesson = (id: string) => stageOfNode.get(id) ?? stages.length;
 export function isNodeDone(node: Node, { progress, stats }: Done) {
   if (node.kind === 'story') return !!stats.stories[node.id.slice('story-'.length)];
   if (node.kind === 'talk') return !!stats.dialogues[node.id.slice('talk-'.length)];

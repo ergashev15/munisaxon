@@ -19,9 +19,9 @@ Notifications.setNotificationHandler({
 });
 
 const lines = () => [
-  { title: 'I am hungry.', body: t('Qornim och. Dars qilib, menga taom olib ber!') },
-  { title: 'Where is my ball?', body: t('To‘pim qayerda? Kel, birga o‘ynaymiz!') },
-  { title: 'Can you help me, please?', body: t('Menga yordam berasanmi? Seni kutyapman!') },
+  { title: 'Hello!', body: t('Qornim och. Dars qilib, menga taom olib ber!') },
+  { title: 'My ball, please!', body: t('To‘pim qayerda? Kel, birga o‘ynaymiz!') },
+  { title: 'Hello!', body: t('Menga yordam berasanmi? Seni kutyapman!') },
 ];
 
 async function plan(on: boolean, lastDay: string | null) {

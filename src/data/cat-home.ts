@@ -1,6 +1,6 @@
-import { styleOf } from './curriculum';
+import { isDone, styleOf, type Done } from './curriculum';
 import { prices, rooms, type Room } from './house';
-import { getLesson, wordKey } from './lessons';
+import { getLesson, lessons, wordKey } from './lessons';
 import type { Style } from './styles';
 import { dateKey } from './review';
 
@@ -16,15 +16,17 @@ export type CatHome = {
   wall?: string;
   /** Things put away, by room (`placeOf`). They stay bought. */
   away?: string[];
+  /** Where the learner dragged things to, by room (`placeOf`), as `x` and `y` of a `Piece`; `room/kitten` is where the kitten rests. */
+  spots?: Record<string, [number, number]>;
 };
 export const emptyHome: CatHome = { spent: 0, owned: [], care: {}, careCount: 0 };
 
-/** The kitten asks in English; every line here has a recording. `scene` is where it happens and `action` what the kitten does there. */
-export const cares: { id: CareId; english: string; title: string; image: number; scene: number; action: number; lessons: string[]; first?: string; ask: string; asked: string }[] = [
-  { id: 'food', english: 'Food', title: 'Taom', image: require('../../assets/images/care/food.png') as number, scene: require('../../assets/images/care/food_place.jpg') as number, action: require('../../assets/images/care/food_film.webp') as number, lessons: ['fruits', 'food'], ask: 'I am hungry.', asked: 'Qornim och.' },
-  { id: 'wash', english: 'Wash', title: 'Yuvinish', image: require('../../assets/images/care/wash.png') as number, scene: require('../../assets/images/care/wash_place.jpg') as number, action: require('../../assets/images/care/wash_film.webp') as number, lessons: ['body'], ask: 'Can you wash me?', asked: 'Meni yuvintira olasanmi?' },
-  { id: 'play', english: 'Play', title: 'O‘yin', image: require('../../assets/images/care/play.png') as number, scene: require('../../assets/images/care/play_place.jpg') as number, action: require('../../assets/images/care/play_film.webp') as number, lessons: ['things', 'music'], first: 'things:Ball', ask: 'Where is my ball?', asked: 'To‘pim qayerda?' },
-  { id: 'sleep', english: 'Sleep', title: 'Uyqu', image: require('../../assets/images/care/sleep.png') as number, scene: require('../../assets/images/care/sleep_place.jpg') as number, action: require('../../assets/images/care/sleep_film.webp') as number, lessons: ['home'], first: 'home:Bed', ask: 'I am sleepy.', asked: 'Uyqum keldi.' },
+/** The kitten asks in English, with words the learner has met by then, and says more once the lesson of `later` is done; every line here has a recording. `named` is the lesson after which the English name of the care is known. `scene` is where it happens and `action` what the kitten does there. */
+export const cares: { id: CareId; english: string; title: string; image: number; scene: number; action: number; lessons: string[]; first?: string; named: string; ask: string; asked: string; later?: { after: string; ask: string; asked: string } }[] = [
+  { id: 'food', english: 'Food', title: 'Taom', image: require('../../assets/images/care/food.png') as number, scene: require('../../assets/images/care/food_place.jpg') as number, action: require('../../assets/images/care/food_film.webp') as number, lessons: ['fruits', 'food'], named: 'story-ant-grasshopper', ask: 'I am sad.', asked: 'Men xafaman.', later: { after: 'talk-snack', ask: 'I am hungry.', asked: 'Qornim och.' } },
+  { id: 'wash', english: 'Wash', title: 'Yuvinish', image: require('../../assets/images/care/wash.png') as number, scene: require('../../assets/images/care/wash_place.jpg') as number, action: require('../../assets/images/care/wash_film.webp') as number, lessons: ['body'], named: 'say-bathroom', ask: 'My nose, please!', asked: 'Burnimni yuvib qo‘y, iltimos!', later: { after: 'g-can', ask: 'Can you wash me?', asked: 'Meni yuvintira olasanmi?' } },
+  { id: 'play', english: 'Play', title: 'O‘yin', image: require('../../assets/images/care/play.png') as number, scene: require('../../assets/images/care/play_place.jpg') as number, action: require('../../assets/images/care/play_film.webp') as number, lessons: ['things', 'music'], first: 'things:Ball', named: 'g-present-simple', ask: 'My ball, please!', asked: 'To‘pimni ber, iltimos!', later: { after: 'talk-toy', ask: 'Where is my ball?', asked: 'To‘pim qayerda?' } },
+  { id: 'sleep', english: 'Sleep', title: 'Uyqu', image: require('../../assets/images/care/sleep.png') as number, scene: require('../../assets/images/care/sleep_place.jpg') as number, action: require('../../assets/images/care/sleep_film.webp') as number, lessons: ['home'], first: 'home:Bed', named: 'say2-greetings', ask: 'I am sleepy.', asked: 'Uyqum keldi.' },
 ];
 /** What a meal is bought for; the rest of the care is free. */
 const foodPrices: Record<string, number> = {
@@ -49,8 +51,14 @@ export const stages = [
 export const catStage = (home: CatHome) => stages.findLast((stage) => stage.from <= catLevel(home))!;
 export const starsLeft = (xp: number, home: CatHome) => Math.max(0, xp - home.spent);
 export const isCaredFor = (home: CatHome, id: CareId, now = new Date()) => home.care[id] === dateKey(now);
-/** What the kitten needs next today; nothing when the day is done. */
-export const nextCare = (home: CatHome, now = new Date()) => cares.find((care) => !isCaredFor(home, care.id, now));
+/** What this learner can already do for the kitten: only the care whose words come from finished lessons. */
+export const knownCares = (met: Met) => cares.filter((care) => care.lessons.flatMap(wordsOf).some((item) => met[item.key]));
+/** What the kitten needs next today; nothing when the day is done, or before the first care is known. */
+export const nextCare = (home: CatHome, met: Met, now = new Date()) => knownCares(met).find((care) => !isCaredFor(home, care.id, now));
+/** The line for this learner: the richer one once its lesson is done. */
+export const lineOf = <T extends { later?: { after: string } }>(item: T, done: Done): T | NonNullable<T['later']> => (item.later && isDone(item.later.after, done) ? item.later : item);
+/** Whether the English name of a room or a care has been taught. */
+export const isNamed = ({ named }: { named?: string }, done: Done) => !!named && isDone(named, done);
 
 /** Colours for the living room. Their words come in the first lessons, so the first stars already have a use. Green is there from the start. */
 export const walls: { key: string; price: number; image: number; night: number }[] = [
@@ -83,16 +91,17 @@ const mix = <T,>(items: T[]) => {
 };
 
 const uncounted = new Set(['Bread', 'Milk', 'Rice', 'Cake', 'Cheese', 'Soup']);
-/** The whole request as the kitten would say it: "Some milk, please!", "Wash my nose, please!". */
+/** The whole request as the kitten would say it: "Some milk, please!", "My nose, please!". */
 export function requestText(id: CareId, english: string) {
   const word = english.toLowerCase();
-  if (id === 'wash') return `Wash my ${word}, please!`;
+  if (id === 'wash') return `My ${word}, please!`;
   if (id !== 'food') return `The ${word}, please!`;
   return `${uncounted.has(english) ? 'Some' : /^[aeiou]/.test(word) ? 'An' : 'A'} ${word}, please!`;
 }
 
 /** Words from finished lessons. The kitten and its shop use no others. */
 export type Met = Record<string, unknown>;
+const allMet = (met: Met) => lessons.flatMap((lesson) => wordsOf(lesson.id)).filter((item) => met[item.key]);
 const foods = (met: Met) => cares[0].lessons.flatMap(wordsOf).filter((item) => met[item.key]);
 /** The fewest stars that buy something to eat whose name the learner knows; `Infinity` before the first such lesson. */
 export const cheapestFood = (met: Met) => Math.min(...foods(met).map((item) => foodPrice(item.key)));
@@ -115,7 +124,7 @@ export function careRequests(id: CareId, style: Style, met: Met, stars: number):
   const known = mix(words.filter((item) => met[item.key]));
   // The favourite word comes first; every request needs at least one other thing beside it.
   const order = [...known].sort((a, b) => Number(b.key === care.first) - Number(a.key === care.first));
-  const others = known.length > 1 ? known : words;
+  const others = known.length > 1 ? known : allMet(met);
   let left = stars;
   const wanted = id !== 'food' ? order : order.filter((item) => {
     if (foodPrice(item.key) > left) return false;
@@ -131,14 +140,10 @@ export function careRequests(id: CareId, style: Style, met: Met, stars: number):
 export function nameChoices(key: string, met: Met): string[] {
   const words = wordsOf(key.split(':')[0]).filter((item) => item.key !== key);
   const known = words.filter((item) => met[item.key]);
-  return mix([thing(key).english, ...mix(known.length > 1 ? known : words).slice(0, 2).map((item) => item.english)]);
+  return mix([thing(key).english, ...mix(known.length > 1 ? known : allMet(met).filter((item) => item.key !== key && item.english !== thing(key).english)).slice(0, 2).map((item) => item.english)]);
 }
 
-const lessonNames: Record<string, string> = { things: 'Things', farm: 'Farm', school: 'School', home: 'Home', animals: 'Animals', transport: 'Transport', fruits: 'Fruits', body: 'Body', colors: 'Colours', more: 'Numbers and colours' };
-/** The English name of a lesson the shop leads to: "Fruits 1". */
-export const lessonName = (lesson: string) => { const [id, part] = lesson.split('~'); return part ? `${lessonNames[id]} ${part}` : lessonNames[id]; };
-
-/** A room is open from the start, or once a word for it has been learned; what was bought earlier keeps its room open. */
-export const isRoomOpen = (room: Room, met: Met, home: CatHome) => room.open || room.pieces.some(({ key, also }) => !also && (met[key] || home.owned.includes(key)));
+/** The living room is open from the start, the others once a word for them, or for the care there, has been learned; what was bought earlier keeps its room open. */
+export const isRoomOpen = (room: Room, met: Met, home: CatHome) => room.id === 'living' || knownCares(met).some((care) => care.id === room.care) || room.pieces.some(({ key, also }) => !also && (met[key] || home.owned.includes(key)));
 /** Everything for sale for one room. */
 export const goodsFor = (room: Room) => goods.filter(({ key }) => (isWall(key) ? room.id === 'living' : room.pieces.some((piece) => piece.key === key)));

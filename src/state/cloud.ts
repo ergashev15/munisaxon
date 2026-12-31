@@ -9,8 +9,18 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 const isWeb = process.env.EXPO_OS === 'web';
 
+/** A request without an answer ends after this long, so that a dead connection cannot hold the sync, or another tab, for ever. */
+const PATIENCE_MS = 20_000;
+const patientFetch: typeof fetch = (input, init) => {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), PATIENCE_MS);
+  init?.signal?.addEventListener('abort', () => stop.abort());
+  return fetch(input, { ...init, signal: stop.signal }).finally(() => clearTimeout(timer));
+};
+
 /** `null` when the app is built without a server address: everything then works without accounts. */
 export const cloud = url && key ? createClient(url, key, {
+  global: { fetch: patientFetch },
   auth: { storage: AsyncStorage, flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
 }) : null;
 

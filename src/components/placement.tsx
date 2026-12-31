@@ -7,7 +7,7 @@ import { ChoiceStep } from '@/components/player/steps';
 import { Button, Push } from '@/components/push';
 import { usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
-import { firstNode, stages } from '@/data/curriculum';
+import { firstNode, isNodeDone, reachedStage, stages } from '@/data/curriculum';
 import { levelCheck, readLevel } from '@/data/level';
 import { levelStep } from '@/data/session';
 import { t } from '@/i18n';
@@ -20,7 +20,7 @@ const makeQuestions = () => levelCheck.flatMap((stage) => stage.questions).map(l
 
 /** The five stages to choose from, and a short check that finds the right one. `checking` begins with the check. `onDone` runs once the start is stored. */
 export function Placement({ checking = false, onDone, onBack }: { checking?: boolean; onDone?: () => void; onBack: () => void }) {
-  const { stage, setStart } = useProgress();
+  const { stage, start, progress, stats, setStart } = useProgress();
   const { insets, gutter } = usePageLayout();
   const [questions, setQuestions] = useState(() => (checking ? makeQuestions() : null));
   const [answers, setAnswers] = useState<boolean[]>([]);
@@ -30,6 +30,7 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
   const level = readLevel(answers);
   const suggested = questions ? level.stage : undefined;
   const selected = picked ?? suggested ?? stage;
+  const highest = Math.max(reachedStage(start, { progress, stats }), suggested ?? 0);
   const step = questions?.[answers.length];
   const next = (ok: boolean) => { setAnswers([...answers, ok]); setCurrent(null); };
   const restart = () => { setQuestions(null); setAnswers([]); setCurrent(null); setPicked(null); };
@@ -53,14 +54,24 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
           <View style={{ gap: 9 }}>
             {stages.map((item, index) => {
               const on = selected === index;
+              const locked = index > highest;
+              const nodes = item.units.flatMap((unit) => unit.nodes);
+              const finished = nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
+              const all = finished === nodes.length;
               return (
-                <Push key={item.title} onPress={() => setPicked(index)} accessibilityState={{ selected: on }} face={on ? theme.actionSoft : theme.card} border={on ? theme.actionEdge : theme.line}
+                <Push key={item.title} onPress={() => setPicked(index)} disabled={locked} accessibilityState={{ selected: on, disabled: locked }}
+                  accessibilityLabel={locked ? `${index + 1}. ${t(item.title)}, ${t('hali yopiq')}` : undefined} face={on ? theme.actionSoft : theme.card} border={on ? theme.actionEdge : theme.line}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 11 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '900' }}>{index + 1}. {t(item.title)}</Text>
+                    <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: '900', color: locked ? theme.muted : theme.ink }}>{index + 1}. {t(item.title)}</Text>
                     <Text style={{ fontSize: 14, lineHeight: 19, color: theme.muted }}>{t(item.detail)}</Text>
+                    {!questions && !locked && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                      <View style={{ flex: 1 }}><Bar value={finished / nodes.length} color={all ? theme.brand : undefined} /></View>
+                      <Text style={{ fontSize: 14, lineHeight: 19, fontWeight: '800', color: theme.muted }}>{finished}/{nodes.length}</Text>
+                    </View>}
                   </View>
                   {index === suggested && <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '900', color: theme.brand }}>{t('Tavsiya')}</Text>}
+                  {locked && <Icon name="lock" size={20} color={theme.muted} />}
                 </Push>
               );
             })}

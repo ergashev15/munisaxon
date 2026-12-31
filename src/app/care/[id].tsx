@@ -9,7 +9,7 @@ import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
-import { careRequests, cares, catStage, foodPrice, isCaredFor, requestText, starsLeft } from '@/data/cat-home';
+import { careRequests, cares, catStage, foodPrice, isCaredFor, lineOf, requestText, starsLeft } from '@/data/cat-home';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -34,12 +34,13 @@ export default function CareScreen() {
   const request = requests[turn];
   const right = !!request && picked === request.target.key;
   const target = request?.target.english;
+  const ask = care && lineOf(care, { progress, stats }).ask;
 
   useEffect(() => {
     if (!allowed || !care) { router.replace('/cat'); return; }
-    if (target) speak(turn === 0 ? [care.ask, target, 'Please'] : [target, 'Please']);
+    if (target && ask) speak(turn === 0 ? [ask, target, 'Please'] : [target, 'Please']);
     return stopSpeaking;
-  }, [allowed, care, target, turn]);
+  }, [allowed, ask, care, target, turn]);
 
   if (!allowed || !care) return <View style={{ flex: 1, backgroundColor: theme.ground }} />;
 
@@ -62,7 +63,7 @@ export default function CareScreen() {
     if (after !== catStage(home)) setGrown(after.grow);
     careForCat(care.id);
     if (sounds) playEffect('finish');
-    setTimeout(() => speak(care.id === 'sleep' ? 'Good night!' : 'Thanks! You are a good friend.'), 900);
+    setTimeout(() => speak(care.id === 'sleep' ? 'Good night!' : 'I am happy, thanks!'), 900);
   };
   const cell = Math.min(168, (Math.min(width, 640) - 52) / 2);
   const scene = height < 700 ? 176 : 250;
@@ -89,8 +90,8 @@ export default function CareScreen() {
           {picture ? <KittenScene key={`${turn}-${picture}`} source={picture} size={scene * 0.98} /> : <Kitten key={`${turn}-${picked}`} mood={picked ? 'incorrect' : 'asking'} height={scene * 0.68} />}
         </View>
         {done ? <>
-          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{care.id === 'sleep' ? 'Good night!' : 'Thanks! You are a good friend.'}</Text>
-          <Text style={{ fontSize: 18, lineHeight: 26, color: theme.muted, textAlign: 'center' }}>{care.id === 'sleep' ? t('Xayrli tun!') : t('Rahmat! Sen yaxshi do‘stsan.')}</Text>
+          <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{care.id === 'sleep' ? 'Good night!' : 'I am happy, thanks!'}</Text>
+          <Text style={{ fontSize: 18, lineHeight: 26, color: theme.muted, textAlign: 'center' }}>{care.id === 'sleep' ? t('Xayrli tun!') : t('Men xursandman, rahmat!')}</Text>
           {!!grown && <Both center english="Look, your kitten grew!" own={t('Qara, mushukchang ulg‘aydi!')} style={{ color: theme.brand }} />}
         </> : <>
           {/* On phones a growing card would stretch over the free height of the page. */}

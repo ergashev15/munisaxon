@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
@@ -10,7 +10,7 @@ import { Button, Push } from '@/components/push';
 import { playEffect } from '@/components/speak';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
-import { cheapestFood, goods, isCaredFor, starsLeft, thing } from '@/data/cat-home';
+import { cares, cheapestFood, goods, isCaredFor, lineOf, starsLeft, thing } from '@/data/cat-home';
 import { nextNode } from '@/data/curriculum';
 import { levelGifts, type Gift } from '@/data/level-gifts';
 import { metWords } from '@/data/review';
@@ -47,17 +47,18 @@ function Confetti() {
 
 /** What the new stars are good for: food for the hungry kitten, or the next thing for its room. */
 function CatInvite({ onCat }: { onCat: () => void }) {
-  const { progress, stats: { xp, home, reviewSchedule } } = useProgress();
+  const { progress, stats } = useProgress();
+  const { xp, home, reviewSchedule } = stats;
   const met = metWords(progress, reviewSchedule);
   const stars = starsLeft(xp, home);
   const hungry = !isCaredFor(home, 'food') && stars >= cheapestFood(met);
   const item = goods.find(({ key, price }) => met[key] && !home.owned.includes(key) && price <= stars);
   if (!hungry && !item) return null;
   return (
-    <Push onPress={onCat} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
-      {hungry || !item ? <SadKitten height={64} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 60, height: 60, borderRadius: 12 }} />}
+    <Push onPress={onCat} border={theme.line} outer={{ width: '100%', maxWidth: 440 }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 8 }}>
+      {hungry || !item ? <SadKitten height={54} /> : <Image source={item.image} accessible={false} resizeMode="contain" style={{ width: 54, height: 54, borderRadius: 12 }} />}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{hungry || !item ? 'I am hungry.' : thing(item.key).english}</Text>
+        <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{hungry || !item ? lineOf(cares[0], { progress, stats }).ask : thing(item.key).english}</Text>
         <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{hungry ? t('Yulduzlaringga menga taom ol!') : t('Mushukcha uyiga olasanmi?')}</Text>
       </View>
       <Icon name="chevron" size={20} color={theme.brand} />
@@ -96,25 +97,33 @@ const partName = (from: StarPart['from'], streak: number) => ({
 function Parts({ parts, streak }: { parts: StarPart[]; streak: number }) {
   if (parts.length < 2) return null;
   return (
-    <View style={{ alignSelf: 'stretch', gap: 6 }}>
+    <View style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 }}>
       {parts.map(({ from, stars }) => (
-        <View key={from} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={{ flex: 1, minWidth: 0, ...ui.type.body, fontWeight: '700' }}>{partName(from, streak)}</Text>
-          <Icon name="star" size={18} />
-          <Text style={{ ...ui.type.body, fontWeight: '900', fontVariant: ['tabular-nums'] }}>+{stars}</Text>
+        <View key={from} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Text style={{ flexShrink: 1, ...ui.type.label, fontWeight: '700', color: theme.muted }}>{partName(from, streak)}</Text>
+          <Icon name="star" size={16} />
+          <Text style={{ ...ui.type.label, fontWeight: '900', fontVariant: ['tabular-nums'] }}>+{stars}</Text>
         </View>
       ))}
     </View>
   );
 }
 
+/** Between the parts of the page. */
+const GAP = 14;
+
 export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough }: {
   earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; /** Starts what the new level has opened. */ onOpen: (id: string) => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
 }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  /** The list of extra stars needs the room of the picture on a phone. */
-  const small = earned.parts.length > 1 && height < 850;
+  const { width, height } = useWindowDimensions();
+  const small = height < 760;
+  /** On the smallest phones the three numbers still stand in one row. */
+  const tiny = width < 350;
+  /** The kitten takes the height that the rest leaves free, so that the page needs no scrolling. */
+  const [free, setFree] = useState(0);
+  const [rest, setRest] = useState(0);
+  const kitten = free && rest ? Math.min(200, Math.max(60, free - rest - GAP - 24)) : 110;
   const { progress, stats, start } = useProgress();
   const learner = { start, progress, stats };
   const from = learnerLevel(stats.xp - earned.stars).level;
@@ -128,32 +137,34 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
   const title = earned.level ? t('{n}-darajaga chiqding!', { n: earned.level }) : accuracy === 100 ? t('Birorta xato yo‘q!') : accuracy !== null && accuracy < 60 ? t('Yaxshi harakat qilding!') : t('Dars tugadi!');
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 18) }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: small ? 16 : 22, padding: 20 }}>
-        <View style={{ marginTop: small ? 14 : 30 }}><Kitten height={small ? 110 : height < 700 ? 140 : 180} mood={earned.level ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} /></View>
+      <ScrollView showsVerticalScrollIndicator={false} onLayout={({ nativeEvent }) => setFree(nativeEvent.layout.height)} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: GAP, paddingHorizontal: 20, paddingVertical: tiny ? 2 : 12 }}>
+        <Kitten height={kitten} mood={earned.level ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} />
+        <View onLayout={({ nativeEvent }) => setRest(nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', gap: tiny ? 8 : GAP }}>
         <View style={{ gap: 6 }}>
-          <Text accessibilityRole="header" style={{ fontSize: small ? 28 : 33, lineHeight: small ? 35 : 41, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
+          <Text accessibilityRole="header" style={{ fontSize: small ? 26 : 30, lineHeight: small ? 33 : 38, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
           {earned.tired && !!nextNode(start, { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
           {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
         {gifts.length > 0 && <Gifts gifts={gifts} onOpen={onOpen} />}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: tiny ? 8 : 16, rowGap: 12 }}>
           {facts.map((fact, index) => (
             <Reveal key={fact.label} delay={200 + index * 70}>
               <View accessible style={{ alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                  <Icon name={fact.icon} size={29} />
-                  <Text style={{ fontSize: 27, lineHeight: 35, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{fact.value}</Text>
+                  <Icon name={fact.icon} size={tiny ? 20 : 29} />
+                  <Text style={{ fontSize: tiny ? 20 : 27, lineHeight: tiny ? 26 : 35, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{fact.value}</Text>
                 </View>
-                <Text style={{ fontSize: 15, color: theme.muted, fontWeight: '700' }}>{fact.label}</Text>
+                <Text style={{ fontSize: tiny ? 12 : 15, color: theme.muted, fontWeight: '700' }}>{fact.label}</Text>
               </View>
             </Reveal>
           ))}
         </View>
-        <View style={{ width: '100%', maxWidth: 440, gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderColor: theme.line, backgroundColor: theme.card }}>
+        <View style={{ width: '100%', maxWidth: 440, gap: 10, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: theme.line, backgroundColor: theme.card }}>
           <Parts parts={earned.parts} streak={streak} />
           <LevelBar />
         </View>
         {!gifts.length && <CatInvite onCat={onCat} />}
+        </View>
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20, gap: 10 }}>
         {/* After enough new lessons, resting comes first; going on stays possible. */}

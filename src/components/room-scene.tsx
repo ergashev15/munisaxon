@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { Icon } from '@/components/icon';
+import { Draggable } from '@/components/draggable';
 import { GrownKitten, Kitten, KittenClip, KittenScene, SadKitten, type Clip } from '@/components/kitten';
 import { speak } from '@/components/speak';
-import { cares, catStage, isCaredFor, nextCare, thing, wallOf } from '@/data/cat-home';
-import { boxOf, depth, HOME, placedIn, zOf, type Act, type Piece, type Room } from '@/data/house';
+import { cares, catStage, isCaredFor, isNamed, knownCares, lineOf, nextCare, thing, wallOf } from '@/data/cat-home';
+import { boxOf, depth, fit, HOME, KITTEN_KEY, placedIn, placeOf, restOf, settle, zOf, type Act, type Piece, type Room } from '@/data/house';
+import type { Done } from '@/data/curriculum';
+import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useNight } from '@/state/night';
 import { useProgress } from '@/state/progress';
@@ -18,10 +20,10 @@ const KITTEN = 0.46;
 const WALK = 1700;
 const JUMP = 1170;
 const STRETCH = 1850;
-/** The name of a thing: its word from the lessons, or the care that happens there. */
-const nameOf = (piece: Piece) => {
+/** The name of a thing: its word from the lessons, or the care that happens there, in English only once that was taught. */
+const nameOf = (piece: Piece, done: Done): { english?: string; own: string } => {
   const care = cares.find((item) => item.id === piece.care);
-  return care ? { english: care.english, own: t(care.title) } : { english: thing(piece.key).english, own: t(thing(piece.key).uzbek) };
+  return care ? { english: isNamed(care, done) ? care.english : undefined, own: t(care.title) } : { english: thing(piece.key).english, own: t(thing(piece.key).uzbek) };
 };
 /** How long the kitten stays busy with a thing. */
 const BUSY = 3800;
@@ -38,11 +40,14 @@ const swing: CSSAnimationKeyframes = { '0%': { transform: [{ rotate: '0deg' }] }
 const backOf = (room: Room, home: Parameters<typeof wallOf>[0], night: boolean) => { const { image, night: dark } = room.id === 'living' ? wallOf(home) : room; return night ? dark : image; };
 
 /** What was touched last; the kitten says it in the bubble of the room. */
-export type Said = { key: string; english: string; own: string; sentence: string; translation: string };
+export type Said = { key: string; english?: string; own: string; sentence: string; translation: string };
 
-/** A whole room. Touching a thing says its name, and the kitten walks to it and does something with it. `from` is the side the kitten comes in from. While `onTake` is given the room is being furnished: a touch puts the thing away. */
-export function RoomScene({ room, width, height, from, onSay, onTake }: { room: Room; width: number; height: number; from: 1 | -1; onSay: (said: Said | null) => void; onTake?: (piece: Piece) => void }) {
-  const { stats: { home } } = useProgress();
+/** A whole room. Touching a thing says its name, and the kitten walks to it and does something with it. `from` is the side the kitten comes in from. While it is being furnished, a touch only says the name; the row below puts things in and away. */
+export function RoomScene({ room, width, height, from, onSay, furnishing }: { room: Room; width: number; height: number; from: 1 | -1; onSay: (said: Said | null) => void; furnishing: boolean }) {
+  const { progress, stats, dragThing } = useProgress();
+  const { home } = stats;
+  const met = metWords(progress, stats.reviewSchedule);
+  const done = { progress, stats };
   const still = useReducedMotion();
   const [spot, setSpot] = useState<[number, number]>([from > 0 ? 1.3 : -0.3, HOME[1]]);
   const [clip, setClip] = useState<Clip | null>(null);
@@ -81,31 +86,31 @@ export function RoomScene({ room, width, height, from, onSay, onTake }: { room: 
     later(() => { setClip(null); then(); }, STRETCH);
   };
   /** Now and then the resting kitten stretches; a hungry one just waits. */
-  const idle = () => { if (!still && nextCare(home)?.id !== 'food') later(() => stretch(idle), 11000); };
-  const here = placedIn(room, home);
-  const keys = here.map((piece) => piece.key);
+  const idle = () => { if (!still && nextCare(home, met)?.id !== 'food') later(() => stretch(idle), 11000); };
+  // The kitten's own places come with the first words for them.
+  const here = settle(room, placedIn(room, home).filter((piece) => !piece.care || knownCares(met).some((care) => care.id === piece.care)), home.spots);
+  const bed = restOf(room, home.spots);
   // Later steps start from where the kitten is by then, not from where it was at the touch.
-  const steps = useRef({ go, idle });
-  steps.current = { go, idle };
-  const rest = () => { setAct(null); onSay(null); steps.current.go(HOME, () => steps.current.idle()); };
-  useEffect(() => { later(() => steps.current.go(HOME, () => steps.current.idle()), 60); return stop; }, []);
-  const furnishing = !!onTake;
-  useEffect(() => { if (furnishing) { stop(); setAct(null); setClip(null); setPace(0); setSpot(HOME); setTurned([]); } }, [furnishing]);
+  const steps = useRef({ go, idle, bed });
+  steps.current = { go, idle, bed };
+  const rest = () => { setAct(null); onSay(null); steps.current.go(steps.current.bed, () => steps.current.idle()); };
+  useEffect(() => { later(() => steps.current.go(steps.current.bed, () => steps.current.idle()), 60); return stop; }, []);
+    useEffect(() => { if (furnishing) { stop(); setAct(null); setClip(null); setPace(0); setSpot(steps.current.bed); setTurned([]); } }, [furnishing]);
 
   const isEmpty = (piece: Piece) => !!piece.empty && !!piece.care && !isCaredFor(home, piece.care);
   const touch = (piece: Piece) => {
-    const name = nameOf(piece);
+    const name = nameOf(piece, done);
     const back = !!piece.turn && turned.includes(piece.key);
-    const line = isEmpty(piece) ? piece.empty! : back ? piece.turn! : piece;
+    const line = isEmpty(piece) ? piece.empty! : back ? piece.turn! : lineOf(piece, done);
     stop();
     setAct(null);
     setClip(null);
     setTouched({ key: piece.key, count: touched.count + 1 });
     onSay({ key: piece.key, ...name, sentence: line.say, translation: t(line.uz) });
-    speak(piece.care || piece.turn ? line.say : [name.english, line.say]);
+    speak(!name.english || piece.care || piece.turn ? line.say : [name.english, line.say]);
     if (piece.turn) setTurned(back ? turned.filter((key) => key !== piece.key) : [...turned, piece.key]);
     // Closing a thing or finding the bowls empty is no reason to eat or wash.
-    if (line !== piece) { later(rest, BUSY); return; }
+    if (back || isEmpty(piece)) { later(rest, BUSY); return; }
     const act = () => { setAct(piece.act); later(piece.act === 'sleep' ? () => stretch(rest) : rest, BUSY); };
     if (piece.up && piece.at) go([piece.at[0], piece.y + 0.03], () => jump(piece.at!, act));
     else go(piece.at ?? spot, act);
@@ -115,45 +120,84 @@ export function RoomScene({ room, width, height, from, onSay, onTake }: { room: 
     setClip(null);
     onSay(null);
     petted.current += 1;
-    if (petted.current % 2 === 0) { setAct(null); speak('Jump'); jump(spot, rest); return; }
+    if (petted.current % 2 === 0) { setAct(null); speak(met['actions:Jump'] ? 'Jump' : 'Thanks'); jump(spot, rest); return; }
     setAct('pet');
     speak('Thanks');
     later(rest, 2700);
   };
 
+  /** The kitten stands where it was put down; let go over a thing, it goes to that thing. */
+  const [lifted, setLifted] = useState(false);
+  const lift = () => { stop(); setClip(null); setAct(null); onSay(null); setLifted(true); };
+  const putKitten = (dx: number, dy: number) => {
+    setLifted(false);
+    const [x, y] = [spot[0] + dx / width, spot[1] + dy / height];
+    const middle = [x * width, y * height - size * stage.tall * 0.35];
+    const under = furnishing ? undefined : here.filter((piece) => piece.layer === 'floor' && piece.at).map((piece) => ({ piece, box: boxOf(piece, here, width, height) }))
+      .filter(({ box }) => middle[0] > box.left && middle[0] < box.left + box.width && middle[1] > box.top && middle[1] < box.top + box.height).sort((a, b) => b.box.zIndex - a.box.zIndex)[0];
+    setPace(0);
+    if (under) { setSpot([x, y]); later(() => useThing.current(under.piece), 30); return; }
+    const to = fit('floor', x, y);
+    setSpot(to);
+    dragThing(placeOf(room, KITTEN_KEY), to);
+    later(() => steps.current.idle(), 0);
+  };
+  /** A thing stays where it was let go; let go over the kitten, the kitten uses it at once. */
+  const putPiece = (piece: Piece, dx: number, dy: number) => {
+    const box = boxOf(piece, here, width, height);
+    const x = piece.x + dx / width;
+    const foot = (box.top + box.height + dy) / height;
+    const original = room.pieces.find((item) => item.key === piece.key)!;
+    const table = original.on && here.find((item) => item.key === original.on);
+    const top = table && boxOf(table, here, width, height);
+    // Back over its table, the thing stands on it again.
+    const back = top && x * width > top.left && x * width < top.left + top.width && foot * height > top.top - height * 0.06 && foot * height < top.top + top.height * 0.5;
+    const to = back ? undefined : fit(piece.layer, x, piece.layer === 'wall' ? piece.y + dy / height : foot);
+    dragThing(placeOf(room, piece.key), to);
+    if (furnishing) return;
+    const middle = [box.left + box.width / 2 + dx, box.top + box.height / 2 + dy];
+    const near = Math.abs(middle[0] - spot[0] * width) < size * 0.42 && middle[1] > spot[1] * height - size * stage.tall * 1.1 && middle[1] < spot[1] * height + size * 0.1;
+    if (near && piece.layer === 'floor') later(() => useThing.current(piece), 30);
+  };
+  // After a thing was moved the kitten has to go to its new place, so the newest function and thing are used.
+  const useThing = useRef((_: Piece) => {});
+  useThing.current = (piece) => { const moved = here.find((item) => item.key === piece.key); if (moved) touch(moved); };
+
   const stage = catStage(home);
-  const next = nextCare(home);
+  const next = nextCare(home, met);
   const size = width * KITTEN * depth(spot[1]);
   const film = act === 'pet' ? films.love : act ? films[act] : undefined;
   const mood = act && act !== 'pet' ? moods[act] : undefined;
   const lamp = here.find((piece) => piece.act === 'light' && turned.includes(piece.key));
   const fade = { transitionProperty: 'opacity', transitionDuration: still ? 0 : 200 } as const;
-  const light = lamp && boxOf(lamp, keys, width, height);
+  const light = lamp && boxOf(lamp, here, width, height);
   // On the furniture the kitten is in front of the thing it uses, wherever its feet are.
-  const user = room.pieces.find((piece) => piece.key === touched.key && piece.at && piece.at[0] === spot[0] && piece.at[1] === spot[1]);
-  const z = Math.max(zOf('floor', spot[1]), user ? boxOf(user, keys, width, height).zIndex + 2 : 0);
+  const user = here.find((piece) => piece.key === touched.key && piece.at && piece.at[0] === spot[0] && piece.at[1] === spot[1]);
+  const z = Math.max(zOf('floor', spot[1]), user ? boxOf(user, here, width, height).zIndex + 2 : 0);
 
   return (
     <View style={{ width, height, overflow: 'hidden' }}>
       <Image source={backOf(room, home, night)} accessible={false} resizeMode="stretch" style={{ position: 'absolute', width, height }} />
       {here.map((piece) => {
-        const { zIndex, ...box } = boxOf(piece, keys, width, height);
-        const takes = onTake && !piece.care;
+        const { zIndex, ...box } = boxOf(piece, here, width, height);
         const pad = Math.max(0, (44 - Math.min(box.width, box.height)) / 2);
         const active = touched.key === piece.key;
         const on = turned.includes(piece.key);
         const second = piece.turn?.image;
         const part = piece.turn?.box ?? [0, 0, 1, 1];
         return (
-          <Pressable key={piece.key} disabled={furnishing && !takes} onPress={() => (takes ? onTake(piece) : touch(piece))} accessibilityHint={takes ? t('Olib qo‘yish') : undefined} hitSlop={pad} accessibilityRole="button" accessibilityLabel={`${nameOf(piece).english}, ${nameOf(piece).own}`}
-            style={{ position: 'absolute', zIndex, ...box, opacity: piece.inFilm && active && act === piece.act ? 0 : 1 }}>
+          // The small things have a larger area for the finger around them.
+          <Draggable key={piece.key} onLift={() => { if (!furnishing) { onSay(null); speak(nameOf(piece, done).english ?? piece.say); } }} onDrop={(dx, dy) => putPiece(piece, dx, dy)}
+            style={{ position: 'absolute', zIndex, left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2, padding: pad }}>
+          <Pressable disabled={furnishing && !!piece.care} onPress={() => (furnishing ? speak(thing(piece.key).english) : touch(piece))} accessibilityRole="button" accessibilityLabel={Object.values(nameOf(piece, done)).filter(Boolean).join(', ')}
+            style={{ width: box.width, height: box.height, opacity: piece.inFilm && active && act === piece.act ? 0 : 1 }}>
             <Animated.View key={active ? touched.count : 0} style={{
               transformOrigin: piece.layer === 'wall' ? '50% 0%' : '50% 100%', animationName: active && !still && !furnishing ? (piece.layer === 'wall' ? swing : nudge) : 'none',
               animationDuration: 420, animationTimingFunction: cubicBezier(...easeOut),
             }}>{second && <Animated.View style={{ position: 'absolute', left: box.width * part[0], top: box.height * part[1], opacity: on ? 1 : 0, ...fade }}><Image source={second} accessible={false} resizeMode="stretch" style={{ width: box.width * part[2], height: box.height * part[3] }} /></Animated.View>}
               <Animated.View style={{ opacity: on && second ? 0 : 1, ...fade }}><Image source={isEmpty(piece) ? piece.empty!.image : piece.image} accessible={false} resizeMode="stretch" style={{ width: box.width, height: box.height }} /></Animated.View></Animated.View>
-            {takes && <View style={{ position: 'absolute', right: Math.min(box.width * 0.1, 8), top: Math.min(box.height * 0.1, 8), width: 24, height: 24, borderRadius: 12, backgroundColor: theme.card, borderWidth: 2, borderColor: theme.line, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={12} color={theme.error} /></View>}
           </Pressable>
+          </Draggable>
         );
       })}
       {(night || light) && <View style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: 1500, pointerEvents: 'none' }}>
@@ -170,12 +214,13 @@ export function RoomScene({ room, width, height, from, onSay, onTake }: { room: 
         </Svg>}
       </View>}
       <Animated.View style={{
-        position: 'absolute', zIndex: z, left: 0, top: 0, width: size * 0.8, height: size * stage.tall,
+        position: 'absolute', zIndex: lifted ? 1499 : z, left: 0, top: 0, width: size * 0.8, height: size * stage.tall,
         transform: [{ translateX: spot[0] * width - size * 0.4 }, { translateY: spot[1] * height - size * stage.tall }],
-        transitionProperty: 'transform', transitionDuration: still ? 0 : pace, transitionTimingFunction: cubicBezier(0.3, 0.1, 0.7, 0.9),
+        transitionProperty: still || !pace ? 'none' : 'transform', transitionDuration: still ? 0 : pace, transitionTimingFunction: cubicBezier(0.3, 0.1, 0.7, 0.9),
       }}>
+        <Draggable disabled={clip !== null} onLift={lift} onDrop={putKitten}>
         <Pressable onPress={pet} disabled={furnishing} accessibilityRole="button" accessibilityLabel={t('Mushukchani erkalash')} style={{ width: size * 0.8, height: size * stage.tall, alignItems: 'center', justifyContent: 'flex-end' }}>
-          <View style={{ position: 'absolute', left: size * 0.15, bottom: -size * 0.02, width: size * 0.5, height: size * 0.09, borderRadius: size, backgroundColor: theme.ink, opacity: 0.14 }} />
+          <View style={{ position: 'absolute', left: size * 0.17, bottom: -size * 0.205, width: size * 0.46, height: size * 0.46, borderRadius: size * 0.23, transform: [{ scaleY: 0.17 }], backgroundColor: theme.ink, opacity: lifted ? 0 : 0.14 }} />
           {/* The pictures are larger than the kitten in them; only the kitten itself takes touches. */}
           <View style={{ alignItems: 'center', pointerEvents: 'none' }}>
             {clip || act === 'sleep' ? <KittenClip key={`${clip ?? act}-${touched.count}`} clip={clip ?? 'sleep'} height={size * stage.tall}><GrownKitten image={stage.image} size={size} /></KittenClip>
@@ -185,6 +230,7 @@ export function RoomScene({ room, width, height, from, onSay, onTake }: { room: 
                   : <GrownKitten image={stage.image} size={size} />}
           </View>
         </Pressable>
+        </Draggable>
       </Animated.View>
     </View>
   );

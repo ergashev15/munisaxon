@@ -282,7 +282,7 @@ const uniqueKeys = (steps: Step[]) => [...new Set(steps.flatMap((step) => ('key'
 
 /** One more game opens with every level. */
 export const gameList: { id: string; title: string; detail: string; coverKey: string }[] = [
-  { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt, yozib ol va eshit', coverKey: 'music:Microphone' },
+  { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt va o‘z ovozingni eshit', coverKey: 'music:Microphone' },
   { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
   { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'school:Pencil' },
   { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'music:Headphones' },

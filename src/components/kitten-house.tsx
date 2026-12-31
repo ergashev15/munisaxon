@@ -5,7 +5,7 @@ import { GrownKitten, KittenScene, SadKitten } from '@/components/kitten';
 import { Push } from '@/components/push';
 import { speak } from '@/components/speak';
 import { Text } from '@/components/text';
-import { cares, catStage, isCaredFor, isRoomOpen, nextCare } from '@/data/cat-home';
+import { cares, catStage, isCaredFor, isNamed, isRoomOpen, knownCares, nextCare } from '@/data/cat-home';
 import { greetings, roomOf, type RoomId } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -22,25 +22,30 @@ const zones: [RoomId, number, number, number, number][] = [
 
 /** The kitten where it is now: at the place of the next care, and in bed when the day is done. */
 function Resident({ size }: { size: number }) {
-  const { stats: { home } } = useProgress();
-  const next = nextCare(home);
+  const { progress, stats } = useProgress();
+  const { home } = stats;
+  const met = metWords(progress, stats.reviewSchedule);
+  const next = nextCare(home, met);
   const stage = catStage(home);
-  return !next ? <KittenScene source={cares[3].action} size={size} /> : next.id === 'food' ? <SadKitten height={size * stage.tall} /> : <GrownKitten image={stage.image} size={size} />;
+  return !next && knownCares(met).length ? <KittenScene source={cares[3].action} size={size} /> : next?.id === 'food' ? <SadKitten height={size * stage.tall} /> : <GrownKitten image={stage.image} size={size} />;
 }
 
 function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: number }) {
   const { progress, stats } = useProgress();
   const { home } = stats;
   const room = roomOf(id)!;
-  const open = isRoomOpen(room, metWords(progress, stats.reviewSchedule), home);
-  const next = nextCare(home);
-  const here = open && (next ? next.id === room.care : id === 'bedroom');
-  const care = cares.find((item) => item.id === room.care);
+  const met = metWords(progress, stats.reviewSchedule);
+  const open = isRoomOpen(room, met, home);
+  const next = nextCare(home, met);
+  const bed = isRoomOpen(roomOf('bedroom')!, met, home) && knownCares(met).length ? 'bedroom' : 'living';
+  const here = open && (next ? next.id === room.care : id === bed);
+  const care = knownCares(met).find((item) => item.id === room.care);
+  const named = isNamed(room, { progress, stats });
   const done = !!care && isCaredFor(home, care.id);
   const kitten = height * 0.8;
   return (
-    <Push radius={14} face="transparent" onPress={() => router.push(open ? { pathname: '/room/[id]', params: { id } } : { pathname: '/shop', params: { room: id } })}
-      accessibilityLabel={[room.english, t(room.own), !open && t('hali yopiq'), here && t('Mushukcha')].filter(Boolean).join(', ')} style={{ width, height, overflow: 'hidden' }}>
+    <Push radius={14} face="transparent" disabled={!open} accessibilityState={{ disabled: !open }} onPress={() => router.push({ pathname: '/room/[id]', params: { id } })}
+      accessibilityLabel={[named && room.english, t(room.own), !open && t('hali yopiq'), here && t('Mushukcha')].filter(Boolean).join(', ')} style={{ width, height, overflow: 'hidden' }}>
       {here && <View style={{ position: 'absolute', right: width * 0.04, width: kitten, bottom: height * 0.02, alignItems: 'center' }}><Resident size={kitten} /></View>}
       {!open && <View style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: theme.ink, opacity: 0.5 }} />}
       {!open && <View style={{ position: 'absolute', left: 0, right: 0, top: height * 0.2, alignItems: 'center' }}>
@@ -50,8 +55,8 @@ function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: nu
         {done ? <Icon name="check" size={17} color={theme.success} /> : <Image source={care.image} accessible={false} resizeMode="contain" style={{ width: 21, height: 21 }} />}
       </View>}
       <View style={{ position: 'absolute', left: 4, bottom: 4, maxWidth: width - 8, backgroundColor: theme.card, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 2 }}>
-        <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontWeight: '900' }}>{room.english}</Text>
-        <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 11, lineHeight: 14, fontWeight: '700', color: theme.muted }}>{t(room.own)}</Text>
+        <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontWeight: '900' }}>{named ? room.english : t(room.own)}</Text>
+        {named && <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 11, lineHeight: 14, fontWeight: '700', color: theme.muted }}>{t(room.own)}</Text>}
       </View>
     </Push>
   );

@@ -8,7 +8,7 @@ const { goods, isWall, starsLeft, thing, wallOf } = await import('../src/data/ca
 const { levelGifts, nextGift } = await import('../src/data/level-gifts.ts');
 const { buildSession } = await import('../src/data/session.ts');
 const { dailyGoal } = await import('../src/data/styles.ts');
-const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
+const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, reachedStage, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
 const { readSnapshot } = await import('../src/data/move.ts');
 const { lessons } = await import('../src/data/lessons.ts');
 const { levelCheck, readLevel } = await import('../src/data/level.ts');
@@ -144,6 +144,17 @@ test('the path has every topic once, and its lessons open one after another', ()
   assert.equal(stageOf(firstNode(0), done), 4);
 });
 
+test('a higher stage opens only by lessons or by the level check', () => {
+  const none = { progress: {}, stats: initialStats };
+  assert.equal(reachedStage(undefined, none), 0);
+  assert.equal(reachedStage(firstNode(0), none), 0);
+  // The level check stores its result as the start.
+  assert.equal(reachedStage(firstNode(3), none), 3);
+  // Going back to an easier stage keeps the ones where something was learned.
+  const lesson = pathNodes[pathNodes.findIndex((node) => node.id === firstNode(2))];
+  assert.equal(reachedStage(firstNode(0), { progress: { [lesson.id]: 8 }, stats: initialStats }), 2);
+});
+
 test('a learner of an older version keeps the results and goes on at the right stage', () => {
   assert.equal(moved(7, {}).start.path, undefined);
   assert.equal(moved(7, did('letters-1')).start.path, firstNode(0));
@@ -174,7 +185,7 @@ test('the check finds every stage', () => {
   assert.equal(readLevel([true]).finished, false);
 });
 
-const { boxOf, placedIn, placeOf, prices, rooms } = await import('../src/data/house.ts');
+const { boxOf, fit, placedIn, placeOf, prices, rooms, settle } = await import('../src/data/house.ts');
 const { goodsFor, isRoomOpen } = await import('../src/data/cat-home.ts');
 
 test('every room keeps its things inside, with a price and a known word', () => {
@@ -182,21 +193,120 @@ test('every room keeps its things inside, with a price and a known word', () => 
   assert.equal(rooms.length, 6);
   for (const piece of all) { assert.ok(prices[piece.key] > 0); assert.ok(thing(piece.key).english, piece.key); assert.ok(piece.at ? piece.at.every((n) => n > 0 && n < 1) : piece.layer === 'wall'); }
   assert.deepEqual(Object.keys(prices).filter((key) => !all.some((piece) => piece.key === key)), []);
-  for (const [width, height] of [[320, 488], [390, 764], [600, 1000]]) for (const room of rooms) for (const piece of room.pieces) for (const owned of [Object.keys(prices), [piece.key]]) {
-    const box = boxOf(piece, owned, width, height);
+  for (const [width, height] of [[320, 488], [390, 764], [600, 1000]]) for (const room of rooms) for (const piece of room.pieces) for (const here of [room.pieces, [piece]]) {
+    const box = boxOf(piece, here, width, height);
     assert.ok(box.left >= -width * 0.07 && box.left + box.width <= width * 1.07 && box.top >= -height * 0.1 && box.top + box.height <= height, `${room.id} ${piece.key} ${width}`);
   }
   // Things sold before the house had rooms still have their place.
   for (const key of ['things:Ball', 'farm:Duck', 'school:Chair', 'home:Lamp', 'things:Clock', 'home:Table', 'animals:Rabbit', 'transport:Train', 'home:Sofa', 'home:Bed']) assert.ok(prices[key], key);
 });
 
-test('rooms for daily care are open from the start, the others with their first word', () => {
+/** The words a learner has met in English after each step of the path, by the place of the step. */
+const { phraseLessons } = await import('../src/data/phrases.ts');
+const { sentences } = await import('../src/data/sentences.ts');
+const { conversations, stories } = await import('../src/data/conversations.ts');
+const { cares, isNamed, knownCares, lessonFor, lineOf, nextCare } = await import('../src/data/cat-home.ts');
+const { metWords } = await import('../src/data/review.ts');
+const tokens = (text) => text.toLowerCase().match(/[a-z]+/g) ?? [];
+const taughtAt = new Map();
+pathNodes.forEach((node, place) => {
+  const [id, half] = node.id.split('~');
+  const part = (list, which) => (which === '1' ? list.slice(0, 4) : which === '2' ? list.slice(4) : list);
+  const [, sayHalf, topic] = node.id.match(/^say([12]?)-(.+)$/) ?? [];
+  const texts = [
+    ...part(lessons.find((item) => item.id === id)?.words ?? [], half).map((word) => word.english),
+    ...(phraseLessons.find((item) => item.id === id)?.items ?? []).map((item) => item.en),
+    ...(topic ? part(sentences[topic], sayHalf).map((item) => item.en) : []),
+    ...(node.kind === 'story' ? stories.find((item) => `story-${item.id}` === node.id).lines.map((line) => line.english) : []),
+    // The right answer of a talk is read, heard and chosen by the learner.
+    ...(node.kind === 'talk' ? conversations.filter((item) => `talk-${item.id}` === node.id) : []).flatMap((item) => [...item.lines.map((line) => line.english), item.answer]),
+  ];
+  for (const token of texts.flatMap(tokens)) if (!taughtAt.has(token)) taughtAt.set(token, place);
+});
+const placeOfLesson = (id) => { const place = pathNodes.findIndex((node) => node.id === id); assert.ok(place >= 0, id); return place; };
+const unknown = (text, place) => tokens(text).filter((token) => !(taughtAt.get(token) <= place));
+
+test('the kitten never says a word that has not been taught yet', () => {
+  const bad = [];
+  const check = (name, text, after) => { const late = unknown(text, placeOfLesson(after)); if (late.length) bad.push(`${name}: "${text}" after ${after}: ${late}`); };
+  const firstOf = (care) => care.lessons.flatMap((id) => pathNodes.filter((node) => node.id.split('~')[0] === id)).map((node) => node.id).sort((a, b) => placeOfLesson(a) - placeOfLesson(b))[0];
+  for (const care of cares) {
+    check(care.id, care.ask, firstOf(care));
+    if (care.later) check(care.id, care.later.ask, care.later.after);
+    check(care.id, care.english, care.named);
+    check(care.id, 'I am happy, thanks!', firstOf(care));
+  }
+  for (const room of rooms) {
+    if (room.named) check(room.id, room.english, room.named);
+    for (const piece of room.pieces) {
+      const from = piece.care ? firstOf(cares.find((care) => care.id === piece.care)) : lessonFor(piece.key);
+      for (const line of [piece, piece.turn, piece.empty]) if (line) check(piece.key, line.say, from);
+      if (piece.later) { check(piece.key, piece.later.say, piece.later.after); assert.ok(placeOfLesson(piece.later.after) >= placeOfLesson(from), piece.key); }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('the house grows with the path, and nothing in it runs ahead', () => {
   const home = { spent: 0, owned: [], care: {}, careCount: 0 };
-  assert.deepEqual(rooms.filter((room) => isRoomOpen(room, {}, home)).map((room) => room.id), ['living', 'kitchen', 'bedroom', 'bathroom']);
-  const garden = rooms.find((room) => room.id === 'garden');
-  assert.ok(isRoomOpen(garden, { 'things:Ball': 1 }, home));
-  assert.ok(isRoomOpen(garden, {}, { ...home, owned: ['toys:Kite'] }));
+  const done = { progress: {}, stats: { ...initialStats, stories: {}, dialogues: {} } };
+  const look = () => { const met = metWords(done.progress, done.stats.reviewSchedule); return { met, rooms: rooms.filter((room) => isRoomOpen(room, met, home)).map((room) => room.id), cares: knownCares(met).map((care) => care.id) }; };
+  assert.deepEqual(look().rooms, ['living']);
+  assert.equal(nextCare(home, {}), undefined);
+  assert.equal(isNamed(rooms[0], done), false);
+  const seen = {};
+  let before = look();
+  for (const node of pathNodes) {
+    if (node.kind === 'story') done.stats.stories[node.id.slice(6)] = true;
+    else if (node.kind === 'talk') done.stats.dialogues[node.id.slice(5)] = true;
+    else {
+      done.progress[node.id] = 8;
+      const session = node.kind === 'words' ? buildSession(node.id, 4, { progress: {}, difficult: [], schedule: {} }) : null;
+      done.stats.reviewSchedule = { ...done.stats.reviewSchedule, ...Object.fromEntries((session?.keys ?? []).map((key) => [key, { level: 1, due: '2099-01-01' }])) };
+    }
+    const now = look();
+    for (const id of before.rooms) assert.ok(now.rooms.includes(id));
+    for (const id of [...now.rooms, ...now.cares]) seen[id] ??= node.id;
+    // Whatever can be bought now belongs to a lesson that is done.
+    for (const item of goods) if (now.met[item.key]) assert.ok(isNodeDone(pathNodes[placeOfLesson(lessonFor(item.key))], done), `${item.key} at ${node.id}`);
+    before = now;
+  }
+  assert.deepEqual(before.rooms, rooms.map((room) => room.id));
+  assert.equal(before.cares.length, 4);
+  assert.equal(seen.sleep, 'home');
+  assert.equal(seen.food, 'fruits~1');
+  assert.equal(seen.wash, 'body~1');
+  assert.equal(seen.play, 'things~1');
+  assert.equal(lineOf(cares[0], done).ask, 'I am hungry.');
+  // Things bought in an older version keep their room.
+  assert.ok(isRoomOpen(rooms.find((room) => room.id === 'garden'), {}, { ...home, owned: ['toys:Kite'] }));
   assert.deepEqual(new Set(rooms.flatMap(goodsFor).map((item) => item.key)).size, goods.length);
+});
+
+test('a dragged thing stays where it was put, and takes along what stands on it', () => {
+  const kitchen = rooms.find((room) => room.id === 'kitchen');
+  const spots = { 'kitchen/home:Table': [0.6, 0.9] };
+  const at = (list, key) => boxOf(list.find((piece) => piece.key === key), list, 390, 764);
+  const moved = settle(kitchen, kitchen.pieces, spots);
+  assert.ok(at(moved, 'things:Apple').left > at(kitchen.pieces, 'things:Apple').left + 80);
+  assert.ok(at(moved, 'things:Apple').top < at(moved, 'home:Table').top + at(moved, 'home:Table').height / 2);
+  // Off the table the apple stands on the floor.
+  const alone = settle(kitchen, kitchen.pieces, { 'kitchen/things:Apple': [0.5, 0.95] });
+  assert.equal(Math.round(at(alone, 'things:Apple').top + at(alone, 'things:Apple').height), Math.round(0.95 * 764));
+  for (const [x, y] of [[-3, -3], [9, 9]]) for (const room of rooms) for (const piece of room.pieces) {
+    const put = settle(room, room.pieces, { [placeOf(room, piece.key)]: fit(piece.layer, x, y) });
+    const box = at(put, piece.key);
+    assert.ok(box.left + box.width > 20 && box.left < 370 && box.top > -10 && box.top + box.height <= 764, `${room.id} ${piece.key}`);
+  }
+  const snap = (value) => ({ progress: {}, stats: { ...initialStats, home: { spent: 0, owned: [], care: {}, careCount: 0, ...(value && { spots: value }) } }, start: {} });
+  const joined = (r, l, b) => mergeSnapshots(snap(r), snap(l), snap(b)).stats.home.spots;
+  const [one, two] = [[0.1, 0.7], [0.5, 0.8]];
+  assert.deepEqual(joined({ a: one }, { b: two }, undefined), { a: one, b: two });
+  assert.deepEqual(joined({ a: one }, { a: two }, { a: one }), { a: two });
+  assert.deepEqual(joined({ a: two }, { a: one }, { a: one }), { a: two });
+  assert.deepEqual(joined({ a: one }, {}, { a: one }), {});
+  assert.deepEqual(joined({}, { a: one }, { a: one }), {});
+  assert.equal(joined(undefined, undefined, undefined), undefined);
 });
 
 test('a thing put away stays bought, in its own room, on every device', () => {

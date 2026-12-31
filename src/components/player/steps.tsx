@@ -50,15 +50,16 @@ function useNumberKeys(count: number, enabled: boolean, pick: (index: number) =>
   });
 }
 
-export function WordStep({ step }: { step: Extract<Step, { kind: 'word' }> }) {
+/** `say`: the learner says the word; the picture is smaller, to leave room for the buttons. */
+export function WordStep({ step, say }: { step: Extract<Step, { kind: 'word' }>; say?: boolean }) {
   const { width, height } = useWindowDimensions();
   const { word, imageKey } = step;
-  const size = Math.min(width * 0.6, height < 740 ? 170 : 250);
+  const size = Math.min(width * 0.6, say ? (height < 740 ? 120 : 170) : height < 740 ? 170 : 250);
   useEffect(() => { speak(word.english); }, [word.english]);
   return (
     <View style={{ flexGrow: 1, gap: 18 }}>
       <StepBody>
-      <StepTitle>{t('Yangi so‘z')}</StepTitle>
+      <StepTitle>{say ? t('So‘zni ayt') : t('Yangi so‘z')}</StepTitle>
       <View style={{ backgroundColor: theme.card, borderRadius: 30, borderWidth: 2, borderColor: theme.line, overflow: 'hidden', alignItems: 'center', paddingTop: 24, paddingBottom: 22, gap: 14 }}>
         {word.definition
           ? <Text style={{ fontSize: 19, lineHeight: 28, fontWeight: '700', color: theme.muted, textAlign: 'center', paddingHorizontal: 24, paddingVertical: 26 }}>{word.definition}</Text>
@@ -314,7 +315,7 @@ export function VoiceStep({ step }: { step: Extract<Step, { kind: 'voice' }> }) 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const { isRecording } = useAudioRecorderState(recorder);
   const player = useAudioPlayer(null);
-  const [recording, setRecording] = useState<string | null>(null);
+  const [said, setSaid] = useState(false);
   const [error, setError] = useState('');
 
   // Leaving the lesson must hand the microphone back.
@@ -325,15 +326,16 @@ export function VoiceStep({ step }: { step: Extract<Step, { kind: 'voice' }> }) 
       setError('');
       if (isRecording) {
         await recorder.stop();
-        setRecording(recorder.uri);
+        setSaid(true);
         await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+        // The learner hears the own voice at once, without looking for a button.
+        if (recorder.uri) { stopSpeaking(); player.replace(recorder.uri); player.play(); }
         return;
       }
       stopSpeaking();
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) { setError(t('Mikrofonga ruxsat berilmadi. Qurilma sozlamalaridan ruxsatni yoq.')); return; }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      setRecording(null);
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch {
@@ -343,12 +345,9 @@ export function VoiceStep({ step }: { step: Extract<Step, { kind: 'voice' }> }) 
 
   return (
     <View style={{ gap: 18 }}>
-      <WordStep step={{ kind: 'word', word: step.word, imageKey: step.imageKey }} />
-      <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t('Eshit, ayt va solishtir.')}</Text>
-      <Button look={isRecording ? 'error' : 'quiet'} label={isRecording ? t('Yozishni to‘xtatish') : t('Ovozimni yozish')} onPress={() => { void toggle(); }}
+      <WordStep step={{ kind: 'word', word: step.word, imageKey: step.imageKey }} say />
+      <Button look={isRecording ? 'error' : 'quiet'} label={isRecording ? t('Aytib bo‘ldim') : said ? t('Qayta aytish') : t('Aytish')} onPress={() => { void toggle(); }}
         icon={<Icon name={isRecording ? 'stop' : 'mic'} size={24} color={isRecording ? theme.card : theme.brand} />} />
-      {recording && <Button look="quiet" label={t('Yozuvimni eshitish')} icon={<Icon name="play" size={20} color={theme.brand} />}
-        onPress={() => { stopSpeaking(); player.replace(recording); player.play(); }} />}
       {!!error && <Text accessibilityRole="alert" style={{ color: theme.error, fontSize: 16, fontWeight: '800' }}>{error}</Text>}
     </View>
   );

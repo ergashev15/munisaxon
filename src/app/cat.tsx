@@ -8,8 +8,8 @@ import { Button, Push } from '@/components/push';
 import { Screen, usePageLayout } from '@/components/screen';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
-import { CARES_A_LEVEL, catLevel, cheapestFood, lessonBefore, lessonName, nextCare, starsLeft, TOP_LEVEL } from '@/data/cat-home';
-import { describeNode } from '@/data/curriculum';
+import { CARES_A_LEVEL, catLevel, cares, cheapestFood, isNamed, knownCares, lessonBefore, lineOf, nextCare, starsLeft, TOP_LEVEL } from '@/data/cat-home';
+import { describeNode, isOpen } from '@/data/curriculum';
 import { rooms } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
@@ -19,18 +19,20 @@ import { theme, ui } from '@/theme';
 
 /** The kitten's home: it is cared for in English, with the stars earned in lessons. */
 export default function CatScreen() {
-  const { progress, stats, reminders, setReminders } = useProgress();
+  const { progress, stats, start, reminders, setReminders } = useProgress();
   const { available, gutter } = usePageLayout();
   const { home, xp } = stats;
   const stars = starsLeft(xp, home);
-  const next = nextCare(home);
   const level = catLevel(home);
   const met = metWords(progress, stats.reviewSchedule);
+  const known = knownCares(met);
+  const next = nextCare(home, met);
   const cheapest = cheapestFood(met);
-  // Words that have not been learned yet are learned first, in their own lesson.
+  // Before the first care is known the kitten leads to its lesson, but never past a lesson that is still closed.
   const learn = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
-  const before = next && lessonBefore(next.id, met);
-  const says = next ? next.ask : 'Good night!';
+  const before = known.length ? undefined : cares.map((care) => lessonBefore(care.id, met)).find((id) => id && isOpen(start, { progress, stats }, id));
+  const line = next && lineOf(next, { progress, stats });
+  const says = line ? line.ask : known.length ? 'Good night!' : 'Hello!';
   const width = Math.min(available - gutter * 2, 520);
   // The kitten says what it needs when the learner comes in.
   useEffect(() => { speak(says); return stopSpeaking; }, [says]);
@@ -41,7 +43,7 @@ export default function CatScreen() {
         <Icon name="speaker" size={26} color={theme.brand} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ ...ui.type.section, fontWeight: '900' }}>{says}</Text>
-          <Text style={{ ...ui.type.body, color: theme.muted }}>{next ? t(next.asked) : t('Xayrli tun!')}</Text>
+          <Text style={{ ...ui.type.body, color: theme.muted }}>{line ? t(line.asked) : known.length ? t('Xayrli tun!') : t('Salom!')}</Text>
         </View>
       </Push>
       <View style={{ position: 'absolute', bottom: -8, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />
@@ -53,10 +55,10 @@ export default function CatScreen() {
           <View style={{ height: 12, borderRadius: 6, backgroundColor: theme.action, width: `${level === TOP_LEVEL ? 100 : home.careCount % CARES_A_LEVEL / CARES_A_LEVEL * 100}%` }} />
         </View>
       </View>
-      {before ? <Button label={`First learn: ${lessonName(before)}`} own={t('Avval dars: {title}', { title: describeNode({ id: before, kind: 'words' }).title })} onPress={() => learn(before)} />
-        : next?.id === 'food' && stars < cheapest ? <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />
-        : next && <Button label={next.english} own={t(next.title)} onPress={() => router.push({ pathname: '/room/[id]', params: { id: rooms.find((room) => room.care === next.id)!.id } })} />}
-      {canRemind && reminders === null && xp > 0 && (
+      {before ? <Button label={t('Avval dars: {title}', { title: describeNode({ id: before, kind: 'words' }).title })} onPress={() => learn(before)} />
+        : !known.length || (next?.id === 'food' && stars < cheapest) ? <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />
+        : next && <Button label={isNamed(next, { progress, stats }) ? next.english : t(next.title)} own={isNamed(next, { progress, stats }) ? t(next.title) : undefined} onPress={() => router.push({ pathname: '/room/[id]', params: { id: rooms.find((room) => room.care === next.id)!.id } })} />}
+      {canRemind && reminders === null && known.some((care) => care.id === 'food') && (
         <View style={{ gap: 12, padding: ui.space.card, borderRadius: 20, backgroundColor: theme.brandSoft }}>
           <Both center english="Can I remind you when I am hungry?" own={t('Och qolsam, senga eslataymi?')} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -65,7 +67,7 @@ export default function CatScreen() {
           </View>
         </View>
       )}
-      <Button look={next ? 'quiet' : 'main'} label="Shop" own={t('Do‘kon')} onPress={() => router.push('/shop')} />
+      <Button look={next || !known.length ? 'quiet' : 'main'} label="Shop" own={t('Do‘kon')} onPress={() => router.push('/shop')} />
     </Screen>
   );
 }
