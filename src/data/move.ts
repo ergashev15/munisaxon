@@ -3,7 +3,7 @@ import { initialStats, type Progress, type Snapshot, type Stats } from './merge'
 
 /** Where the two older paths, by age, began their parts, as a stage of the path of today. */
 const oldStarts: Record<string, number> = {
-  greetings: 0, family: 0, toys: 0, school: 2, days: 2, people: 2, places: 3, food: 3, sports: 3, seasons: 4, animals: 4, music: 4, space: 4, city: 4,
+  greetings: 0, family: 0, toys: 0, school: 2, days: 2, people: 2, places: 3, food: 3, sports: 3, seasons: 5, animals: 4, music: 3, space: 9, city: 7,
 };
 
 /**

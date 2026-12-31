@@ -1,5 +1,5 @@
-/** The check asks one question for each unit of a stage, on every stage but the last. */
-export const CHECKED_STAGES = 4;
+/** The check asks one question for each unit of a stage, on the five stages of the first level. */
+export const CHECKED_STAGES = 5;
 export const UNITS = 5;
 
 /**

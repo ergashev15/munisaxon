@@ -1,0 +1,93 @@
+# Jajji English: plan
+
+Son güncelleme: 31.12.2026. Bir iş bitince kutusunu işaretle, sıra değişirse burada değiştir.
+
+## Şu an neredeyiz
+
+| Parça | Durum |
+|---|---|
+| Mağazadaki / OTA'daki sürüm | 2.0.0, eski yol (7 bosqich) |
+| Pre-A1 (bosqich 1-5) | dersler ve sesler hazır, resimler de yerleşti (152/152), yayında değil |
+| A1 (bosqich 6-10) | dersler, sesler ve resimler hazır (198/198), yayında değil |
+| Uycha | yeni yiyecekler, oda adları ve 10 yeni eşya hazır, yayında değil |
+| A2 (bosqich 11-15) | yalnız plan var |
+
+Yeni işlerin hepsi `pre-a1` dalında, bu bilgisayarda. Henüz commit edilmedi.
+
+## 1. Pre-A1'i yayınla (öncelik)
+
+- [x] Paket 1-5 resimlerini yaptır: `docs/resim-listesi-pre-a1.md` (sen)
+- [x] Paket 11, uycha eşyaları: `docs/resim-listesi-uycha.md` (sen)
+- [ ] Pre-A1 seslerini ve çevirilerini dinle, "Hatalı" listesini gönder: `jajji-araclar/ses-dinle.html` (sen)
+- [x] Resimleri yerleştir, her birini renkli zeminde kontrol et (Claude)
+- [x] 10 eşyayı odalara ve dükkâna koy (Claude)
+- [x] Yeni resim ve sesleri OTA listesine ekle, "yenilikler" metnini yaz (Claude)
+- [ ] Gerçek telefonda dene (birlikte)
+- [ ] Onaydan sonra yayınla: site, OTA ve mağaza sürümü
+
+Neden mağaza sürümü de: Pre-A1 ve A1 birlikte telefon başına yaklaşık 30 MB indirtir. Yeni yükleyenler bunu mağazadan hazır alırsa OTA hakkı daha yavaş dolar.
+
+## 2. A1'i yayınla
+
+- [x] Paket 6-10 resimlerini yaptır: `docs/resim-listesi-a1.md` (sen)
+- [ ] A1 seslerini ve çevirilerini dinle: `jajji-araclar/ses-dinle-a1.html` (sen)
+- [ ] Emin olmadığımız çeviriler: Pancake = Quymoq, Noodles = Ugra osh, Sauce = Qayla, Naughty = Sho‘x, Fat = Semiz (sen)
+- [ ] Yerleştir, dene, onaydan sonra yayınla
+
+## 3. A2'yi yaz
+
+Ölçü: Cambridge A2 Flyers listesi, 484 kelime. 54'ü konu olarak var, 90'ı cümlelerde geçiyor, 340'ı yok.
+
+| Bosqich | Konu |
+|---|---|
+| 11 | Vaqt va kunlar: aylar, saat, takvim, resmi selamlaşma |
+| 12 | Uy va taomlar: mutfak, sofra, restoran, malzemeler |
+| 13 | Shahar va kasblar: kurumlar, meslekler, yön tarifi |
+| 14 | Sayohat va tabiat: valiz, havaalanı, kamp, çöl, okyanus |
+| 15 | Hikoyalar va kelajak: sahne, yarışma, icatlar, haberler, gelecek planları |
+
+- [ ] Yaklaşık 35 kelime konusu ve 20 gramer dersi (past continuous, present perfect, going to, will, might, should, tag questions...) (Claude)
+- [ ] Resmi hazır 8 hikâye (Claude)
+- [ ] Yaklaşık 250 resim (sen)
+
+Ayrıntılı karşılaştırma: `docs/mufredat-denetimi.md`
+
+## 4. Sunucu ve büyüme
+
+Bugün: 3 hesap, veritabanında 11 MB / 500 MB. Şimdi ödeme gerekmiyor. "Ne zaman" sütunu tahmindir.
+
+| Ne zaman | Ne yaparız | Aylık |
+|---|---|---|
+| Yakında | Kendi alan adımızı alırız; site adresi, giriş ayarları ve mağaza bağlantıları ona geçer | yalnız yıllık alan adı ücreti |
+| 500 aktif telefon | Expo kullanımına bakarız, 1.000 olmadan ücretli plana geçeriz | 19 $'dan |
+| Uygulama para kazanmaya başlayınca | Siteyi Cloudflare'e taşırız (Vercel'in ücretsiz planı ticari kullanıma kapalı) | 5 $'dan |
+| Her gün çalışan birkaç bin çocuk | Supabase ücretli plan; günlük yedek de gelir | 25 $'dan |
+| Binlerce aktif telefon | Kendi OTA sunucumuzu Cloudflare'de kurmayı değerlendiririz (büyük ihtimalle yeni mağaza sürümü ister) | hesaplanacak |
+
+Veritabanı ve hesaplar Supabase'de kalır.
+
+- [ ] Alan adı seç (birlikte), satın al (sen)
+- [ ] Taşınmadan önce Cloudflare'in ticari kullanım şartını ve e-posta gönderimini kontrol et (Claude)
+
+## 5. Daha sonra
+
+- [ ] İlk açılış tanıtımı: dersler ve uycha kısaca gösterilir
+- [ ] 8 fiil için kısa animasyon: climb, hop, skip, fall, drop, hide, get on, get off
+- [ ] Elimizdeki filmleri kullan: diş fırçalama, yemek pişirme, restoran
+- [ ] Türkçe dil seçeneği
+- [ ] Yedekten geri yükleme denemesi
+- [ ] Mağaza metinlerini ve ekran görüntülerini yeni içeriğe göre yenile
+
+## Unutulmayacak tarihler
+
+| Tarih | İş |
+|---|---|
+| Şubat 2027 | Play'de satıcı durumu beyanı |
+| 28.06.2027 | Apple girişi anahtarının süresi doluyor, öncesinde yenilenmeli |
+
+## Kurallar
+
+- Önce göster, onaydan sonra yayınla.
+- Öğrenilmemiş kelime hiçbir yerde çıkmaz (dersler, mashq, uycha, dükkân).
+- Bosqichlar sırayla açılır. Yıldız parayla satılmaz.
+- Kelime ve konular resmi listeden doğrulanır: eksik de fazla da olmasın.

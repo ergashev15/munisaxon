@@ -49,6 +49,7 @@ test('pages: a wrong number means the first one, and `more` says when there is a
 test('for the owner everything is open, for others nothing changes', async () => {
   const { pass } = await import('../src/data/pass.ts');
   const { isOpen, pathNodes, reachedStage, stages } = await import('../src/data/curriculum.ts');
+  const { lessons } = await import('../src/data/lessons.ts');
   const { metWords } = await import('../src/data/review.ts');
   const done = { progress: {}, stats: { stories: {}, dialogues: {} } };
   const last = pathNodes.at(-1).id;
@@ -58,6 +59,6 @@ test('for the owner everything is open, for others nothing changes', async () =>
   try {
     assert.ok(pathNodes.every((node) => isOpen(undefined, done, node.id)));
     assert.equal(reachedStage(undefined, done), stages.length - 1);
-    assert.equal(Object.keys(metWords({}, {})).length, 352);
+    assert.equal(Object.keys(metWords({}, {})).length, lessons.length * 8);
   } finally { pass.all = false; }
 });

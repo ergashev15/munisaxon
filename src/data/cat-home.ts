@@ -24,9 +24,9 @@ export type CatHome = {
 export const emptyHome: CatHome = { spent: 0, owned: [], care: {}, careCount: 0 };
 
 /** The kitten asks in English, with words the learner has met by then, and says more once the lesson of `later` is done; every line here has a recording. `named` is the lesson after which the English name of the care is known. `scene` is where it happens and `action` what the kitten does there. */
-export const cares: { id: CareId; english: string; title: string; image: number; scene: number; action: number; lessons: string[]; first?: string; /** Words of those lessons that make no sense here; they only stand among the answers. */ never?: string[]; named: string; ask: string; asked: string; later?: { after: string; ask: string; asked: string } }[] = [
-  { id: 'food', english: 'Food', title: 'Taom', image: require('../../assets/images/care/food.png') as number, scene: require('../../assets/images/care/food_place.jpg') as number, action: require('../../assets/images/care/food_film.webp') as number, lessons: ['fruits', 'food', 'vegetables'], /** Bad for real cats. */ never: ['fruits:Grape', 'vegetables:Onion'], named: 'story-ant-grasshopper', ask: 'I am sad.', asked: 'Men xafaman.', later: { after: 'talk-snack', ask: 'I am hungry.', asked: 'Qornim och.' } },
-  { id: 'wash', english: 'Wash', title: 'Yuvinish', image: require('../../assets/images/care/wash.png') as number, scene: require('../../assets/images/care/wash_place.jpg') as number, action: require('../../assets/images/care/wash_film.webp') as number, lessons: ['body'], named: 'say-bathroom', ask: 'My nose, please!', asked: 'Burnimni yuvib qo‘y, iltimos!', later: { after: 'g-can', ask: 'Can you wash me?', asked: 'Meni yuvintira olasanmi?' } },
+export const cares: { id: CareId; english: string; title: string; image: number; scene: number; action: number; lessons: string[]; first?: string; /** Words of those lessons that make no sense here; they only stand among the answers. */ never?: string[]; /** Words of those lessons that are not of this kind at all: neither asked for nor among the answers. */ skip?: string[]; named: string; ask: string; asked: string; later?: { after: string; ask: string; asked: string } }[] = [
+  { id: 'food', english: 'Food', title: 'Taom', image: require('../../assets/images/care/food.png') as number, scene: require('../../assets/images/care/food_place.jpg') as number, action: require('../../assets/images/care/food_film.webp') as number, lessons: ['fruits', 'food', 'vegetables', 'treats', 'meals', 'menu'], /** Bad for real cats. */ never: ['fruits:Grape', 'vegetables:Onion'], skip: ['meals:Breakfast', 'meals:Lunch', 'meals:Dinner', 'meals:Food', 'meals:Fruit', 'menu:Picnic', 'treats:Sweets', 'treats:Chocolate', 'menu:Tea', 'menu:Coffee', 'menu:Milkshake'], named: 'meals~2', ask: 'I am sad.', asked: 'Men xafaman.', later: { after: 'talk-snack', ask: 'I am hungry.', asked: 'Qornim och.' } },
+  { id: 'wash', english: 'Wash', title: 'Yuvinish', image: require('../../assets/images/care/wash.png') as number, scene: require('../../assets/images/care/wash_place.jpg') as number, action: require('../../assets/images/care/wash_film.webp') as number, lessons: ['body', 'face'], skip: ['face:Body', 'face:Kid', 'face:Alien', 'face:Monster'], named: 'say-bathroom', ask: 'My nose, please!', asked: 'Burnimni yuvib qo‘y, iltimos!', later: { after: 'g-can', ask: 'Can you wash me?', asked: 'Meni yuvintira olasanmi?' } },
   { id: 'play', english: 'Play', title: 'O‘yin', image: require('../../assets/images/care/play.png') as number, scene: require('../../assets/images/care/play_place.jpg') as number, action: require('../../assets/images/care/play_film.webp') as number, lessons: ['things', 'music', 'toys'], first: 'things:Ball', never: ['things:House', 'things:Key', 'things:Clock', 'music:Song', 'toys:Toy box'], named: 'g-present-simple', ask: 'My ball, please!', asked: 'To‘pimni ber, iltimos!', later: { after: 'talk-toy', ask: 'Where is my ball?', asked: 'To‘pim qayerda?' } },
   { id: 'sleep', english: 'Sleep', title: 'Uyqu', image: require('../../assets/images/care/sleep.png') as number, scene: require('../../assets/images/care/sleep_place.jpg') as number, action: require('../../assets/images/care/sleep_film.webp') as number, lessons: ['home'], first: 'home:Bed', never: ['home:Door', 'home:Window', 'home:Table', 'home:Mirror', 'home:Kitchen'], named: 'say2-greetings', ask: 'I am sleepy.', asked: 'Uyqum keldi.' },
   { id: 'doctor', english: 'Doctor', title: 'Shifokor', image: require('../../assets/images/care/doctor.png') as number, scene: require('../../assets/images/care/doctor_place.jpg') as number, action: require('../../assets/images/care/doctor_film.webp') as number, lessons: ['health'], named: 'jobs', ask: 'I have a temperature.', asked: 'Isitmam bor.' },
@@ -43,6 +43,8 @@ const foodPrices: Record<string, number> = {
   Banana: 1, Cherry: 1, Grape: 1, Orange: 1, Peach: 2, Pear: 1, Strawberry: 2, Watermelon: 2,
   Bread: 1, Milk: 2, Egg: 1, Rice: 2, Cake: 3, Cheese: 2, Soup: 2, Sandwich: 3,
   Carrot: 1, Potato: 1, Tomato: 1, Cucumber: 1, Corn: 2, Onion: 1, Broccoli: 2, Pepper: 2,
+  'Ice cream': 3, Burger: 3, Chips: 2, Sausage: 3, Meatballs: 3, Pie: 3, Meat: 3, Beans: 1, Peas: 1,
+  Pasta: 2, Noodles: 2, Pancake: 2, Salad: 2,
 };
 export const foodPrice = (key: string) => foodPrices[key.split(':')[1]] ?? 0;
 /** How many things the kitten asks for in one care. */
@@ -130,7 +132,7 @@ const mix = <T,>(items: T[]) => {
   return result;
 };
 
-const uncounted = new Set(['Bread', 'Milk', 'Rice', 'Cake', 'Cheese', 'Soup', 'Corn', 'Broccoli']);
+const uncounted = new Set(['Bread', 'Milk', 'Rice', 'Cake', 'Cheese', 'Soup', 'Corn', 'Broccoli', 'Ice cream', 'Chips', 'Meatballs', 'Meat', 'Beans', 'Peas', 'Pasta', 'Noodles', 'Salad']);
 /** The whole request as the kitten would say it: "Some milk, please!", "My nose, please!". */
 export function requestText(id: CareId, english: string) {
   const word = english.toLowerCase();
@@ -142,7 +144,7 @@ export function requestText(id: CareId, english: string) {
 /** Words from finished lessons. The kitten and its shop use no others. */
 export type Met = Record<string, unknown>;
 const allMet = (met: Met) => lessons.flatMap((lesson) => wordsOf(lesson.id)).filter((item) => met[item.key]);
-const foods = (met: Met) => cares[0].lessons.flatMap(wordsOf).filter((item) => met[item.key] && !cares[0].never!.includes(item.key));
+const foods = (met: Met) => cares[0].lessons.flatMap(wordsOf).filter((item) => met[item.key] && !cares[0].never!.includes(item.key) && !cares[0].skip!.includes(item.key));
 /** The fewest stars that buy something to eat whose name the learner knows; `Infinity` before the first such lesson. */
 export const cheapestFood = (met: Met) => Math.min(...foods(met).map((item) => foodPrice(item.key)));
 
@@ -183,7 +185,7 @@ export type Request = { target: Thing; options: Thing[]; say?: string; uz?: stri
 export function careRequests(id: CareId, style: Style, met: Met, stars: number, eaten: string[] = []): Request[] {
   if (id === 'doctor') return visit(met);
   const care = cares.find((item) => item.id === id)!;
-  const words = care.lessons.flatMap(wordsOf);
+  const words = care.lessons.flatMap(wordsOf).filter((item) => !care.skip?.includes(item.key));
   const known = mix(words.filter((item) => met[item.key]));
   // The favourite word comes first; every request needs at least one other thing beside it.
   // A meal begins with what the kitten has not had lately, then comes what it ate longest ago.

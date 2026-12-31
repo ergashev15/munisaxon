@@ -1,7 +1,11 @@
 /** `easy`: four words at a time, with pictures and sounds. `full`: a whole topic, with writing and longer sentences. */
 export type Style = 'easy' | 'full';
 
-/** How hard the exercises of each stage are, from the first stage to the last. */
+/** How hard the exercises of each stage are: its place in `hardness`. */
+const grades = [0, 1, 2, 2, 3, 3, 3, 4, 4, 4];
+export const gradeOf = (stage: number) => grades[stage] ?? hardness.length - 1;
+
+/** The steps of difficulty, from the easiest to the hardest. */
 export const hardness: {
   /** Words written letter by letter in one lesson. */ spell: number;
   /** Letters too many among those to choose from. */ letters: number;

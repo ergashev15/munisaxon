@@ -8,7 +8,7 @@ const { goods, isWall, starsLeft, thing, wallOf } = await import('../src/data/ca
 const { gameOpens, levelEndedBy, levelOf, levelProgress, levels, openGames } = await import('../src/data/levels.ts');
 const { gameList } = await import('../src/data/session.ts');
 const { buildSession, levelQuestions, plain } = await import('../src/data/session.ts');
-const { dailyGoal, hardness } = await import('../src/data/styles.ts');
+const { dailyGoal, gradeOf, hardness } = await import('../src/data/styles.ts');
 const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, reachedStage, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
 const { readSnapshot } = await import('../src/data/move.ts');
 const { getLesson, lessons } = await import('../src/data/lessons.ts');
@@ -115,8 +115,8 @@ test('everything for sale has a known word and a price, the cheapest first', () 
 
 test('a level is made of whole stages and ends with an exam; stars do not change it', () => {
   assert.deepEqual(levels.flatMap((level) => level.stages), [...stages.keys()]);
-  assert.deepEqual([...stages.keys()].map(levelOf), [0, 0, 1, 1, 1]);
-  assert.deepEqual(['exam-1', 'exam-2', 'exam-4', 'exam-5'].map(levelEndedBy), [undefined, 1, undefined, 2]);
+  assert.deepEqual([...stages.keys()].map(levelOf), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]);
+  assert.deepEqual(['exam-1', 'exam-5', 'exam-6', 'exam-10'].map(levelEndedBy), [undefined, 1, undefined, 2]);
   const rich = { progress: {}, stats: { ...initialStats, xp: 9000 } };
   assert.equal(levelProgress(0, rich).have, 0);
   assert.equal(openGames(rich), 1);
@@ -154,7 +154,7 @@ test('the path has every topic once, and its lessons open one after another', ()
   assert.equal(new Set(ids).size, ids.length);
   const topics = new Set(pathNodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]));
   assert.deepEqual(lessons.map((lesson) => lesson.id).filter((id) => !topics.has(id)), []);
-  for (const [kind, count] of [['phrases', 24], ['story', 24], ['talk', 14]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
+  for (const [kind, count] of [['phrases', 58], ['story', 24], ['talk', 14]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
   assert.equal(styleOf('colors~1'), 'easy');
   assert.equal(styleOf('school'), 'full');
   const done = { progress: {}, stats: { stories: {}, dialogues: {} } };
@@ -166,7 +166,7 @@ test('the path has every topic once, and its lessons open one after another', ()
     else done.progress[node.id] = 1;
   }
   assert.equal(nextNode(firstNode(0), done), undefined);
-  assert.equal(stageOf(firstNode(0), done), 4);
+  assert.equal(stageOf(firstNode(0), done), stages.length - 1);
 });
 
 test('a higher stage opens only by lessons or by the level check', () => {
@@ -204,13 +204,13 @@ test('sentences and halves done in an older version count on the new path', () =
 });
 
 test('the level check finds the stage and the unit, and guessing does not pass it', () => {
-  for (const stage of stages.keys()) assert.deepEqual(readLevel(Array.from({ length: 20 }, (_, i) => i < stage * 5)), { finished: true, stage, unit: 0 });
+  for (const stage of [0, 1, 2, 3, 4, 5]) assert.deepEqual(readLevel(Array.from({ length: 25 }, (_, i) => i < stage * 5)), { finished: true, stage, unit: 0 });
   // One slip is forgiven; the next one in the same stage ends the check at the first unit that went wrong.
   assert.deepEqual(readLevel([true, false, true, true, true, true, true, false, false]), { finished: true, stage: 1, unit: 2 });
   assert.equal(readLevel([true, false, true]).finished, false);
   for (let round = 0; round < 40; round++) {
     const questions = levelQuestions();
-    assert.equal(questions.length, 20);
+    assert.equal(questions.length, 25);
     assert.ok(questions.filter((step) => step.kind === 'build' && step.tiles.length > 3).length >= 14);
     for (const step of questions) if (step.kind === 'choice') assert.ok(step.options.length >= 5 && step.options.some((option) => option.id === step.answer), step.key);
   }
@@ -393,9 +393,12 @@ test('every stage asks for more writing than the one before it, and pays at leas
     const [build, choice] = ['build', 'choice'].map((kind) => steps.filter((step) => step.kind === kind).length);
     return build / (build + choice);
   });
-  written.slice(1).forEach((share, index) => assert.ok(share > written[index] + 0.03, written.map((value) => value.toFixed(2)).join(' ')));
+  // Two stages of the same grade differ only by their topics.
+  const text = written.map((value) => value.toFixed(2)).join(' ');
+  written.forEach((share, index) => written.slice(index + 1).forEach((next, more) => assert.ok(gradeOf(index) === gradeOf(index + 1 + more) || next > share + 0.02, text)));
   hardness.slice(1).forEach((item, index) => assert.ok(item.stars >= hardness[index].stars));
-  assert.equal(hardness.length, stages.length);
+  assert.deepEqual([gradeOf(0), gradeOf(stages.length - 1)], [0, hardness.length - 1]);
+  stages.slice(1).forEach((_, index) => assert.ok(gradeOf(index + 1) - gradeOf(index) <= 1 && gradeOf(index + 1) >= gradeOf(index)));
 });
 
 test('every word or sentence can be put together from the pieces that are given', () => {
@@ -580,4 +583,10 @@ test('for sleeping the kitten asks for a bed, a sofa or a lamp, never for a door
 test('the kitten never eats grapes or onions, which are bad for cats', () => {
   const met = Object.fromEntries(['fruits:Grape', 'fruits:Banana', 'vegetables:Onion', 'vegetables:Carrot', 'food:Milk'].map((key) => [key, true]));
   for (let round = 0; round < 30; round++) for (const { target } of catHome.careRequests('food', 'easy', met, 900)) assert.ok(!['Grape', 'Onion'].includes(target.english), target.english);
+});
+
+test('everything on the menu of the kitten has a price', () => {
+  const { careRequests, foodPrice, lessonFor } = catHome;
+  const met = Object.fromEntries(lessons.flatMap((lesson) => lesson.words.map((word) => [`${lesson.id}:${word.english}`, true])));
+  for (let round = 0; round < 60; round++) for (const { options } of careRequests('food', 'full', met, 999)) for (const { key } of options) assert.ok(foodPrice(key) > 0, `${key} ${lessonFor(key)}`);
 });

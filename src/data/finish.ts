@@ -1,11 +1,11 @@
-import { stageOfLesson } from './curriculum';
+import { stageOfLesson, stages } from './curriculum';
 import { FIX } from './exam';
 import { openGames } from './levels';
 import { getLesson } from './lessons';
 import type { Progress, Stats } from './merge';
 import { dateKey, nextReview } from './review';
 import type { Session } from './session';
-import { hardness } from './styles';
+import { gradeOf, hardness } from './styles';
 import { earn, EXAM_PASS, extraStars, FULL_EXTRAS, lessonStars, reviewStars, type Earned } from './stars';
 
 function yesterday(now: Date) {
@@ -43,7 +43,7 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
   let isNew = false;
   let perfect = false;
   /** A harder stage brings more for something new. */
-  const more = hardness[stageOfLesson(id)]?.stars ?? 0;
+  const more = stageOfLesson(id) < stages.length ? hardness[gradeOf(stageOfLesson(id))].stars : 0;
 
   const exam = !id.startsWith('exam-') ? undefined : right >= keys.length * EXAM_PASS ? 'passed' as const : 'failed' as const;
 

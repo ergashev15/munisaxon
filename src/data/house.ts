@@ -65,7 +65,7 @@ export function boxOf(piece: Piece, here: Piece[], width: number, height: number
 export const greetings = { day: { say: 'Good morning!', uz: 'Xayrli tong!' }, night: { say: 'Good night!', uz: 'Xayrli tun!' } };
 
 export const rooms: Room[] = [
-  { id: 'living', english: 'Living room', own: 'Mehmonxona', image: require('../../assets/images/house/room_living.jpg') as number, night: require('../../assets/images/house/room_living_night.jpg') as number, care: 'play', pieces: [
+  { id: 'living', english: 'Living room', own: 'Mehmonxona', named: 'rooms', image: require('../../assets/images/house/room_living.jpg') as number, night: require('../../assets/images/house/room_living_night.jpg') as number, care: 'play', pieces: [
     { key: 'furniture:Curtains', image: require('../../assets/images/house/curtains.png') as number, say: 'What nice curtains!', uz: 'Qanday chiroyli pardalar!', ratio: 1.111, x: 0.5, y: 0.315, w: 0.66, layer: 'wall', act: 'look' },
     { key: 'furniture:Picture', image: require('../../assets/images/house/picture.png') as number, say: 'I like this picture.', uz: 'Menga bu rasm yoqadi.', ratio: 1.05, x: 0.905, y: 0.215, w: 0.15, layer: 'wall', act: 'look' },
     { key: 'things:Clock', image: require('../../assets/images/house/clock.png') as number, say: 'This is my clock.', uz: 'Bu mening soatim.', later: { after: 'g-time', say: 'What time is it?', uz: 'Soat necha bo‘ldi?' }, ratio: 0.986, x: 0.905, y: 0.345, w: 0.13, layer: 'wall', act: 'look' },
@@ -77,6 +77,8 @@ export const rooms: Room[] = [
     { key: 'music:Guitar', image: require('../../assets/images/house/guitar.png') as number, say: 'This is my guitar.', uz: 'Bu mening gitaram.', later: { after: 'say-music', say: 'Listen to the guitar!', uz: 'Gitarani tingla!' }, ratio: 0.953, x: 0.88, y: 0.83, w: 0.23, layer: 'floor', act: 'listen', at: [0.62, 0.85] },
     { key: 'prize:1', prize: true, own: 'Tirnoq ustuni', image: require('../../assets/images/house/prize_1.png') as number, say: 'I am happy, thanks!', uz: 'Men xursandman, rahmat!', ratio: 0.645, x: 0.6, y: 0.78, w: 0.2, layer: 'floor', act: 'play', at: [0.42, 0.82] },
     { key: 'prize:5', prize: true, own: 'Oltin kubok', image: require('../../assets/images/house/prize_5.png') as number, say: 'We are very happy today.', uz: 'Bugun biz juda xursandmiz.', ratio: 1.017, x: 0.4, y: 0.74, w: 0.17, layer: 'floor', act: 'love', at: [0.56, 0.8] },
+    { key: 'devices:Television', image: require('../../assets/images/house/television.png') as number, say: 'Hello, television!', uz: 'Salom, televizor!', ratio: 0.817, x: 0.86, y: 0.97, w: 0.21, layer: 'floor', turn: { image: require('../../assets/images/house/television_on.png') as number, say: 'Goodbye, television!', uz: 'Xayr, televizor!' }, act: 'look', at: [0.62, 0.9] },
+    { key: 'devices:Radio', image: require('../../assets/images/house/radio.png') as number, say: 'This is my radio.', uz: 'Bu mening radiom.', later: { after: 'lesson-verbs', say: 'Listen to the radio!', uz: 'Radioni tingla!' }, ratio: 0.94, x: 0.13, y: 0.95, w: 0.17, layer: 'floor', act: 'listen', at: [0.36, 0.9] },
   ] },
   { id: 'kitchen', english: 'Kitchen', own: 'Oshxona', image: require('../../assets/images/house/room_kitchen.jpg') as number, night: require('../../assets/images/house/room_kitchen_night.jpg') as number, care: 'food', named: 'home', pieces: [
     { key: 'things:Clock', image: require('../../assets/images/house/clock.png') as number, say: 'This is my clock.', uz: 'Bu mening soatim.', later: { after: 'g-time', say: 'What time is it?', uz: 'Soat necha bo‘ldi?' }, ratio: 0.986, x: 0.88, y: 0.225, w: 0.15, layer: 'wall', act: 'look' },
@@ -86,8 +88,10 @@ export const rooms: Room[] = [
     { key: 'food:Cake', image: require('../../assets/images/house/cake.png') as number, say: 'I like cake.', uz: 'Men tortni yaxshi ko‘raman.', ratio: 0.947, x: 0.2, y: 0.22, w: 0.15, layer: 'floor', on: 'home:Table', act: 'eat', at: [0.52, 0.89] },
     { key: 'things:Apple', image: require('../../assets/images/house/apple.png') as number, say: 'I like this apple.', uz: 'Menga bu olma yoqadi.', ratio: 0.897, x: 0.38, y: 0.2, w: 0.1, layer: 'floor', on: 'home:Table', act: 'eat', at: [0.52, 0.89] },
     { key: 'care:food', image: require('../../assets/images/house/feeding.png') as number, say: 'I am happy, thanks!', uz: 'Men xursandman, rahmat!', ratio: 2.13, x: 0.83, y: 0.81, w: 0.31, layer: 'floor', care: 'food', inFilm: true, empty: { image: require('../../assets/images/house/feeding_empty.png') as number, say: 'Apple, please!', uz: 'Olma ber, iltimos!' }, act: 'eat', at: [0.79, 0.82] },
+    { key: 'devices:Mat', image: require('../../assets/images/house/mat.png') as number, say: 'My mat is green.', uz: 'To‘shamam yashil.', ratio: 1.607, x: 0.5, y: 0.94, w: 0.4, layer: 'rug', act: 'enjoy', at: [0.5, 0.92] },
+    { key: 'cafe:Bowl', image: require('../../assets/images/house/bowl.png') as number, say: 'This is my bowl.', uz: 'Bu mening kosam.', ratio: 1.433, x: 0.13, y: 0.95, w: 0.18, layer: 'floor', act: 'eat', at: [0.34, 0.92] },
   ] },
-  { id: 'bedroom', english: 'Bedroom', own: 'Yotoqxona', image: require('../../assets/images/house/room_bedroom.jpg') as number, night: require('../../assets/images/house/room_bedroom_night.jpg') as number, care: 'sleep', pieces: [
+  { id: 'bedroom', english: 'Bedroom', own: 'Yotoqxona', named: 'rooms', image: require('../../assets/images/house/room_bedroom.jpg') as number, night: require('../../assets/images/house/room_bedroom_night.jpg') as number, care: 'sleep', pieces: [
     { key: 'home:Bed', image: require('../../assets/images/house/bed.png') as number, say: 'My bed is big.', uz: 'Karavotim katta.', later: { after: 'g-my-your', say: 'I love my bed.', uz: 'Karavotimni yaxshi ko‘raman.' }, ratio: 1.274, x: 0.26, y: 0.65, w: 0.5, layer: 'floor', up: true, act: 'sleep', at: [0.26, 0.595] },
     { key: 'furniture:Cupboard', image: require('../../assets/images/house/cupboard.png') as number, say: 'Open the cupboard.', uz: 'Shkafni och.', ratio: 0.587, x: 0.81, y: 0.6, w: 0.26, layer: 'floor', turn: { image: require('../../assets/images/house/cupboard_open.png') as number, box: [-0.22, 0, 1.44, 1], say: 'Close the cupboard.', uz: 'Shkafni yop.' }, act: 'look', at: [0.8, 0.72] },
     { key: 'tidy:Teddy bear', image: require('../../assets/images/house/teddy.png') as number, say: 'I love my teddy bear.', uz: 'O‘yinchoq ayig‘imni yaxshi ko‘raman.', ratio: 0.766, x: 0.12, y: 0.8, w: 0.18, layer: 'floor', act: 'love', at: [0.36, 0.82] },
@@ -97,6 +101,7 @@ export const rooms: Room[] = [
     { key: 'care:sleep', image: require('../../assets/images/house/pet_bed.png') as number, say: 'I am sleepy.', uz: 'Uyqum keldi.', ratio: 1.581, x: 0.6, y: 0.77, w: 0.3, layer: 'floor', care: 'sleep', up: true, act: 'sleep', at: [0.6, 0.745] },
     { key: 'prize:3', prize: true, own: 'Mushukcha minorasi', image: require('../../assets/images/house/prize_3.png') as number, say: 'I can jump.', uz: 'Men sakray olaman.', ratio: 0.727, x: 0.45, y: 0.6, w: 0.27, layer: 'floor', act: 'enjoy', at: [0.45, 0.72] },
     { key: 'prize:4', prize: true, own: 'Raketa karavot', image: require('../../assets/images/house/prize_4.png') as number, say: 'I am sleepy.', uz: 'Uyqum keldi.', ratio: 0.736, x: 0.35, y: 0.75, w: 0.24, layer: 'floor', act: 'sleep', at: [0.5, 0.84] },
+    { key: 'warm-clothes:Blanket', image: require('../../assets/images/house/blanket.png') as number, say: 'My blanket is soft and warm.', uz: 'Adyolim yumshoq va iliq.', ratio: 1.463, x: 0.72, y: 0.965, w: 0.22, layer: 'floor', act: 'sleep', at: [0.52, 0.92] },
   ] },
   { id: 'bathroom', english: 'Bathroom', own: 'Vannaxona', image: require('../../assets/images/house/room_bathroom.jpg') as number, night: require('../../assets/images/house/room_bathroom_night.jpg') as number, care: 'wash', named: 'bathroom', pieces: [
     { key: 'bathroom:Bath', image: require('../../assets/images/house/bath.png') as number, say: 'Hello, water!', uz: 'Salom, suv!', ratio: 1.433, x: 0.3, y: 0.665, w: 0.54, layer: 'floor', turn: { image: require('../../assets/images/house/bath_full.png') as number, say: 'Goodbye, water!', uz: 'Xayr, suv!' }, inFilm: true, act: 'wash', at: [0.3, 0.68] },
@@ -106,6 +111,7 @@ export const rooms: Room[] = [
     { key: 'bathroom:Towel', image: require('../../assets/images/house/towel.png') as number, say: 'My towel is soft and warm.', uz: 'Sochig‘im yumshoq va iliq.', ratio: 1.357, x: 0.85, y: 0.83, w: 0.22, layer: 'floor', act: 'enjoy', at: [0.58, 0.84] },
     { key: 'farm:Duck', image: require('../../assets/images/house/duck.png') as number, say: 'My duck is yellow.', uz: 'O‘rdagim sariq.', later: { after: 'say-nature', say: 'My duck can swim!', uz: 'O‘rdagim suza oladi!' }, ratio: 1.045, x: 0.16, y: 0.88, w: 0.19, layer: 'floor', act: 'play', at: [0.42, 0.88] },
     { key: 'furniture:Rug', image: require('../../assets/images/house/bath_rug.png') as number, say: 'My rug is soft.', uz: 'Gilamim yumshoq.', later: { after: 'g-my-your', say: 'I love this rug!', uz: 'Bu gilamni yaxshi ko‘raman!' }, ratio: 3.932, x: 0.5, y: 0.77, w: 0.44, layer: 'rug', also: true, act: 'enjoy', at: [0.5, 0.76] },
+    { key: 'sky:Plant', image: require('../../assets/images/house/plant.png') as number, say: 'My plant is green.', uz: 'O‘simligim yashil.', ratio: 0.936, x: 0.87, y: 0.97, w: 0.17, layer: 'floor', act: 'look', at: [0.64, 0.9] },
   ] },
   { id: 'study', english: 'Study', own: 'O‘qish xonasi', image: require('../../assets/images/house/room_study.jpg') as number, night: require('../../assets/images/house/room_study_night.jpg') as number, pieces: [
     { key: 'furniture:Bookshelf', image: require('../../assets/images/house/bookshelf.png') as number, say: 'My books are on the bookshelf.', uz: 'Kitoblarim javonda.', ratio: 0.55, x: 0.17, y: 0.64, w: 0.31, layer: 'floor', act: 'read', at: [0.36, 0.75] },
@@ -117,6 +123,8 @@ export const rooms: Room[] = [
     { key: 'transport:Train', image: require('../../assets/images/house/train.png') as number, say: 'My train is fast!', uz: 'Poyezdim tez yuradi!', ratio: 1.163, x: 0.82, y: 0.94, w: 0.2, layer: 'floor', act: 'play', at: [0.54, 0.92] },
     { key: 'school:Chair', image: require('../../assets/images/house/chair.png') as number, say: 'This is my chair.', uz: 'Bu mening stulim.', ratio: 0.65, x: 0.44, y: 0.7, w: 0.19, layer: 'floor', also: true, act: 'enjoy', at: [0.44, 0.65] },
     { key: 'prize:2', prize: true, own: 'Baliqli akvarium', image: require('../../assets/images/house/prize_2.png') as number, say: 'The fish is orange.', uz: 'Baliq to‘q sariq.', ratio: 1.097, x: 0.64, y: 0.77, w: 0.2, layer: 'floor', act: 'look', at: [0.42, 0.82] },
+    { key: 'classroom:Poster', image: require('../../assets/images/house/poster.png') as number, say: 'I like this poster.', uz: 'Menga bu plakat yoqadi.', ratio: 0.812, x: 0.15, y: 0.235, w: 0.17, layer: 'wall', act: 'look' },
+    { key: 'devices:Computer', image: require('../../assets/images/house/computer.png') as number, say: 'This is my computer.', uz: 'Bu mening kompyuterim.', ratio: 0.974, x: 0.56, y: 0.12, w: 0.17, layer: 'floor', on: 'furniture:Desk', turn: { image: require('../../assets/images/house/computer_on.png') as number, say: 'Goodbye, computer!', uz: 'Xayr, kompyuter!' }, act: 'look', at: [0.6, 0.76] },
   ] },
   { id: 'garden', english: 'Garden', own: 'Bog‘', image: require('../../assets/images/house/room_garden.jpg') as number, night: require('../../assets/images/house/room_garden_night.jpg') as number, named: 'say2-family', pieces: [
     { key: 'nature:Tree', image: require('../../assets/images/house/tree.png') as number, say: 'I am sleeping under the tree.', uz: 'Daraxt tagida uxlayapman.', ratio: 0.99, x: 0.8, y: 0.6, w: 0.4, layer: 'floor', act: 'sleep', at: [0.6, 0.66] },
@@ -124,6 +132,8 @@ export const rooms: Room[] = [
     { key: 'tidy:Balloon', image: require('../../assets/images/house/balloon.png') as number, say: 'My balloon is red.', uz: 'Sharim qizil.', ratio: 0.551, x: 0.9, y: 0.76, w: 0.14, layer: 'floor', act: 'play', at: [0.68, 0.78] },
     { key: 'nature:Flower', image: require('../../assets/images/house/flower.png') as number, say: 'My flower is pink.', uz: 'Gulim pushti.', ratio: 0.857, x: 0.14, y: 0.68, w: 0.15, layer: 'floor', act: 'enjoy', at: [0.36, 0.72] },
     { key: 'things:Ball', image: require('../../assets/images/house/ball.png') as number, say: 'This is my ball.', uz: 'Bu mening to‘pim.', later: { after: 'g-present-simple', say: 'Play ball with me!', uz: 'Men bilan to‘p o‘yna!' }, ratio: 0.987, x: 0.24, y: 0.87, w: 0.19, layer: 'floor', act: 'play', at: [0.48, 0.88] },
+    { key: 'zoo:Cage', image: require('../../assets/images/house/cage.png') as number, say: 'The bird is in the cage.', uz: 'Qush qafasda.', ratio: 0.797, x: 0.4, y: 0.63, w: 0.17, layer: 'floor', act: 'listen', at: [0.42, 0.72] },
+    { key: 'warm-clothes:Helmet', image: require('../../assets/images/house/helmet.png') as number, say: 'This is my helmet.', uz: 'Bu mening shlemim.', ratio: 1.002, x: 0.64, y: 0.75, w: 0.16, layer: 'floor', act: 'look', at: [0.44, 0.8] },
   ] },
 ];
 /** The name of a thing in one room, for the list of what was put away: the lamp can stay in the bedroom only. */
@@ -203,4 +213,14 @@ export const prices: Record<string, number> = {
   'nature:Tree': 200,
   'music:Piano': 300,
   'space:Telescope': 350,
+  'devices:Television': 160,
+  'devices:Radio': 90,
+  'devices:Mat': 50,
+  'cafe:Bowl': 40,
+  'warm-clothes:Blanket': 90,
+  'sky:Plant': 60,
+  'classroom:Poster': 50,
+  'devices:Computer': 170,
+  'zoo:Cage': 120,
+  'warm-clothes:Helmet': 70,
 };

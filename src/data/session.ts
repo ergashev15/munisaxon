@@ -9,7 +9,7 @@ import { CHECKED_STAGES, UNITS } from './level';
 import { getPhraseLesson, phraseLessons, type Phrase } from './phrases';
 import { getMistakeCards, getReviewCards, metWords, type ReviewCard, type ReviewSchedule } from './review';
 import { sentences } from './sentences';
-import { hardness, type Style } from './styles';
+import { gradeOf, hardness, type Style } from './styles';
 import { sentencePicture } from './sentence-pictures';
 import { wordImages } from './word-images';
 
@@ -61,7 +61,10 @@ function toCard({ lessonId, word }: ReviewCard): Card {
 /** Words whose pictures or meanings are so close that a child could rightly pick either; they are never offered together. */
 const alike = [['Sleepy', 'Tired'], ['Happy', 'Excited'], ['Scared', 'Surprised'], ['Sunny', 'Hot'], ['Snowy', 'Cold'], ['Rainy', 'Stormy'],
   ['Hello', 'Goodbye'], ['Foot', 'Leg'], ['Big', 'Small'], ['Sister', 'Friend'], ['Yellow', 'Gold'],
-  ['Soft toy', 'Toy mouse'], ['Bathroom', 'Bath'], ['Bathroom', 'Sink'], ['Tall', 'Short'], ['Wake up', 'Go to bed'], ['Headache', 'Toothache']];
+  ['Soft toy', 'Toy mouse'], ['Bathroom', 'Bath'], ['Bathroom', 'Sink'], ['Tall', 'Short'], ['Wake up', 'Go to bed'], ['Headache', 'Toothache'],
+  ['Mum', 'Woman'], ['Dad', 'Man'], ['Boy', 'Man'], ['Girl', 'Woman'], ['Fruit', 'Food'], ['Baseball', 'Bat'], ['Throw', 'Catch'], ['Sea', 'Ship'], ['Hi', 'Bye'], ['Bye', 'See you'], ['Wow', 'Hooray'],
+  ['Clown', 'Circus'], ['CD', 'DVD'], ['Ice skates', 'Ice skating'], ['Roller skates', 'Roller skating'], ['Stairs', 'Upstairs'], ['Stairs', 'Downstairs'], ['Field', 'Farm'], ['Town', 'City'], ['Email', 'Message'], ['Text', 'Message'], ['Bus station', 'Bus stop'], ['Huge', 'Little'],
+  ['Glass', 'Cup'], ['Tea', 'Coffee'], ['Pasta', 'Noodles'], ['Goal', 'Net'], ['Goal', 'Score'], ['Hungry', 'Thirsty'], ['Dream', 'Hide'], ['Station', 'Ticket'], ['Beard', 'Moustache'], ['Below', 'Bottom'], ['Above', 'Top']];
 const confusable = (a: string, b: string) => alike.some((pair) => pair.includes(a) && pair.includes(b));
 
 function others(card: Card, count: number) {
@@ -74,8 +77,10 @@ const picture = (card: Card, word = card.word) => {
 };
 
 /** Words that a picture cannot tell apart from others: a portrait does not say who is a brother, a calendar page not which day, and a sad child may be tired. The picture is shown with the word, but the question is asked by sound and meaning. */
-const unclearTopics = ['greetings', 'family', 'days'];
-const unclearWords = ['weather:Hot', 'weather:Cold', 'feelings:Sad', 'feelings:Sleepy', 'feelings:Scared', 'feelings:Surprised', 'feelings:Tired', 'music:Song', 'people:Kind',
+const unclearTopics = ['greetings', 'family', 'days', 'polite', 'think', 'relatives', 'life-verbs'];
+const unclearWords = ['condition:Fine', 'condition:Weak', 'character:Clever', 'character:Busy', 'people-verbs:Think', 'describing:Exciting', 'describing:Terrible', 'describing-more:Brilliant', 'describing-more:Bad', 'countryside:Town', 'landscape:World', 'ideas:Age', 'films:DVD', 'media:App', 'media:Internet', 'cafe:Café', 'sky:Ground',
+  'who:Mum', 'who:Dad', 'who:Grandma', 'who:Grandpa', 'face:Kid', 'pets:Pet', 'meals:Food', 'fun:Year', 'fun:Hobby', 'fun:Sport',
+  'weather:Hot', 'weather:Cold', 'feelings:Sad', 'feelings:Sleepy', 'feelings:Scared', 'feelings:Surprised', 'feelings:Tired', 'music:Song', 'people:Kind',
   'cooking:Recipe', 'cooking:Ingredient', 'cooking:Taste', 'city:Crowded', 'city:Pavement', 'city:Neighbour', 'city:Corner', 'city:Suburb'];
 const isClear = (card: Card, word = card.word) => !unclearTopics.includes(card.lessonId) && !unclearWords.includes(wordKey(card.lessonId, word.english));
 /** Pictures to choose from beside the right one. */
@@ -500,9 +505,10 @@ const reviewOrder: WordExercise[][] = [
 
 /** Turns an address such as `colors~1`, `g-can`, `story-park`, `game-pairs` or `review` into a playable session. */
 /** Lessons keep the style of their place on the path; games and reviews follow the stage of the learner. */
-export function buildSession(id: string, stage: number, memory: Memory): Session | null {
-  const style = styleOf(id) ?? styleOfStage(stage);
-  const own = styleOf(id) ? stageOfLesson(id) : stage;
+export function buildSession(id: string, learnerStage: number, memory: Memory): Session | null {
+  const style = styleOf(id) ?? styleOfStage(learnerStage);
+  const stage = gradeOf(learnerStage);
+  const own = styleOf(id) ? gradeOf(stageOfLesson(id)) : stage;
   if (id === 'review' || id === 'mistakes') {
     const cards = (id === 'review'
       ? getReviewCards(memory.progress, memory.difficult, memory.schedule, 10)
