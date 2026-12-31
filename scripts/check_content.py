@@ -16,7 +16,7 @@ house = read('data/house.ts')
 for source in (lessons, phrases, sentences, talks, games, alphabet, house):
     needed += re.findall(r"\b(?:uzbek|uz|title|description|tip|prompt|speaker): '([^']+)'", source)
 needed += ['It is + rang', 'since + boshlanish · for + davomiylik']
-for source in (session, curriculum, read('app/rewards.tsx')):
+for source in (session, curriculum, read('app/rewards.tsx'), read('data/levels.ts')):
     needed += re.findall(r"\b(?:title|detail): '([^']+)'", source)
 needed += [text for pair in re.findall(r"unit\('\w+', '([^']+)', '([^']+)'", curriculum) for text in pair]
 needed += [text for group in re.findall(r"choices: \['(.+?)'\], answer", talks) for text in group.split("', '")]

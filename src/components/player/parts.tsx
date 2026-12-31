@@ -83,8 +83,15 @@ export function PromptView({ prompt, children }: { prompt: Prompt; children?: Re
   );
 }
 
+/** The sentence in three parts, with the word that its picture shows in the middle. */
+function marked({ english, word }: Line) {
+  const found = word ? new RegExp(`(^|[^\\w’])${word}(?![\\w’])`).exec(english) : null;
+  const at = found ? found.index + found[1].length : -1;
+  return at < 0 ? [english] : [english.slice(0, at), word!, english.slice(at + word!.length)];
+}
+
 export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boolean }) {
-  const [translated, setTranslated] = useState(false);
+  const [translated, setTranslated] = useState(lines.some((line) => line.word));
   const { width } = useWindowDimensions();
   return (
     <View style={{ gap: compact ? 8 : 12 }}>
@@ -106,15 +113,17 @@ export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boo
       </View>}
       {!compact && lines.map((line) => {
         const reply = line.speaker === 'Do‘st';
+        // The scenes of a story are shown large; those of single sentences and of a talk beside the text, so that all four fit on the page.
         const scene = !!line.imageKey && isScene(line.imageKey);
+        const large = scene && !line.speaker && !line.imageKey!.startsWith('scene:');
         return (
           <Push key={line.english} onPress={() => speak(line.english)} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
-            face={reply ? theme.wash : theme.card} outer={{ marginLeft: reply ? 28 : 0, marginRight: line.speaker && !reply ? 28 : 0 }}
-            style={{ flexDirection: scene ? 'column' : 'row', alignItems: 'center', gap: scene ? 6 : 12, padding: 13, paddingHorizontal: 14, overflow: 'hidden' }}>
-            {line.imageKey && <View style={{ backgroundColor: theme.card, borderRadius: 12 }}><WordPicture imageKey={line.imageKey} size={scene ? Math.min(260, width - 90) : 62} /></View>}
-            <View style={{ ...(scene ? { alignSelf: 'stretch' } : { flex: 1 }), gap: 2 }}>
+            face={reply && !line.imageKey ? theme.wash : theme.card} outer={{ marginLeft: reply ? 28 : 0, marginRight: line.speaker && !reply ? 28 : 0 }}
+            style={{ flexDirection: large ? 'column' : 'row', alignItems: 'center', gap: large ? 6 : 12, padding: 13, paddingHorizontal: 14, overflow: 'hidden' }}>
+            {line.imageKey && <WordPicture imageKey={line.imageKey} size={large ? Math.min(260, width - 90) : scene ? (line.speaker ? 92 : 108) : 62} />}
+            <View style={{ ...(large ? { alignSelf: 'stretch' } : { flex: 1 }), gap: 2 }}>
               {line.speaker && <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '800' }}>{t(line.speaker)}</Text>}
-              <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{line.english}</Text>
+              <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{marked(line).map((part, index) => (index === 1 ? <Text key="word" style={{ fontSize: 18, lineHeight: 25, color: theme.brand, fontWeight: '900', textDecorationLine: 'underline' }}>{part}</Text> : part))}</Text>
               {translated && <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 21 }}>{t(line.uzbek)}</Text>}
             </View>
           </Push>

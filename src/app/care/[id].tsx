@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Both } from '@/components/both';
 import { Icon } from '@/components/icon';
 import { Kitten, KittenScene } from '@/components/kitten';
-import { Button, Push } from '@/components/push';
+import { AnswerBadge, Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
 import { careRequests, cares, catStage, foodPrice, growsWith, illFilm, isCaredFor, lineOf, requestText, starsLeft } from '@/data/cat-home';
+import { heldImages } from '@/data/held-images';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -91,6 +92,7 @@ export default function CareScreen() {
         <View style={{ width: stage, height: scene, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: scene * 0.06 }}>
           <Image source={care.scene} accessible={false} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: stage, height: scene }} />
           {picture ? <KittenScene key={`${turn}-${picture}`} source={picture} size={scene * 0.98} /> : <Kitten key={`${turn}-${picked}`} mood={picked ? 'incorrect' : 'asking'} height={scene * 0.68} />}
+          {right && request.held && <Image source={heldImages[request.target.key]} accessible={false} resizeMode="contain" style={{ position: 'absolute', right: stage * 0.05, bottom: scene * 0.05, width: scene * 0.32, height: scene * 0.32 }} />}
         </View>
         {done ? <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{care.id === 'sleep' ? 'Good night!' : 'I am happy, thanks!'}</Text>
@@ -114,9 +116,10 @@ export default function CareScreen() {
               const chosen = picked === option.key;
               return (
                 <Push key={option.key} disabled={right} onPress={() => pick(option.key)} accessibilityLabel={care.id === 'food' ? `${option.english}, ${t('{n} yulduz', { n: foodPrice(option.key) })}` : option.english} accessibilityState={{ selected: chosen, disabled: right }}
-                  face={chosen ? (right ? theme.successSoft : theme.errorSoft) : theme.card} border={chosen ? (right ? theme.success : theme.error) : theme.line}
+                  border={chosen ? (right ? theme.success : theme.error) : theme.line}
                   style={{ width: cell, alignItems: 'center', paddingVertical: 12 }}>
-                  <View style={{ backgroundColor: theme.card, borderRadius: 14, overflow: 'hidden' }}><WordPicture imageKey={option.key} size={Math.min(cell - 40, height < 700 ? 84 : 116)} still /></View>
+                  <WordPicture imageKey={option.key} size={Math.min(cell - 40, height < 700 ? 84 : 116)} still />
+                  {chosen && <AnswerBadge right={right} />}
                   {care.id === 'food' && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 6 }}>
                     <Icon name="star" size={18} /><Text style={{ fontSize: 17, lineHeight: 23, fontWeight: '900' }}>{foodPrice(option.key)}</Text>
                   </View>}

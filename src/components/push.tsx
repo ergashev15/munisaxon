@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cubicBezier } from 'react-native-reanimated';
+import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
 import { easeOut, theme } from '@/theme';
 
@@ -31,6 +32,15 @@ export function Push({ face = theme.card, border, radius = 18, outer, style, dis
         transitionProperty: 'transform', transitionDuration: pressed ? 90 : 160, transitionTimingFunction: cubicBezier(...easeOut),
       }, style]}>{children}</Animated.View>
     </Pressable>
+  );
+}
+
+/** The answer on a card with a picture. The card stays white: the drawings have white paper, which shows on any colour. */
+export function AnswerBadge({ right }: { right: boolean }) {
+  return (
+    <View style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: right ? theme.success : theme.error, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={right ? 'check' : 'close'} size={16} color={theme.card} />
+    </View>
   );
 }
 

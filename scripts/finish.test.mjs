@@ -5,7 +5,8 @@ import test from 'node:test';
 const { finishSession } = await import('../src/data/finish.ts');
 const { emptySnapshot, initialStats, mergeSnapshots } = await import('../src/data/merge.ts');
 const { goods, isWall, starsLeft, thing, wallOf } = await import('../src/data/cat-home.ts');
-const { levelGifts, nextGift } = await import('../src/data/level-gifts.ts');
+const { gameOpens, levelEndedBy, levelOf, levelProgress, levels, openGames } = await import('../src/data/levels.ts');
+const { gameList } = await import('../src/data/session.ts');
 const { buildSession, levelQuestions, plain } = await import('../src/data/session.ts');
 const { dailyGoal, hardness } = await import('../src/data/styles.ts');
 const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, reachedStage, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
@@ -73,7 +74,7 @@ test('a half of a finished topic is not new again', () => {
 });
 
 /** What a version without the new fields keeps. */
-const older = ({ stats: { extraDay, extraCount, home: { wall, ...home }, ...stats }, ...rest }) => ({ ...rest, stats: { ...stats, home } });
+const older = ({ stats: { extraDay, extraCount, gameDay, home: { wall, ...home }, ...stats }, ...rest }) => ({ ...rest, stats: { ...stats, home } });
 const learner = (change) => ({ ...emptySnapshot, age: 10, stats: { ...initialStats, xp: 900, ...change } });
 
 test('results saved by an older version still load, count and sync', () => {
@@ -112,14 +113,36 @@ test('everything for sale has a known word and a price, the cheapest first', () 
   assert.equal(goods.filter((item) => isWall(item.key)).length, 5);
 });
 
-test('each of the first levels opens something, wherever a learner starts', () => {
-  for (const first of stages.keys()) {
-    const start = { start: firstNode(first), progress: {}, stats: { stories: {}, dialogues: {} } };
-    for (let level = 2; level <= (first ? 7 : 10); level++) assert.ok(levelGifts(level, start).length, `${first} ${level}`);
-    assert.equal(nextGift(1, start).level, 2);
-    assert.equal(nextGift(25, start).gift.kind, 'badge');
-    assert.equal(nextGift(30, start), undefined);
+test('a level is made of whole stages and ends with an exam; stars do not change it', () => {
+  assert.deepEqual(levels.flatMap((level) => level.stages), [...stages.keys()]);
+  assert.deepEqual([...stages.keys()].map(levelOf), [0, 0, 1, 1, 1]);
+  assert.deepEqual(['exam-1', 'exam-2', 'exam-4', 'exam-5'].map(levelEndedBy), [undefined, 1, undefined, 2]);
+  const rich = { progress: {}, stats: { ...initialStats, xp: 9000 } };
+  assert.equal(levelProgress(0, rich).have, 0);
+  assert.equal(openGames(rich), 1);
+});
+
+test('the games open one after another with the lessons, and the lesson that opens one says so', () => {
+  assert.equal(gameOpens.length, gameList.length);
+  let state = { progress: {}, stats: initialStats };
+  const opened = [];
+  for (const node of pathNodes.filter((item) => item.kind === 'letters' || item.kind === 'words').slice(0, 20)) {
+    const session = buildSession(node.id, 0, { progress: {}, difficult: [], schedule: {} });
+    state = finishSession({ ...state, session, missed: [], goal: 1000, now: day(1) });
+    if (state.earned.game !== undefined) opened.push(state.earned.game);
   }
+  assert.deepEqual(opened, gameList.slice(1).map((_, index) => index + 1));
+});
+
+test('an exam that was not passed does not count as the game of the day', () => {
+  const exam = buildSession('exam-1', 0, { progress: {}, difficult: [], schedule: {} });
+  const { stats } = finishSession({ progress: {}, stats: initialStats, session: exam, missed: exam.keys, goal: 1000, now: day(1) });
+  assert.equal(todayTasks(undefined, { progress: {}, stats }, day(1)).find((task) => task.kind === 'game').done, false);
+});
+
+test('the kitten plays with the ball only when the ball was asked for', () => {
+  const met = Object.fromEntries(['Ball', 'Car', 'Clock', 'Phone', 'Book', 'Apple'].map((name) => [`things:${name}`, true]));
+  for (let round = 0; round < 20; round++) for (const { target, held } of catHome.careRequests('play', 'easy', met, 0)) assert.equal(!!held, target.key !== 'things:Ball', target.key);
 });
 
 const nothing = { stories: {}, dialogues: {} };
@@ -468,9 +491,19 @@ test('the kitten falls ill after the health lesson, at most once a week, whateve
   }
 });
 
-test('greetings are never asked with a picture', () => {
-  for (const id of ['greetings~1', 'greetings~2', 'say1-greetings', 'say2-greetings']) for (let round = 0; round < 10; round++)
-    for (const step of buildSession(id, 0, { progress: {}, difficult: [], schedule: {} })?.steps ?? []) assert.ok(step.kind !== 'choice' || (step.layout !== 'picture' && !step.prompt.imageKey), `${id} ${step.title}`);
+test('words that a picture cannot tell apart are never asked with a picture', () => {
+  const unclear = ['greetings', 'family', 'days'].flatMap((id) => getLesson(id).words.map((word) => `${id}:${word.english}`)).concat('weather:Hot', 'weather:Cold', 'feelings:Sad', 'feelings:Tired', 'feelings:Scared', 'music:Song', 'people:Kind');
+  let pictures = 0;
+  for (const { id } of pathNodes) for (let round = 0; round < 4; round++) for (const step of buildSession(id, 0, { progress: {}, difficult: [], schedule: {} })?.steps ?? []) {
+    if (step.kind !== 'choice') continue;
+    if (step.layout === 'picture') {
+      pictures++;
+      assert.ok(step.options.length >= 3, `${id} ${step.key} ${step.options.length}`);
+      for (const option of step.options) assert.ok(!unclear.includes(option.imageKey), `${id} ${option.imageKey}`);
+    }
+    if (step.layout === 'text' && step.prompt.imageKey && !step.prompt.text) assert.ok(!unclear.includes(step.prompt.imageKey), `${id} ${step.prompt.imageKey}`);
+  }
+  assert.ok(pictures > 100);
 });
 
 test('the kitten asks for other things in the morning, by day and in the evening, never for more than two', () => {
@@ -487,4 +520,49 @@ test('the kitten asks for other things in the morning, by day and in the evening
   // Food is asked for at any time of a day without it.
   for (let hour = 0; hour < 24; hour++) assert.ok(ask(hour).startsWith('food'), `${hour}`);
   assert.deepEqual(wantedCares({ spent: 0, owned: [], careCount: 0, care: {} }, {}, at(20)), []);
+});
+
+test('everything the kitten can hold has a picture without white paper', async () => {
+  const { heldImages } = await import('../src/data/held-images.ts');
+  const { wordImages } = await import('../src/data/word-images.ts');
+  const wanted = catHome.cares.filter((care) => care.first).flatMap((care) => Object.keys(wordImages).filter((key) => care.lessons.includes(key.split(':')[0]) && key !== care.first));
+  assert.ok(wanted.length > 0);
+  assert.deepEqual(wanted.filter((key) => !(key in heldImages)), []);
+});
+
+test('every picture that stands beside a sentence exists, and the scenes are used', async () => {
+  const { wordImages } = await import('../src/data/word-images.ts');
+  const { sentencePicture } = await import('../src/data/sentence-pictures.ts');
+  const { sentences } = await import('../src/data/sentences.ts');
+  const shown = Object.entries(sentences).flatMap(([id, list]) => list.map((_, index) => sentencePicture(id, index, undefined))).filter(Boolean);
+  assert.deepEqual(shown.filter((key) => !wordImages[key]), []);
+  assert.deepEqual(Object.keys(wordImages).filter((key) => key.startsWith('scene:') && !shown.includes(key)), []);
+});
+
+test('where things are: heard, and found among drawings that differ only in the place', () => {
+  const steps = buildSession('g-where', 0, { progress: {}, difficult: [], schedule: {} }).steps;
+  const seen = steps.filter((step) => step.layout === 'picture');
+  assert.equal(seen.length, 4);
+  for (const step of seen) { assert.equal(step.options.length, 3); assert.ok(step.options.some((option) => option.id === step.answer)); }
+  for (const step of steps) if (step.layout === 'text') for (const option of step.options) assert.ok(['in', 'on', 'under'].includes(option.id), option.id);
+});
+
+test('a repeated lesson is not the game of the day, a game is', () => {
+  const memory = { progress: {}, difficult: [], schedule: {} };
+  const colors = buildSession('colors~1', 0, memory);
+  const again = finishSession({ progress: { 'colors~1': 3 }, stats: initialStats, session: colors, missed: [], goal: 1000, now: day(1) });
+  const isDone = (stats) => todayTasks(undefined, { progress: {}, stats }, day(1)).find((task) => task.kind === 'game').done;
+  assert.equal(isDone(again.stats), false);
+  const game = finishSession({ progress: {}, stats: again.stats, session: buildSession('game-voice', 0, memory), missed: [], goal: 1000, now: day(1) });
+  assert.equal(isDone(game.stats), true);
+});
+
+test('for sleeping the kitten asks for a bed, a sofa or a lamp, never for a door', () => {
+  const met = Object.fromEntries(['Door', 'Window', 'Bed', 'Table', 'Lamp', 'Sofa', 'Mirror', 'Kitchen'].map((name) => [`home:${name}`, true]));
+  for (let round = 0; round < 20; round++) assert.deepEqual(catHome.careRequests('sleep', 'easy', met, 0).map(({ target }) => target.english).sort(), ['Bed', 'Lamp', 'Sofa']);
+});
+
+test('the kitten never eats grapes or onions, which are bad for cats', () => {
+  const met = Object.fromEntries(['fruits:Grape', 'fruits:Banana', 'vegetables:Onion', 'vegetables:Carrot', 'food:Milk'].map((key) => [key, true]));
+  for (let round = 0; round < 30; round++) for (const { target } of catHome.careRequests('food', 'easy', met, 900)) assert.ok(!['Grape', 'Onion'].includes(target.english), target.english);
 });

@@ -88,8 +88,8 @@
     "owner": "sureyya_erat",
     "extra": {
       "news": {
-        "uz": ["Mushukcha kuniga uch marta ovqatlanadi va ba’zan kasal bo‘ladi", "Sinovdan o‘tsang, mushukchaga sovg‘a beriladi", "Bosqichni aniqlash savollari ko‘paydi"],
-        "ru": ["Котёнок ест три раза в день и иногда болеет", "За сданный экзамен котёнок получает подарок", "Больше вопросов, чтобы точнее найти свой этап"]
+        "uz": ["Daraja endi yulduz emas, ingliz tilingni ko‘rsatadi", "Hikoya va gaplarga yangi rasmlar chizildi", "Gaplarda yangi so‘z ajratib ko‘rsatiladi"],
+        "ru": ["Уровень теперь показывает твой английский, а не звёзды", "Для историй и предложений нарисованы новые картинки", "Новое слово в предложении теперь выделено"]
       },
       "updates": {
         "assetPatternsToBeBundled": [
@@ -296,7 +296,16 @@
           "assets/images/house/*",
           "assets/images/care/*",
           "assets/images/words/greetings/welcome.png",
-          "assets/images/stories/*/*.jpg"
+          "assets/images/words/opposites/big.png",
+          "assets/images/words/opposites/small.png",
+          "assets/images/words/more/gold.png",
+          "assets/images/stories/*/*.jpg",
+          "assets/images/sentences/*/*.jpg",
+          "assets/images/games/*.jpg",
+          "assets/images/grammar/*.jpg",
+          "assets/images/words/cooking/*.jpg",
+          "assets/images/words/city/*.jpg",
+          "assets/images/words/seasons/*.jpg"
         ]
       },
       "eas": {

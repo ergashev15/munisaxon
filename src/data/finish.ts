@@ -1,5 +1,6 @@
 import { stageOfLesson } from './curriculum';
 import { FIX } from './exam';
+import { openGames } from './levels';
 import { getLesson } from './lessons';
 import type { Progress, Stats } from './merge';
 import { dateKey, nextReview } from './review';
@@ -85,6 +86,7 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
     next.practiceDay = today;
     next.reviewCount = before.reviewCount + 1;
   } else if (kind === 'game' && !fix) {
+    next.gameDay = today;
     next.games = { ...before.games, [id]: (before.games[id] ?? 0) + 1 };
   }
 
@@ -100,17 +102,20 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
     next.difficult = [...difficult];
   }
 
-  const extra = !isNew && kind !== 'review' && !fix;
+  // An exam that was not passed is no practice.
+  const extra = !isNew && kind !== 'review' && !fix && !exam;
   if (extra) { next.extraCount = played + 1; next.extraDay = today; }
   if (isNew) { next.newCount = newToday(before, now) + 1; next.newDay = today; }
   next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;
   next.bestStreak = Math.max(before.bestStreak, next.streak);
   const earned: Earned = earn({
-    from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, fixed, perfect, exam: exam === 'passed' && isNew, today: xpToday(before, now), total: before.xp,
+    from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, fixed, perfect, exam: exam === 'passed' && isNew, today: xpToday(before, now),
     goal, streak: next.streak, newDay: before.lastDay !== today,
   });
   if (extra && played >= FULL_EXTRAS) earned.tired = true;
   if (exam) earned.exam = exam;
+  const [games, after] = [openGames({ progress, stats: before }), openGames({ progress: updated, stats: next })];
+  if (after > games) earned.game = after - 1;
   next.xp = before.xp + earned.stars;
   next.todayXp = xpToday(before, now) + earned.stars;
   next.todayDay = today;

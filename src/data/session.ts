@@ -10,9 +10,10 @@ import { getPhraseLesson, phraseLessons, type Phrase } from './phrases';
 import { getMistakeCards, getReviewCards, metWords, type ReviewCard, type ReviewSchedule } from './review';
 import { sentences } from './sentences';
 import { hardness, type Style } from './styles';
+import { sentencePicture } from './sentence-pictures';
 import { wordImages } from './word-images';
 
-export type Line = { english: string; uzbek: string; speaker?: string; imageKey?: string };
+export type Line = { english: string; uzbek: string; speaker?: string; imageKey?: string; /** The word of the sentence that the lesson teaches and the picture shows. */ word?: string };
 export type Option = { id: string; label: string; detail?: string; imageKey?: string };
 export type Prompt = { text?: string; say?: string; imageKey?: string; hideText?: boolean; memory?: string[]; lines?: Line[] };
 
@@ -72,8 +73,15 @@ const picture = (card: Card, word = card.word) => {
   return wordImages[key] ? key : undefined;
 };
 
-/** The picture as a question. Greetings are said, not seen: a waving child or an open door could mean several of them, so they are asked by meaning. */
-const asked = (card: Card) => (card.lessonId === 'greetings' ? undefined : picture(card));
+/** Words that a picture cannot tell apart from others: a portrait does not say who is a brother, a calendar page not which day, and a sad child may be tired. The picture is shown with the word, but the question is asked by sound and meaning. */
+const unclearTopics = ['greetings', 'family', 'days'];
+const unclearWords = ['weather:Hot', 'weather:Cold', 'feelings:Sad', 'feelings:Sleepy', 'feelings:Scared', 'feelings:Surprised', 'feelings:Tired', 'music:Song', 'people:Kind',
+  'cooking:Recipe', 'cooking:Ingredient', 'cooking:Taste', 'city:Crowded', 'city:Pavement', 'city:Neighbour', 'city:Corner', 'city:Suburb'];
+const isClear = (card: Card, word = card.word) => !unclearTopics.includes(card.lessonId) && !unclearWords.includes(wordKey(card.lessonId, word.english));
+/** Pictures to choose from beside the right one. */
+const otherPictures = (card: Card, count: number) => others({ ...card, pool: card.pool.filter((word) => picture(card, word) && (!isClear(card) || isClear(card, word))) }, count);
+/** The picture as a question, when there are two clear ones to put beside it. */
+const asked = (card: Card) => (isClear(card) && otherPictures(card, 2).length > 1 ? picture(card) : undefined);
 
 type WordExercise = 'picture' | 'listenPicture' | 'nameIt' | 'toUzbek' | 'toEnglish' | 'listenWord' | 'spell' | 'listenSpell';
 
@@ -94,7 +102,7 @@ function wordStep(kind: WordExercise, card: Card, choices: number, stage = 0): S
       ...graded, kind: 'choice', layout: 'picture', answer: word.english,
       title: kind === 'picture' ? t('To‘g‘ri rasmni top') : t('Eshit va rasmni top'),
       prompt: { text: word.english, say: word.english, hideText: kind === 'listenPicture' },
-      options: options.map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
+      options: shuffle([word, ...otherPictures(card, choices - 1)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
     };
   }
   if (kind === 'nameIt' && asked(card)) {
@@ -195,9 +203,15 @@ function phraseSteps(id: string, stage: number): Step[] {
     prompt: { text: phrase.en, say: phrase.en, hideText: stage > 2 },
     options: shuffle([phrase.uz, ...shuffle(lesson.items.filter((item) => item !== phrase)).slice(0, 2).map((item) => item.uz)]).map((uz) => ({ id: uz, label: t(uz) })),
   });
+  // The sentence is heard and its drawing found among others that differ only in the place.
+  const seen = ({ phrase, key }: typeof keyed[number]): Step => ({
+    kind: 'choice', layout: 'picture', key, title: t('Eshit va rasmni top'), solution: `${phrase.en} ${t(phrase.uz)}`, say: phrase.en, answer: phrase.scenes![0],
+    prompt: { text: phrase.en, say: phrase.en },
+    options: shuffle(phrase.scenes!).map((imageKey, index) => ({ id: imageKey, label: t('{n}-rasm', { n: index + 1 }), imageKey })),
+  });
   return [
-    { kind: 'tip', title: t(lesson.title), pattern: t(lesson.pattern), text: t(lesson.tip), examples: lesson.items.slice(0, 2) },
-    ...shuffle(keyed).slice(0, 3).map(meaning),
+    { kind: 'tip', title: t(lesson.title), pattern: t(lesson.pattern), text: t(lesson.tip), examples: lesson.items.slice(0, lesson.items[0].scenes ? 3 : 2) },
+    ...(lesson.items.every((item) => item.scenes) ? shuffle(keyed).map(seen) : shuffle(keyed).slice(0, 3).map(meaning)),
     ...shuffle(keyed).map(({ phrase, key }) => fillPhrase(key, phrase)),
     ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, isHeard(stage, index), stage)),
   ];
@@ -210,7 +224,10 @@ const proper = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 function sentenceCards(lessonId: string, part?: string) {
   const lesson = getLesson(lessonId);
   if (!lesson) return [];
-  const all = lesson.words.map((word, index) => ({ card: toCard({ lessonId, word }), key: `say:${lessonId}:${index}`, sentence: sentences[lessonId][index] }));
+  const all = lesson.words.map((word, index) => {
+    const card = toCard({ lessonId, word });
+    return { card, key: `say:${lessonId}:${index}`, sentence: sentences[lessonId][index], imageKey: sentencePicture(lessonId, index, picture(card)) };
+  });
   return part ? all.slice((Number(part) - 1) * 4, Number(part) * 4) : all;
 }
 type SentenceCard = ReturnType<typeof sentenceCards>[number];
@@ -226,15 +243,15 @@ function hearSentence(item: SentenceCard): Step {
   const { card, key, sentence } = item;
   if (!asked(card)) return fillSentence(item, 3);
   return {
-    kind: 'choice', layout: 'picture', key, title: t('Gapni eshit va rasmni top'), say: sentence.en, answer: card.word.english,
+    kind: 'choice', layout: 'picture', key, title: t('Gap nima haqida? Eshit va rasmini top'), say: sentence.en, answer: card.word.english,
     solution: `${sentence.en} ${t(sentence.uz)}`, prompt: { text: sentence.en, say: sentence.en, hideText: true },
-    options: shuffle([card.word, ...others(card, 2)]).map((word) => ({ id: word.english, label: t(word.uzbek), imageKey: picture(card, word) })),
+    options: shuffle([card.word, ...otherPictures(card, 2)]).map((word) => ({ id: word.english, label: t(word.uzbek), imageKey: picture(card, word) })),
   };
 }
 
 function sentenceSteps(cards: SentenceCard[], title: string, style: Style, stage: number): Step[] {
   const read = (list: SentenceCard[]): Step => ({
-    kind: 'read', title, lines: list.map(({ card, sentence }) => ({ english: sentence.en, uzbek: sentence.uz, imageKey: picture(card) })),
+    kind: 'read', title, lines: list.map(({ imageKey, sentence }) => ({ english: sentence.en, uzbek: sentence.uz, imageKey, word: sentence.gap })),
   });
   const build = (list: SentenceCard[]) => shuffle(list).map(({ card, key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: others(card, 2).map((word) => word.english.toLowerCase()) }, isHeard(stage, index), stage));
   if (style === 'easy') return [read(cards), ...shuffle(cards).map(hearSentence), ...shuffle(cards).map((item) => fillSentence(item, 3)), ...build(cards).slice(0, 3 + stage)];
@@ -276,7 +293,7 @@ function fixSteps(missed: string[], stage: number): Step[] {
     const said = key.match(/^say:(.+):(\d+)$/);
     if (said) {
       const item = sentenceCards(said[1])[Number(said[2])];
-      return item ? [{ kind: 'read', title: t(getLesson(said[1])!.title), lines: [{ english: item.sentence.en, uzbek: item.sentence.uz, imageKey: picture(item.card) }] }, fillSentence(item, 3), buildPhrase(key, { ...item.sentence, wrong: [] }, false)] : [];
+      return item ? [{ kind: 'read', title: t(getLesson(said[1])!.title), lines: [{ english: item.sentence.en, uzbek: item.sentence.uz, imageKey: item.imageKey, word: item.sentence.gap }] }, fillSentence(item, 3), buildPhrase(key, { ...item.sentence, wrong: [] }, false)] : [];
     }
     const [id, item] = key.split(':');
     const lesson = getPhraseLesson(id);
@@ -356,13 +373,13 @@ const uniqueKeys = (steps: Step[]) => [...new Set(steps.flatMap((step) => ('key'
 
 /** One more game opens with every level. */
 export const gameList: { id: string; title: string; detail: string; coverKey: string }[] = [
-  { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt va o‘z ovozingni eshit', coverKey: 'music:Microphone' },
-  { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'shapes:Heart' },
-  { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'school:Pencil' },
-  { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'music:Headphones' },
-  { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'things:Ball' },
-  { id: 'chat', title: 'Mushukcha bilan suhbat', detail: 'Savolga mos javob ber', coverKey: 'animals:Cat' },
-  { id: 'sentence', title: 'Gap tuzish', detail: 'So‘zlarni tartib bilan joylashtir', coverKey: 'actions:Write' },
+  { id: 'voice', title: 'Ovozimni eshitaman', detail: 'So‘zni ayt va o‘z ovozingni eshit', coverKey: 'game:voice' },
+  { id: 'pairs', title: 'Juftini top', detail: 'So‘zni tarjimasi bilan bog‘la', coverKey: 'game:pairs' },
+  { id: 'letters', title: 'Harflar o‘yini', detail: 'Harfni eshit va top', coverKey: 'game:letters' },
+  { id: 'listen', title: 'Mushukchaga yordam ber', detail: 'Tingla va kerakli rasmni tanla', coverKey: 'game:listen' },
+  { id: 'memory', title: 'Nima yo‘qoldi?', detail: 'Yashirilgan rasmni eslab top', coverKey: 'game:memory' },
+  { id: 'chat', title: 'Mushukcha bilan suhbat', detail: 'Savolga mos javob ber', coverKey: 'game:chat' },
+  { id: 'sentence', title: 'Gap tuzish', detail: 'So‘zlarni tartib bilan joylashtir', coverKey: 'game:sentence' },
 ];
 
 /** The lessons of a stage and of those before it: games use nothing harder. */
@@ -420,7 +437,7 @@ function gameSteps(id: string, stage: number, memory: Memory): Step[] {
         return {
           kind: 'choice', layout: 'picture', key: card.key, title: t('Tingla va rasmni tanla'), say: word.english, answer: word.english,
           solution: `${word.english}: ${t(round.uz)}`, prompt: { text: round.say, say: round.say, hideText: style === 'easy' },
-          options: shuffle([word, ...others(card, style === 'easy' ? 2 : 3)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
+          options: shuffle([word, ...otherPictures(card, style === 'easy' ? 2 : 3)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
         };
       });
     }

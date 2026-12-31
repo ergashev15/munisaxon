@@ -1,8 +1,9 @@
-/** Stars are counted for good; spending them on the kitten never lowers the level. */
+/** Stars pay for the kitten's things and food. They say nothing about how good the English is: that is the level (levels.ts). */
 export type StarPart = { from: 'lesson' | 'review' | 'game' | 'fixed' | 'perfect' | 'exam' | 'goal' | 'streak'; stars: number };
-/** What one finished session brought. `level` is set only when a new level was reached. */
+/** What one finished session brought. */
 export type Earned = {
-  stars: number; parts: StarPart[]; level?: number;
+  stars: number; parts: StarPart[];
+  /** The game that has opened with this lesson, by its place in the list. */ game?: number;
   /** The games and repeats of today have already brought their stars. */ tired?: boolean;
   /** The result of a stage exam. */ exam?: 'passed' | 'failed';
   /** The day streak grew with this session. */ streakGrew?: true;
@@ -27,19 +28,11 @@ export function lessonStars(right: number, words: number, best: number | undefin
 /** The first review of a day brings 10 stars; the next ones count the words that were remembered. */
 export const reviewStars = (right: number, first: boolean) => (first ? 10 : Math.min(10, 2 + right));
 
-/** 50 stars for the second level and 20 more for each one after it (50, 120, 210, 320...), but never more than 200 for one level. */
-export const levelStart = (level: number) => (level <= 9 ? 10 * (level - 1) * (level + 3) : 960 + 200 * (level - 9));
-export function learnerLevel(stars: number) {
-  let level = 1;
-  while (stars >= levelStart(level + 1)) level += 1;
-  return { level, have: stars - levelStart(level), need: levelStart(level + 1) - levelStart(level) };
-}
-
-export function earn({ from, stars, fixed = 0, perfect, exam = false, today, goal, total, streak, newDay }: {
+export function earn({ from, stars, fixed = 0, perfect, exam = false, today, goal, streak, newDay }: {
   from: 'lesson' | 'review' | 'game'; stars: number; /** Stars for mistakes that were put right. */ fixed?: number;
   /** All answers were right in this lesson for the first time. */ perfect: boolean;
   /** An exam was passed for the first time. */ exam?: boolean;
-  /** Stars of this day and of all days before the session. */ today: number; total: number; goal: number;
+  /** Stars of this day before the session. */ today: number; goal: number;
   /** Days in a row with this one; `newDay` is the first session of the day. */ streak: number; newDay: boolean;
 }): Earned {
   const parts: StarPart[] = [{ from, stars }];
@@ -50,6 +43,5 @@ export function earn({ from, stars, fixed = 0, perfect, exam = false, today, goa
   if (today < goal && today + sum() >= goal) parts.push({ from: 'goal', stars: 5 });
   if (newDay && streak === 3) parts.push({ from: 'streak', stars: 10 });
   if (newDay && streak % 7 === 0) parts.push({ from: 'streak', stars: 20 });
-  const { level } = learnerLevel(total + sum());
-  return { stars: sum(), parts, ...(level > learnerLevel(total).level ? { level } : null), ...(newDay && streak > 1 ? { streakGrew: true as const } : null) };
+  return { stars: sum(), parts, ...(newDay && streak > 1 ? { streakGrew: true as const } : null) };
 }

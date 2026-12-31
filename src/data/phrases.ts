@@ -4,6 +4,8 @@ export type Phrase = {
   /** The word that is removed in fill-in exercises. It must appear in `en` as a whole word. */
   gap: string;
   wrong: string[];
+  /** Three drawings that differ only in what the sentence says; the first one is right. */
+  scenes?: string[];
 };
 export type PhraseLesson = { id: string; title: string; description: string; pattern: string; tip: string; items: Phrase[] };
 
@@ -55,10 +57,10 @@ export const phraseLessons: PhraseLesson[] = [
     id: 'g-where', title: 'Qayerda?', description: 'in, on, under', pattern: 'in · on · under',
     tip: 'in ichida, on ustida, under tagida degani.',
     items: [
-      { en: 'The cat is on the bed.', uz: 'Mushuk karavot ustida.', gap: 'on', wrong: ['red', 'two'] },
-      { en: 'The ball is under the table.', uz: 'To‘p stol tagida.', gap: 'under', wrong: ['happy', 'green'] },
-      { en: 'The book is in the bag.', uz: 'Kitob sumkaning ichida.', gap: 'in', wrong: ['four', 'big'] },
-      { en: 'The key is on the chair.', uz: 'Kalit stul ustida.', gap: 'key', wrong: ['sunny', 'hello'] },
+      { en: 'The cat is on the bed.', uz: 'Mushuk karavot ustida.', gap: 'on', wrong: ['in', 'under'], scenes: ['where:cat_on_bed', 'where:cat_under_bed', 'where:cat_beside_bed'] },
+      { en: 'The ball is under the table.', uz: 'To‘p stol tagida.', gap: 'under', wrong: ['on', 'in'], scenes: ['where:ball_under_table', 'where:ball_on_table', 'where:ball_beside_table'] },
+      { en: 'The book is in the bag.', uz: 'Kitob sumkaning ichida.', gap: 'in', wrong: ['on', 'under'], scenes: ['where:book_in_bag', 'where:book_on_bag', 'where:book_under_bag'] },
+      { en: 'The key is on the chair.', uz: 'Kalit stul ustida.', gap: 'on', wrong: ['under', 'in'], scenes: ['where:key_on_chair', 'where:key_under_chair', 'where:key_beside_chair'] },
     ],
   },
   {

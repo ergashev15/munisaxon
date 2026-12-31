@@ -8,7 +8,7 @@ import { Screen, usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
 import { Tile, TileGroup } from '@/components/tile';
 import { gameList } from '@/data/session';
-import { learnerLevel } from '@/data/stars';
+import { gameOpens, lessonsDone } from '@/data/levels';
 import { todayTasks } from '@/data/tasks';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -22,8 +22,8 @@ export default function PracticeScreen() {
   const tasks = todayTasks(start, { progress, stats });
   const left = tasks.filter((task) => !task.done).length;
   const mistakes = stats.difficult.length;
-  /** A new game opens with every level. */
-  const { level } = learnerLevel(stats.xp);
+  /** The games open one after another, as lessons are finished. */
+  const lessons = lessonsDone({ progress, stats });
   const wide = available >= 760;
   return (
     <Screen title={t('Mashq')}>
@@ -38,7 +38,7 @@ export default function PracticeScreen() {
           </View>
           <View style={{ gap: 10 }}>
             {tasks.map(({ kind, id, count, done }) => {
-              const title = kind === 'lesson' ? t('Yangi dars') : kind === 'fix' ? t('Sinovdagi xatolarni takrorlash') : kind === 'review' ? (done ? t('So‘zlarni takrorlash') : t('{n} ta so‘zni takrorlash', { n: count! })) : t('O‘yin: {title}', { title: t(gameList.find((game) => `game-${game.id}` === id)!.title) });
+              const title = kind === 'lesson' ? t('Yangi dars') : kind === 'exam' ? t('Bosqich sinovi') : kind === 'fix' ? t('Sinovdagi xatolarni takrorlash') : kind === 'review' ? (done ? t('So‘zlarni takrorlash') : t('{n} ta so‘zni takrorlash', { n: count! })) : t('O‘yin: {title}', { title: t(gameList.find((game) => `game-${game.id}` === id)!.title) });
               return (
                 <Push key={kind} disabled={done || !id} onPress={() => open(id!)} accessibilityLabel={title} accessibilityState={{ checked: done, disabled: done }} face={done ? theme.successSoft : theme.card} border={done ? theme.success : theme.line} radius={16}
                   style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
@@ -61,7 +61,7 @@ export default function PracticeScreen() {
       </Push>}
       <TileGroup title={t('O‘yinlar')}>
         {gameList.map((game, index) => (
-          <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={level > index ? t(game.detail) : t('{n}-darajada ochiladi', { n: index + 1 })} locked={level <= index} onPress={() => open(`game-${game.id}`)} />
+          <Tile key={game.id} imageKey={game.coverKey} title={t(game.title)} detail={lessons >= gameOpens[index] ? t(game.detail) : t('Yana {n} ta darsdan keyin ochiladi', { n: gameOpens[index] - lessons })} locked={lessons < gameOpens[index]} onPress={() => open(`game-${game.id}`)} />
         ))}
       </TileGroup>
     </Screen>

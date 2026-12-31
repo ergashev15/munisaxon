@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import { Kitten } from '@/components/kitten';
 import { Lines, ListenKey, PromptView, Reveal, StepBody, StepTitle, type Status } from '@/components/player/parts';
 import { LetterPicture } from '@/components/letter-picture';
-import { Button, Push } from '@/components/push';
+import { AnswerBadge, Button, Push } from '@/components/push';
 import { speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
@@ -61,9 +61,9 @@ export function WordStep({ step, say }: { step: Extract<Step, { kind: 'word' }>;
       <StepBody>
       <StepTitle>{say ? t('So‘zni ayt') : t('Yangi so‘z')}</StepTitle>
       <View style={{ backgroundColor: theme.card, borderRadius: 30, borderWidth: 2, borderColor: theme.line, overflow: 'hidden', alignItems: 'center', paddingTop: 24, paddingBottom: 22, gap: 14 }}>
-        {word.definition
-          ? <Text style={{ fontSize: 19, lineHeight: 28, fontWeight: '700', color: theme.muted, textAlign: 'center', paddingHorizontal: 24, paddingVertical: 26 }}>{word.definition}</Text>
-          : <WordPicture imageKey={imageKey} size={size} label={t(word.uzbek)} />}
+        {!!imageKey && <WordPicture imageKey={imageKey} size={size} label={t(word.uzbek)} />}
+        {!!word.definition
+          && <Text style={{ fontSize: 19, lineHeight: 28, fontWeight: '700', color: theme.muted, textAlign: 'center', paddingHorizontal: 24, paddingVertical: imageKey ? 0 : 26 }}>{word.definition}</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18 }}>
           <ListenKey text={word.english} size={56} />
           <View style={{ flexShrink: 1 }}>
@@ -111,6 +111,7 @@ export function TipStep({ step }: { step: Extract<Step, { kind: 'tip' }> }) {
       <Text style={{ fontSize: 18, lineHeight: 27, fontWeight: '700' }}>{step.text}</Text>
       {step.examples.map((item) => (
         <View key={item.en} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+          {item.scenes && <View style={{ backgroundColor: theme.card, borderRadius: 16, borderWidth: 2, borderColor: theme.line, padding: 4 }}><WordPicture imageKey={item.scenes[0]} size={88} /></View>}
           <ListenKey text={item.en} size={46} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{item.en}</Text>
@@ -185,12 +186,12 @@ export function ChoiceStep({ step, status, onAnswer, instant, paused }: StepProp
           return (
             <Animated.View key={option.id} style={[{ width: picture ? cell : '100%' }, wrong ? reaction : undefined]}>
               <Push disabled={locked} onPress={() => pick(option.id)} accessibilityLabel={option.label} accessibilityState={{ selected: active, disabled: locked }}
-                face={colors[0]} border={colors[1]}
+                face={picture ? theme.card : colors[0]} border={colors[1]}
                 style={picture
                   ? { alignItems: 'center', justifyContent: 'center', paddingVertical: 12, overflow: 'hidden' }
                   : { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingVertical: 10 }}>
                 {step.layout === 'letter' ? <Text style={{ fontSize: 46, lineHeight: 60, fontWeight: '900', color: theme.brand }}>{option.label}</Text>
-                  : picture ? <View style={{ backgroundColor: theme.card, borderRadius: 16, overflow: 'hidden', padding: 2 }}><WordPicture imageKey={option.imageKey!} size={imageSize} still /></View> : <>
+                  : picture ? <><WordPicture imageKey={option.imageKey!} size={imageSize} still />{(right || wrong) && <AnswerBadge right={right} />}</> : <>
                   <View style={{ width: 30, height: 30, borderRadius: 10, borderWidth: 2, borderColor: colors[1], alignItems: 'center', justifyContent: 'center' }}>
                     {right ? <Icon name="check" size={17} color={theme.success} /> : wrong ? <Icon name="close" size={17} color={theme.error} />
                       : <Text style={{ fontSize: 14, lineHeight: 18, fontWeight: '900', color: theme.muted }}>{index + 1}</Text>}

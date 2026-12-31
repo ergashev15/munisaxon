@@ -50,8 +50,8 @@ export default function CatScreen() {
       <View style={{ position: 'absolute', bottom: -8, alignSelf: 'center', width: 18, height: 18, borderRadius: 3, backgroundColor: theme.card, borderRightWidth: 2, borderBottomWidth: 2, borderColor: theme.line, transform: [{ rotate: '45deg' }] }} />
       </View>
       <KittenHouse width={width} />
-      <View accessible accessibilityLabel={t('Mushukcha: {n}-daraja', { n: level })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Both english={`Kitten: level ${level}`} own={t('Mushukcha: {n}-daraja', { n: level })} />
+      <View accessible accessibilityLabel={t('Mushukcha: {n} yosh', { n: level })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Both english={`Kitten: age ${level}`} own={t('Mushukcha: {n} yosh', { n: level })} />
         <View style={{ flex: 1, height: 12, borderRadius: 6, backgroundColor: theme.line, overflow: 'hidden' }}>
           <View style={{ height: 12, borderRadius: 6, backgroundColor: theme.action, width: `${level === TOP_LEVEL ? 100 : home.careCount % CARES_A_LEVEL / CARES_A_LEVEL * 100}%` }} />
         </View>

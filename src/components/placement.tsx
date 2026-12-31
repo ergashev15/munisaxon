@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Bar } from '@/components/daily-goal';
 import { Icon } from '@/components/icon';
@@ -9,6 +9,7 @@ import { usePageLayout } from '@/components/screen';
 import { Text } from '@/components/text';
 import { firstNode, isNodeDone, reachedStage, stages, units } from '@/data/curriculum';
 import { readLevel } from '@/data/level';
+import { levelOf, levels } from '@/data/levels';
 import { levelQuestions } from '@/data/session';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
@@ -55,13 +56,16 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
           <Text accessibilityRole="header" style={{ fontSize: 26, lineHeight: 34, fontWeight: '900' }}>{questions ? t('Senga mos bosqichni topdik') : t('Bosqichni tanla')}</Text>
           <View style={{ gap: 9 }}>
             {stages.map((item, index) => {
+              const group = levelOf(index);
               const on = selected === index;
               const locked = index > highest;
               const nodes = item.units.flatMap((unit) => unit.nodes);
               const finished = nodes.filter((node) => isNodeDone(node, { progress, stats })).length;
               const all = finished === nodes.length;
               return (
-                <Push key={item.title} onPress={() => setPicked(index)} disabled={locked} accessibilityState={{ selected: on, disabled: locked }}
+                <Fragment key={item.title}>
+                {levels[group].stages[0] === index && <Text style={{ fontSize: 16, lineHeight: 22, fontWeight: '900', color: theme.brand, marginTop: index ? 8 : 0 }}>{t('{n}-daraja', { n: group + 1 })}: {t(levels[group].title)} ({levels[group].cefr})</Text>}
+                <Push onPress={() => setPicked(index)} disabled={locked} accessibilityState={{ selected: on, disabled: locked }}
                   accessibilityLabel={locked ? `${index + 1}. ${t(item.title)}, ${t('hali yopiq')}` : undefined} face={on ? theme.actionSoft : theme.card} border={on ? theme.actionEdge : theme.line}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 11 }}>
                   <View style={{ flex: 1 }}>
@@ -76,6 +80,7 @@ export function Placement({ checking = false, onDone, onBack }: { checking?: boo
                   {index === suggested && <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: '900', color: theme.brand }}>{t('Tavsiya')}</Text>}
                   {locked && <Icon name="lock" size={20} color={theme.muted} />}
                 </Push>
+                </Fragment>
               );
             })}
           </View>

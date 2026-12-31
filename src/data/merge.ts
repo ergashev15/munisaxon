@@ -24,6 +24,8 @@ export type Stats = {
   newCount: number;
   /** Games and repeated lessons finished on `extraDay`; a copy saved by an older version has none. */
   extraDay: string | null;
+  /** The last day with a finished game; a copy saved by an older version has none. */
+  gameDay: string | null;
   extraCount: number;
   /** The last exam, while it is not passed. */
   exam: Failed | null;
@@ -32,7 +34,7 @@ export type Stats = {
 export const initialStats: Stats = {
   xp: 0, streak: 0, bestStreak: 0, lastDay: null, matched: {}, games: {}, difficult: [],
   todayDay: null, todayXp: 0, practiceDay: null, reviewCount: 0,
-  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, exam: null, home: emptyHome,
+  reviewSchedule: {}, dialogues: {}, stories: {}, perfect: false, newDay: null, newCount: 0, extraDay: null, extraCount: 0, gameDay: null, exam: null, home: emptyHome,
 };
 
 /** `path` is the lesson this learner starts from. Older versions had one start for each age; theirs are kept as they are. */
@@ -140,7 +142,7 @@ export function mergeSnapshots(remote: Snapshot, local: Snapshot, base: Snapshot
       streak, bestStreak: Math.max(streak, l.bestStreak, r.bestStreak), lastDay: later(l.lastDay, r.lastDay),
       matched: { ...r.matched, ...l.matched }, games, difficult: [...difficult], todayDay, todayXp,
       practiceDay: later(l.practiceDay, r.practiceDay), reviewCount: r.reviewCount + added(l.reviewCount, b.reviewCount),
-      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount, extraDay, extraCount,
+      reviewSchedule, dialogues: { ...r.dialogues, ...l.dialogues }, stories: { ...r.stories, ...l.stories }, perfect: r.perfect || l.perfect, newDay, newCount, extraDay, extraCount, gameDay: later(l.gameDay ?? null, r.gameDay ?? null),
       exam: mergeExam(r.exam ?? null, l.exam ?? null, b.exam ?? null, progress),
       home: mergeHome(r.home, l.home, b.home),
     },

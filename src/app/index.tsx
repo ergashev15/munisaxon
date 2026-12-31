@@ -13,6 +13,7 @@ import { Text } from '@/components/text';
 import { WordPicture } from '@/components/word-picture';
 import { letterGroup, letterRange } from '@/data/alphabet';
 import { describeNode, isNodeDone, isOpen, nextNode, type Node, type Unit, stages, units } from '@/data/curriculum';
+import { levelOf } from '@/data/levels';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { easeOut, theme, tones, ui } from '@/theme';
@@ -71,7 +72,7 @@ function UnitBanner({ unit, done, minHeight, onHeight }: { unit: typeof units[nu
     <View onLayout={({ nativeEvent }) => onHeight(nativeEvent.layout.height)} style={{ minHeight, backgroundColor: theme.ground, paddingTop: 10, paddingBottom: 6 }}>
       <View style={{ minHeight: bannerHeight, borderRadius: 18, backgroundColor: tone.face, flexDirection: 'row' }}>
         <View style={{ flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, gap: 2, justifyContent: 'center' }}>
-          <Text style={{ color: theme.card, ...ui.type.label, fontWeight: '700' }}>{t('{n}-bosqich', { n: unit.stage + 1 })}: {t(stages[unit.stage].title)}</Text>
+          <Text style={{ color: theme.card, ...ui.type.label, fontWeight: '700' }}>{t('{n}-daraja', { n: levelOf(unit.stage) + 1 })}, {t('{n}-bosqich', { n: unit.stage + 1 })}: {t(stages[unit.stage].title)}</Text>
           <Text accessibilityRole="header" style={{ color: theme.card, ...ui.type.section, fontWeight: '800' }}>{unit.place + 1}. {t(unit.title)}</Text>
           <Text style={{ color: theme.card, ...ui.type.label, fontWeight: '700' }}>{t(unit.detail)}</Text>
         </View>

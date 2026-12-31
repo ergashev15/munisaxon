@@ -60,8 +60,8 @@ function delayFor(key: string) {
   return -(sum * 137) % 2600;
 }
 
-/** A drawing made for one sentence of a story: a whole scene, so it is shown large and does not move. */
-export const isScene = (key: string) => /:(\d+|cover)$/.test(key);
+/** A drawing made for one sentence: a whole scene, so it does not move. */
+export const isScene = (key: string) => /^where:|:(\d+|cover)$/.test(key);
 
 /** A word illustration. `still` keeps it from moving, for long lists and small covers. `tinted` lets a coloured card show through the white paper of the drawing. */
 export function WordPicture({ imageKey, size, label, still = false, tinted = false, opacity = 1 }: { imageKey: string; size: number; label?: string; still?: boolean; tinted?: boolean; opacity?: number }) {
