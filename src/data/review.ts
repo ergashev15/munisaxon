@@ -1,4 +1,5 @@
 import { lessons, wordKey, type Word } from './lessons';
+import { pass } from './pass';
 
 export type ReviewCard = { lessonId: string; word: Word };
 export type ReviewSchedule = Record<string, { due: string; level: number }>;
@@ -23,7 +24,7 @@ function studiedCards(progress: Record<string, number>, schedule: ReviewSchedule
 
 /** The words this learner knows from lessons, by their key. */
 export const metWords = (progress: Record<string, number>, schedule: ReviewSchedule): Record<string, true> =>
-  Object.fromEntries(studiedCards(progress, schedule).map(({ lessonId, word }) => [wordKey(lessonId, word.english), true]));
+  Object.fromEntries((pass.all ? lessons.flatMap((lesson) => lesson.words.map((word) => ({ lessonId: lesson.id, word }))) : studiedCards(progress, schedule)).map(({ lessonId, word }) => [wordKey(lessonId, word.english), true]));
 
 export function hasStudiedWords(progress: Record<string, number>, schedule: ReviewSchedule) {
   return studiedCards(progress, schedule).length > 0;

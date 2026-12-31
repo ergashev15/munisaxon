@@ -12,7 +12,7 @@ import { useProgress } from '@/state/progress';
 import { canRemind } from '@/state/reminders';
 import { theme, ui } from '@/theme';
 
-type RowIcon = 'letters' | 'speaker' | 'chat' | 'parent' | 'eye' | 'bell';
+type RowIcon = 'letters' | 'speaker' | 'chat' | 'parent' | 'eye' | 'bell' | 'star';
 
 function Group({ title, bare, children }: { title?: string; bare?: boolean; children: ReactNode }) {
   return (
@@ -50,7 +50,7 @@ function LinkRow({ icon, title, detail, value, onPress }: { icon: RowIcon; title
 
 /** Everything in the settings; shown in a sheet, and as a page for the address /settings. */
 export function Settings() {
-  const { stage, sounds, setSounds, language, canSignIn, reminders, setReminders } = useProgress();
+  const { stage, sounds, setSounds, language, canSignIn, account, reminders, setReminders } = useProgress();
   return (
     <>
       {canSignIn && <Group title={t('Hisob')} bare><AccountPanel /></Group>}
@@ -70,6 +70,7 @@ export function Settings() {
         <LinkRow icon="chat" title={t('Til')} value={languages.find(({ id }) => id === language)?.name} onPress={() => openSheet('language')} />
       </Group>
       <Group>
+        {account?.admin && <><LinkRow icon="star" title={t('Boshqaruv')} onPress={() => { closeSheets(); router.push('/admin'); }} />{divider}</>}
         <LinkRow icon="parent" title={t('Ota-ona uchun')} onPress={() => router.push('/parent')} />
         {divider}
         <LinkRow icon="eye" title={t('Maxfiylik siyosati')} onPress={() => router.push('/privacy')} />

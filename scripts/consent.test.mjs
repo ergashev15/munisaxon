@@ -62,7 +62,7 @@ test('changed, foreign and old links do not work', async () => {
 });
 
 test('the first letter tells the parent everything in both languages', () => {
-  for (const [lang, needs] of [['uz', ['taxallusi', 'yoshi', 'natijalari', '7 kun', 'privacy.html#uz', 'Google']], ['ru', ['псевдоним', 'возраст', 'результаты', '7 дней', 'privacy.html#ru', 'Google']]]) {
+  for (const [lang, needs] of [['uz', ['taxallusi', 'natijalari', 'ilova egasi', '7 kun', 'privacy.html#uz', 'Google']], ['ru', ['псевдоним', 'результаты', 'владелец приложения', '7 дней', 'privacy.html#ru', 'Google']]]) {
     const { text, html } = askLetter(lang, 'x.y');
     for (const need of needs) { assert.ok(text.includes(need), need); assert.ok(html.includes(need), need); }
   }

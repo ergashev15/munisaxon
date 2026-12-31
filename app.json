@@ -88,8 +88,8 @@
     "owner": "sureyya_erat",
     "extra": {
       "news": {
-        "uz": ["Daraja endi yulduz emas, ingliz tilingni ko‘rsatadi", "Hikoya va gaplarga yangi rasmlar chizildi", "Gaplarda yangi so‘z ajratib ko‘rsatiladi"],
-        "ru": ["Уровень теперь показывает твой английский, а не звёзды", "Для историй и предложений нарисованы новые картинки", "Новое слово в предложении теперь выделено"]
+        "uz": ["Maxfiylik siyosati yangilandi"],
+        "ru": ["Обновлена политика конфиденциальности"]
       },
       "updates": {
         "assetPatternsToBeBundled": [

@@ -8,6 +8,7 @@ import { readSnapshot } from '@/data/move';
 import { foodPrice, goods, isCaredFor, isWall, starsLeft, withCare, withFood, type CareId } from '@/data/cat-home';
 import { finishSession } from '@/data/finish';
 import { emptySnapshot, initialStats, mergeSnapshots, type Progress, type Snapshot, type Start, type Stats } from '@/data/merge';
+import { pass } from '@/data/pass';
 import type { Session } from '@/data/session';
 import type { Earned } from '@/data/stars';
 import { applyLanguage, type Language } from '@/i18n';
@@ -18,7 +19,7 @@ import { cloud, deleteCloudAccount, finishWebSignIn, loadProviders, loadSnapshot
 
 export { currentStreak, newToday, xpToday } from '@/data/finish';
 export type { Stats } from '@/data/merge';
-export type Account = { name: string | null; email: string | null };
+export type Account = { name: string | null; email: string | null; /** The owner of the app: everything is open, and there is a page with all accounts. */ admin: boolean };
 /** What has just happened to the account; shown over the whole screen until the learner goes on. */
 export type AccountNews = { kind: 'in' | 'out' | 'deleted'; email: string | null };
 /** `loading` until the saved session has been checked and its results have arrived. */
@@ -127,6 +128,9 @@ function alone(task: () => Promise<void>): Promise<void> {
   const locks = process.env.EXPO_OS === 'web' ? globalThis.navigator?.locks : undefined;
   return locks ? locks.request('jajji-english-sync', task) : task();
 }
+
+/** The server writes the role into the account; nobody can give it to themselves. */
+const isOwner = (user: User | null) => user?.app_metadata.role === 'admin';
 
 export function ProgressProvider({ children }: PropsWithChildren) {
   const [progress, setProgress] = useState<Progress>({});
@@ -334,6 +338,12 @@ export function ProgressProvider({ children }: PropsWithChildren) {
       const changed = next?.id !== userRef.current?.id;
       userRef.current = next;
       setUser(next);
+      if (pass.all !== isOwner(next)) {
+        pass.all = isOwner(next);
+        // Screens remember what they worked out from these two, so both have to be new for the locks to change.
+        setProgress((old) => ({ ...old }));
+        setStats((old) => ({ ...old }));
+      }
       if (!next) { setSyncState('idle'); return; }
       // Supabase waits for this callback, so its own requests have to start after it.
       if (!changed) return;
@@ -504,7 +514,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
     consent, askParent: async () => await checkConsent(true) ?? 'confirmed',
     offerAccount: !offered && !user && providers.length > 0, accountOffered,
     news, closeNews: () => { setNews(null); showStart(); },
-    account: user && { name: accountName(user.user_metadata), email: user.email ?? null },
+    account: user && { name: accountName(user.user_metadata), email: user.email ?? null, admin: isOwner(user) },
     // Results that are still arriving come first; without internet nobody is held up here for long, because the page can be skipped.
     naming: !!user && !news && consent === 'given' && (renaming || (syncState !== 'loading' && named !== user.id && !isDisplayName(user.user_metadata.display_name))),
     editName: () => setRenaming(true), skipName, saveName,

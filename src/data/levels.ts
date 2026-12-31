@@ -1,4 +1,5 @@
 import { isNodeDone, pathNodes, stages, type Done } from './curriculum';
+import { pass } from './pass';
 
 /**
  * How good the learner's English is. A level holds several stages of the path and ends with the exam of its last one;
@@ -20,4 +21,4 @@ export function levelProgress(level: number, done: Done) {
 /** After this many lessons each game opens, in the order of the list of games. */
 export const gameOpens = [0, 1, 3, 6, 9, 13, 18];
 export const lessonsDone = (done: Done) => pathNodes.filter((node) => isNodeDone(node, done)).length;
-export const openGames = (done: Done) => { const count = lessonsDone(done); return gameOpens.filter((after) => after <= count).length; };
+export const openGames = (done: Done) => { if (pass.all) return gameOpens.length; const count = lessonsDone(done); return gameOpens.filter((after) => after <= count).length; };

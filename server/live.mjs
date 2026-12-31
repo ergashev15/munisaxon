@@ -23,6 +23,10 @@ export function live() {
       confirm: async (id) => must(await admin.rpc('confirm_consent', { p_user: id })),
       unconfirm: async (id) => must(await admin.from('consents').update({ confirmed_at: null }).eq('user_id', id)),
       remove: async (id) => must(await admin.auth.admin.deleteUser(id)),
+      accounts: async (page, perPage) => { const { users, total } = must(await admin.auth.admin.listUsers({ page, perPage })); return { users, total }; },
+      activeSince: async (time) => { const { count, error } = await admin.from('progress').select('user_id', { count: 'exact', head: true }).gte('updated_at', time); if (error) throw error; return count ?? 0; },
+      results: async (ids) => must(await admin.from('progress').select('user_id, updated_at, progress:data->progress, start:data->start, stories:data->stats->stories, dialogues:data->stats->dialogues, games:data->stats->games, difficult:data->stats->difficult, xp:data->stats->xp, streak:data->stats->streak, lastDay:data->stats->>lastDay').in('user_id', ids)),
+      permissions: async (ids) => must(await admin.from('consents').select('user_id, confirmed_at').in('user_id', ids)),
       dropUnconfirmed: async () => must(await admin.rpc('drop_unconfirmed')),
     },
   };

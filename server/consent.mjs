@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const SITE = 'https://jajji-english.vercel.app';
 /** Changes whenever the text of the first letter changes; stored with each permission. */
-export const NOTICE = '2026-12-30';
+export const NOTICE = '2026-12-31';
 const LINK_DAYS = 7;
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -31,14 +31,14 @@ const words = {
     ask: ['Assalomu alaykum!',
       'Farzandingiz Jajji English ilovasida ingliz tilini o‘rganyapti. Ilovada shu e-pochta bilan hisob ochildi. Manzil va ism kirish paytida Google yoki Apple’dan olindi.',
       'Natijalarni hisobda saqlash uchun ota-onaning ruxsati kerak. Ruxsat bermaguningizcha farzandingizning ma’lumoti serverga yuborilmaydi. Darslar ruxsatsiz ham ochiq.'],
-    list: 'Ruxsat bersangiz, saqlanadi:', items: ['farzandingizning ismi yoki taxallusi', 'yoshi', 'dars natijalari'],
-    after: ['Bu faqat natijalarni saqlash va boshqa qurilmada davom ettirish uchun kerak. Ma’lumot sotilmaydi, reklama uchun ishlatilmaydi va boshqalarga berilmaydi. U hisob o‘chirilguncha saqlanadi.',
+    list: 'Ruxsat bersangiz, saqlanadi:', items: ['farzandingizning ismi yoki taxallusi', 'dars natijalari'],
+    after: ['Bu natijalarni saqlash va boshqa qurilmada davom ettirish uchun kerak. Darslarni yaxshilash uchun ularni ilova egasi ham ko‘radi. Ma’lumot sotilmaydi, reklama uchun ishlatilmaydi va boshqalarga berilmaydi. U hisob o‘chirilguncha saqlanadi.',
       '7 kun ichida ruxsat bermasangiz, hisob, ism va e-pochta manzili o‘chiriladi.'],
     allow: 'Ruxsat berish', privacy: 'Maxfiylik siyosati',
     doneSubject: 'Jajji English: ruxsat berildi',
-    done: ['Siz Jajji English’ga farzandingizning ismi, yoshi va dars natijalarini hisobda saqlashga ruxsat berdingiz.', 'Bu siz bo‘lmasangiz yoki fikringiz o‘zgarsa, ruxsatni istalgan vaqtda qaytarib oling. Hisob va undagi ma’lumotlar darhol o‘chadi.'],
+    done: ['Siz Jajji English’ga farzandingizning ismi va dars natijalarini hisobda saqlashga ruxsat berdingiz.', 'Bu siz bo‘lmasangiz yoki fikringiz o‘zgarsa, ruxsatni istalgan vaqtda qaytarib oling. Hisob va undagi ma’lumotlar darhol o‘chadi.'],
     withdraw: 'Ruxsatni qaytarib olish',
-    pageAllow: ['Farzandingizga ruxsat berasizmi?', 'Ismi yoki taxallusi, yoshi va dars natijalari hisobda saqlanadi.', 'Men ota-onaman, ruxsat beraman'],
+    pageAllow: ['Farzandingizga ruxsat berasizmi?', 'Ismi yoki taxallusi va dars natijalari hisobda saqlanadi.', 'Men ota-onaman, ruxsat beraman'],
     pageAllowed: ['Rahmat! Ruxsat berildi', 'Endi ilovaga qaytishingiz mumkin.'],
     pageWithdraw: ['Ruxsatni qaytarib olasizmi?', 'Hisob va undagi natijalar butunlay o‘chadi.', 'Ha, hisobni o‘chirish'],
     pageWithdrawn: ['Hisob o‘chirildi', 'Ruxsat qaytarib olindi.'],
@@ -51,14 +51,14 @@ const words = {
     ask: ['Здравствуйте!',
       'Ваш ребёнок учит английский в приложении Jajji English. В нём открыт аккаунт с этим адресом почты. Адрес и имя получены от Google или Apple при входе.',
       'Чтобы сохранять результаты в аккаунте, нужно разрешение родителя. Пока вы его не дадите, данные ребёнка не отправляются на сервер. Уроки открыты и без разрешения.'],
-    list: 'Если вы разрешите, сохраняются:', items: ['имя или псевдоним ребёнка', 'возраст', 'результаты уроков'],
-    after: ['Это нужно только для того, чтобы сохранять результаты и продолжать на другом устройстве. Данные не продаются, не используются для рекламы и не передаются другим. Они хранятся, пока аккаунт не удалён.',
+    list: 'Если вы разрешите, сохраняются:', items: ['имя или псевдоним ребёнка', 'результаты уроков'],
+    after: ['Это нужно, чтобы сохранять результаты и продолжать на другом устройстве. Чтобы улучшать уроки, их видит и владелец приложения. Данные не продаются, не используются для рекламы и не передаются другим. Они хранятся, пока аккаунт не удалён.',
       'Если вы не дадите разрешение в течение 7 дней, аккаунт, имя и адрес почты будут удалены.'],
     allow: 'Разрешить', privacy: 'Политика конфиденциальности',
     doneSubject: 'Jajji English: разрешение получено',
-    done: ['Вы разрешили Jajji English сохранять в аккаунте имя, возраст и результаты уроков вашего ребёнка.', 'Если это были не вы или вы передумали, разрешение можно отозвать в любое время. Аккаунт и его данные сразу удалятся.'],
+    done: ['Вы разрешили Jajji English сохранять в аккаунте имя и результаты уроков вашего ребёнка.', 'Если это были не вы или вы передумали, разрешение можно отозвать в любое время. Аккаунт и его данные сразу удалятся.'],
     withdraw: 'Отозвать разрешение',
-    pageAllow: ['Разрешить вашему ребёнку?', 'Имя или псевдоним, возраст и результаты уроков будут храниться в аккаунте.', 'Я родитель и разрешаю'],
+    pageAllow: ['Разрешить вашему ребёнку?', 'Имя или псевдоним и результаты уроков будут храниться в аккаунте.', 'Я родитель и разрешаю'],
     pageAllowed: ['Спасибо! Разрешение получено', 'Можно вернуться в приложение.'],
     pageWithdraw: ['Отозвать разрешение?', 'Аккаунт и результаты в нём удалятся навсегда.', 'Да, удалить аккаунт'],
     pageWithdrawn: ['Аккаунт удалён', 'Разрешение отозвано.'],
