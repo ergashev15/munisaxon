@@ -6,13 +6,13 @@ Son güncelleme: 31.12.2026. Bir iş bitince kutusunu işaretle, sıra değişir
 
 | Parça | Durum |
 |---|---|
-| Mağazadaki / OTA'daki sürüm | 2.0.0, eski yol (7 bosqich) |
-| Pre-A1 (bosqich 1-5) | dersler ve sesler hazır, resimler de yerleşti (152/152), yayında değil |
-| A1 (bosqich 6-10) | dersler, sesler ve resimler hazır (198/198), yayında değil |
-| Uycha | yeni yiyecekler, oda adları ve 10 yeni eşya hazır, yayında değil |
+| Mağazadaki / OTA'daki sürüm | 2.0.0, eski yol (7 bosqich). 2.1.0 hazırlanıyor |
+| Pre-A1 (bosqich 1-5) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
+| A1 (bosqich 6-10) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
+| Uycha | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | A2 (bosqich 11-15) | yalnız plan var |
 
-Yeni işlerin hepsi `pre-a1` dalında, bu bilgisayarda. Henüz commit edilmedi.
+Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul ediyor, bizde 1972 vardı. Bu yüzden 2.1.0 mağaza sürümüyle çıkacak; küçük düzeltmeler yine OTA ile gider.
 
 ## 1. Pre-A1'i yayınla (öncelik)
 
@@ -23,9 +23,8 @@ Yeni işlerin hepsi `pre-a1` dalında, bu bilgisayarda. Henüz commit edilmedi.
 - [x] 10 eşyayı odalara ve dükkâna koy (Claude)
 - [x] Yeni resim ve sesleri OTA listesine ekle, "yenilikler" metnini yaz (Claude)
 - [ ] Gerçek telefonda dene (birlikte)
-- [ ] Onaydan sonra yayınla: site, OTA ve mağaza sürümü
-
-Neden mağaza sürümü de: Pre-A1 ve A1 birlikte telefon başına yaklaşık 30 MB indirtir. Yeni yükleyenler bunu mağazadan hazır alırsa OTA hakkı daha yavaş dolar.
+- [x] Site yayında (31.12.2026)
+- [ ] 2.1.0'ı Play ve App Store'a gönder
 
 ## 2. A1'i yayınla
 
