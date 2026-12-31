@@ -14,7 +14,7 @@ import { cares, cheapestFood, goods, isCaredFor, lineOf, starsLeft, thing } from
 import { nextNode } from '@/data/curriculum';
 import { levelGifts, type Gift } from '@/data/level-gifts';
 import { metWords } from '@/data/review';
-import { learnerLevel, type Earned, type StarPart } from '@/data/stars';
+import { EXAM_PASS, learnerLevel, type Earned, type StarPart } from '@/data/stars';
 import { t } from '@/i18n';
 import { useProgress } from '@/state/progress';
 import { theme, tones, ui } from '@/theme';
@@ -90,7 +90,7 @@ function Gifts({ gifts, onOpen }: { gifts: Gift[]; onOpen: (id: string) => void 
 }
 
 const partName = (from: StarPart['from'], streak: number) => ({
-  lesson: t('Dars'), review: t('Takrorlash mashqi'), game: t('O‘yin'), fixed: t('Tuzatilgan xatolar'), perfect: t('Xatosiz dars'), goal: t('Bugungi maqsad'), streak: t('Ketma-ket {n} kun', { n: streak }),
+  lesson: t('Dars'), review: t('Takrorlash mashqi'), game: t('O‘yin'), fixed: t('Tuzatilgan xatolar'), perfect: t('Xatosiz dars'), exam: t('Bosqich sinovi'), goal: t('Bugungi maqsad'), streak: t('Ketma-ket {n} kun', { n: streak }),
 })[from];
 
 /** Says what the stars were for, once there is more than the lesson itself. */
@@ -112,7 +112,8 @@ function Parts({ parts, streak }: { parts: StarPart[]; streak: number }) {
 /** Between the parts of the page. */
 const GAP = 14;
 
-export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough }: {
+export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCat, onOpen, next, enough, onPractice }: {
+  /** To the tasks of this day, while some are left. */ onPractice?: () => void;
   earned: Earned; accuracy: number | null; streak: number; sounds: boolean; onDone: () => void; /** To the kitten, to spend the stars. */ onCat: () => void; /** Starts what the new level has opened. */ onOpen: (id: string) => void; onAgain?: () => void; next?: { title: string; open: () => void }; /** New lessons of today, once that is enough for one day. */ enough?: number;
 }) {
   const insets = useSafeAreaInsets();
@@ -134,15 +135,17 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
     ...(accuracy === null ? [] : [{ icon: 'goal' as const, value: `${accuracy}%`, label: t('Aniqlik') }]),
     { icon: 'flame' as const, value: String(streak), label: t('Ketma-ket kun') },
   ];
-  const title = earned.level ? t('{n}-darajaga chiqding!', { n: earned.level }) : accuracy === 100 ? t('Birorta xato yo‘q!') : accuracy !== null && accuracy < 60 ? t('Yaxshi harakat qilding!') : t('Dars tugadi!');
+  const failed = earned.exam === 'failed';
+  const title = earned.exam === 'passed' ? t('Sinovdan o‘tding!') : failed ? t('Yana bir urinib ko‘r') : earned.level ? t('{n}-darajaga chiqding!', { n: earned.level }) : accuracy === 100 ? t('Birorta xato yo‘q!') : accuracy !== null && accuracy < 60 ? t('Yaxshi harakat qilding!') : t('Dars tugadi!');
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 18) }}>
       <ScrollView showsVerticalScrollIndicator={false} onLayout={({ nativeEvent }) => setFree(nativeEvent.layout.height)} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: GAP, paddingHorizontal: 20, paddingVertical: tiny ? 2 : 12 }}>
-        <Kitten height={kitten} mood={earned.level ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} />
+        <Kitten height={kitten} mood={earned.level || earned.exam === 'passed' ? 'levelUp' : earned.streakGrew ? 'streak' : enough ? 'sleepy' : accuracy !== null && accuracy < 60 ? 'cheer' : 'finished'} />
         <View onLayout={({ nativeEvent }) => setRest(nativeEvent.layout.height)} style={{ width: '100%', alignItems: 'center', gap: tiny ? 8 : GAP }}>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={{ fontSize: small ? 26 : 30, lineHeight: small ? 33 : 38, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-          {earned.tired && !!nextNode(start, { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
+          {failed && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Sinovdan o‘tish uchun {n}% kerak.', { n: EXAM_PASS * 100 })}</Text>}
+          {earned.tired && !failed && !!nextNode(start, { progress, stats }) && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Yangi dars ko‘proq yulduz beradi.')}</Text>}
           {!!enough && <Text style={{ fontSize: 17, lineHeight: 25, fontWeight: '700', textAlign: 'center', maxWidth: 420 }}>{t('Bugun {n} ta yangi dars o‘rganding, bu yetarli. Dam olsang, so‘zlar yaxshiroq esda qoladi.', { n: enough })}</Text>}
         </View>
         {gifts.length > 0 && <Gifts gifts={gifts} onOpen={onOpen} />}
@@ -168,10 +171,12 @@ export function Result({ earned, accuracy, streak, sounds, onDone, onAgain, onCa
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20, gap: 10 }}>
         {/* After enough new lessons, resting comes first; going on stays possible. */}
-        {enough && <Button label={t('Bugunga yetarli')} onPress={onDone} />}
-        {next && <Button label={t('Keyingi dars: {title}', { title: next.title })} look={enough ? 'quiet' : 'main'} onPress={next.open} />}
-        {!enough && <Button label={next ? t('Bosh sahifaga') : t('Davom etish')} look={next ? 'quiet' : 'main'} onPress={onDone} />}
-        {onAgain && <Button label={t('Yana bir marta')} look="quiet" onPress={onAgain} />}
+        {failed && onAgain && <Button label={t('Yana bir marta')} onPress={onAgain} />}
+        {onPractice && !failed && <Button label={t('Bugungi mashq')} onPress={onPractice} />}
+        {enough && !failed && <Button label={t('Bugunga yetarli')} look={onPractice ? 'quiet' : 'main'} onPress={onDone} />}
+        {next && !failed && !(enough && onPractice) && <Button label={t('Keyingi dars: {title}', { title: next.title })} look={enough || onPractice ? 'quiet' : 'main'} onPress={next.open} />}
+        {(failed || (!enough && !(next && onPractice))) && <Button label={next ? t('Bosh sahifaga') : t('Davom etish')} look={next || onPractice || failed ? 'quiet' : 'main'} onPress={onDone} />}
+        {onAgain && !failed && <Button label={t('Yana bir marta')} look="quiet" onPress={onAgain} />}
       </View>
       <Confetti />
     </View>

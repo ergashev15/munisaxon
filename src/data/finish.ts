@@ -1,8 +1,10 @@
+import { stageOfLesson } from './curriculum';
 import { getLesson } from './lessons';
 import type { Progress, Stats } from './merge';
 import { dateKey, nextReview } from './review';
 import type { Session } from './session';
-import { earn, extraStars, FULL_EXTRAS, lessonStars, reviewStars, type Earned } from './stars';
+import { hardness } from './styles';
+import { earn, EXAM_PASS, extraStars, FULL_EXTRAS, lessonStars, reviewStars, type Earned } from './stars';
 
 function yesterday(now: Date) {
   return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
@@ -38,8 +40,13 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
   let fixed = 0;
   let isNew = false;
   let perfect = false;
+  /** A harder stage brings more for something new. */
+  const more = hardness[stageOfLesson(id)]?.stars ?? 0;
 
-  if (kind === 'words' || kind === 'phrases' || kind === 'letters') {
+  const exam = !id.startsWith('exam-') ? undefined : right >= keys.length * EXAM_PASS ? 'passed' as const : 'failed' as const;
+
+  // An exam that was not passed leaves no trace; it can be tried again at once.
+  if (exam !== 'failed' && (kind === 'words' || kind === 'phrases' || kind === 'letters')) {
     const [lessonId, part] = id.split('~');
     // Whoever has finished the whole topic knows its halves too.
     const whole = part ? progress[lessonId] : undefined;
@@ -53,22 +60,23 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
     }
     isNew = best === undefined;
     ({ stars: xp, fixed } = lessonStars(right, keys.length, best, played));
+    if (isNew) xp += more;
     next.perfect = before.perfect || right === keys.length;
   } else if (kind === 'story') {
     const story = id.slice('story-'.length);
     isNew = !before.stories[story];
-    if (isNew) xp = 15;
+    if (isNew) xp = 15 + more;
     next.stories = { ...before.stories, [story]: true };
   } else if (kind === 'talk') {
     const talk = id.slice('talk-'.length);
     isNew = !before.dialogues[talk];
-    if (isNew) xp = 15;
+    if (isNew) xp = 15 + more;
     next.dialogues = { ...before.dialogues, [talk]: true };
   } else if (kind === 'review') {
     xp = reviewStars(right, before.practiceDay !== today);
     next.practiceDay = today;
     next.reviewCount = before.reviewCount + 1;
-  } else {
+  } else if (kind === 'game') {
     next.games = { ...before.games, [id]: (before.games[id] ?? 0) + 1 };
   }
 
@@ -90,10 +98,11 @@ export function finishSession({ progress, stats: before, session: { id, kind, ke
   next.streak = before.lastDay === today ? before.streak : before.lastDay === yesterday(now) ? before.streak + 1 : 1;
   next.bestStreak = Math.max(before.bestStreak, next.streak);
   const earned: Earned = earn({
-    from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, fixed, perfect, today: xpToday(before, now), total: before.xp,
+    from: kind === 'review' || kind === 'game' ? kind : 'lesson', stars: xp, fixed, perfect, exam: exam === 'passed' && isNew, today: xpToday(before, now), total: before.xp,
     goal, streak: next.streak, newDay: before.lastDay !== today,
   });
   if (extra && played >= FULL_EXTRAS) earned.tired = true;
+  if (exam) earned.exam = exam;
   next.xp = before.xp + earned.stars;
   next.todayXp = xpToday(before, now) + earned.stars;
   next.todayDay = today;

@@ -7,6 +7,7 @@ import { Button } from '@/components/push';
 import { Text } from '@/components/text';
 import { describeNode, nextNode, pathNodes } from '@/data/curriculum';
 import { countDueReviews } from '@/data/review';
+import { todayTasks } from '@/data/tasks';
 import { buildSession } from '@/data/session';
 import { t } from '@/i18n';
 import { newToday, useProgress } from '@/state/progress';
@@ -23,10 +24,14 @@ function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const onPath = pathNodes.some((node) => node.id === id);
-  const following = onPath || id === 'review' ? nextNode(start, { progress, stats }, id) : undefined;
+  const exam = id.startsWith('exam-');
+  // An exam that was not passed leads nowhere yet.
+  const following = exam && progress[id] === undefined ? undefined : onPath || id === 'review' ? nextNode(start, { progress, stats }, id) : undefined;
   // Words whose day has come are repeated before anything new.
   const next = onPath && countDueReviews(progress, stats.reviewSchedule) >= REVIEW_FIRST ? { id: 'review', title: t('Takrorlash') } : following && { id: following.id, title: describeNode(following).title };
   const today = newToday(stats);
+  // A lesson leads on to the other tasks of the day.
+  const practice = onPath && todayTasks(start, { progress, stats }).some((task) => !task.done);
 
   if (!session || session.steps.length === 0) {
     return (
@@ -41,7 +46,7 @@ function LessonSession({ id, onAgain }: { id: string; onAgain: () => void }) {
   }
   return <>
     <Stack.Screen options={{ title: `${session.title} | Jajji English` }} />
-    <Player session={session} onExit={exit} onAgain={session.kind === 'game' ? onAgain : undefined}
+    <Player session={session} onExit={exit} onAgain={session.kind === 'game' || exam ? onAgain : undefined} onPractice={practice ? () => router.replace('/practice') : undefined}
       enough={onPath && today >= DAILY_LESSONS ? today : undefined} next={next && { title: next.title, open: () => router.replace({ pathname: '/lesson/[id]', params: { id: next.id } }) }} />
   </>;
 }

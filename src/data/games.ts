@@ -23,19 +23,16 @@ export const pictureRounds: Record<Style, { say: string; uz: string; lessonId: s
   ],
 };
 
-export const chats: Record<Style, { say: string; uz: string; answer: string; wrong: string[] }[]> = {
-  easy: [
-    { say: 'What is your name?', uz: 'Isming nima?', answer: 'My name is Mimi.', wrong: ['It is a ball.', 'I am seven.'] },
-    { say: 'Do you like apples?', uz: 'Olmalarni yoqtirasanmi?', answer: 'Yes, I like apples.', wrong: ['This is my book.', 'It is sunny.'] },
-    { say: 'How are you?', uz: 'Ahvoling qanday?', answer: 'I am happy, thanks!', wrong: ['I have a cat.', 'The sky is blue.'] },
-    { say: 'How old are you?', uz: 'Yoshing nechada?', answer: 'I am seven.', wrong: ['I like milk.', 'It is red.'] },
-  ],
-  full: [
-    { say: 'What do you do after school?', uz: 'Maktabdan keyin nima qilasan?', answer: 'I play football with my friends.', wrong: ['It is on the table.', 'She is ten years old.'] },
-    { say: 'Can you help me, please?', uz: 'Menga yordam bera olasanmi?', answer: 'Of course I can!', wrong: ['It is Tuesday.', 'I am a pencil.'] },
-    { say: 'Where is your bag?', uz: 'Sumkang qayerda?', answer: 'It is under the chair.', wrong: ['At nine o’clock.', 'Yes, I do.'] },
-    { say: 'What time is it?', uz: 'Soat necha bo‘ldi?', answer: 'It is half past three.', wrong: ['It is in the park.', 'It is very big.'] },
-    { say: 'Would you like to join our team?', uz: 'Jamoamizga qo‘shilishni xohlaysanmi?', answer: 'I would love to, thank you!', wrong: ['I liked it last year.', 'The team is blue.'] },
-    { say: 'Why were you late today?', uz: 'Bugun nega kechikding?', answer: 'Because I missed the bus.', wrong: ['At eight in the morning.', 'It is too late.'] },
-  ],
-};
+/** Short talks with the kitten. `after` is the lesson, or the word, that teaches what is said. */
+export const chats: { after: string; say: string; uz: string; answer: string; wrong: string[] }[] = [
+  { after: 'g-name-age', say: 'What is your name?', uz: 'Isming nima?', answer: 'My name is Mimi.', wrong: ['It is a ball.', 'I am seven.'] },
+  { after: 'g-i-like', say: 'Do you like apples?', uz: 'Olmalarni yoqtirasanmi?', answer: 'Yes, I like apples.', wrong: ['This is my book.', 'It is sunny.'] },
+  { after: 'feelings:Happy', say: 'How are you?', uz: 'Ahvoling qanday?', answer: 'I am happy, thanks!', wrong: ['I have a cat.', 'The sky is blue.'] },
+  { after: 'g-name-age', say: 'How old are you?', uz: 'Yoshing nechada?', answer: 'I am seven.', wrong: ['I like milk.', 'It is red.'] },
+  { after: 'g-present-simple', say: 'What do you do after school?', uz: 'Maktabdan keyin nima qilasan?', answer: 'I play football with my friends.', wrong: ['It is on the table.', 'She is ten years old.'] },
+  { after: 'g-can', say: 'Can you help me, please?', uz: 'Menga yordam bera olasanmi?', answer: 'Of course I can!', wrong: ['It is Tuesday.', 'I am a pencil.'] },
+  { after: 'g-where', say: 'Where is your bag?', uz: 'Sumkang qayerda?', answer: 'It is under the chair.', wrong: ['At nine o’clock.', 'Yes, I do.'] },
+  { after: 'g-time', say: 'What time is it?', uz: 'Soat necha bo‘ldi?', answer: 'It is half past three.', wrong: ['It is in the park.', 'It is very big.'] },
+  { after: 'g-can', say: 'Would you like to join our team?', uz: 'Jamoamizga qo‘shilishni xohlaysanmi?', answer: 'I would love to, thank you!', wrong: ['I liked it last year.', 'The team is blue.'] },
+  { after: 'g-past', say: 'Why were you late today?', uz: 'Bugun nega kechikding?', answer: 'Because I missed the bus.', wrong: ['At eight in the morning.', 'It is too late.'] },
+];

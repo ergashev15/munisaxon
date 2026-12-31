@@ -1,15 +1,19 @@
 /** Stars are counted for good; spending them on the kitten never lowers the level. */
-export type StarPart = { from: 'lesson' | 'review' | 'game' | 'fixed' | 'perfect' | 'goal' | 'streak'; stars: number };
+export type StarPart = { from: 'lesson' | 'review' | 'game' | 'fixed' | 'perfect' | 'exam' | 'goal' | 'streak'; stars: number };
 /** What one finished session brought. `level` is set only when a new level was reached. */
 export type Earned = {
   stars: number; parts: StarPart[]; level?: number;
   /** The games and repeats of today have already brought their stars. */ tired?: boolean;
+  /** The result of a stage exam. */ exam?: 'passed' | 'failed';
   /** The day streak grew with this session. */ streakGrew?: true;
 };
 
 /** Games and lessons done again bring 5 stars this many times a day, then 1: enough to play, not enough to replace a lesson. */
 export const FULL_EXTRAS = 3;
 export const extraStars = (playedToday: number) => (playedToday < FULL_EXTRAS ? 5 : 1);
+/** An exam is passed with this share of right first answers, and brings this many stars more. */
+export const EXAM_PASS = 0.8;
+export const EXAM_STARS = 40;
 /** A long lesson at the end of a unit is worth as much as the largest topic. */
 const counted = (right: number) => Math.min(right, 8);
 /**
@@ -31,15 +35,17 @@ export function learnerLevel(stars: number) {
   return { level, have: stars - levelStart(level), need: levelStart(level + 1) - levelStart(level) };
 }
 
-export function earn({ from, stars, fixed = 0, perfect, today, goal, total, streak, newDay }: {
+export function earn({ from, stars, fixed = 0, perfect, exam = false, today, goal, total, streak, newDay }: {
   from: 'lesson' | 'review' | 'game'; stars: number; /** Stars for mistakes that were put right. */ fixed?: number;
   /** All answers were right in this lesson for the first time. */ perfect: boolean;
+  /** An exam was passed for the first time. */ exam?: boolean;
   /** Stars of this day and of all days before the session. */ today: number; total: number; goal: number;
   /** Days in a row with this one; `newDay` is the first session of the day. */ streak: number; newDay: boolean;
 }): Earned {
   const parts: StarPart[] = [{ from, stars }];
   if (fixed) parts.push({ from: 'fixed', stars: fixed });
   if (perfect) parts.push({ from: 'perfect', stars: 5 });
+  if (exam) parts.push({ from: 'exam', stars: EXAM_STARS });
   const sum = () => parts.reduce((all, part) => all + part.stars, 0);
   if (today < goal && today + sum() >= goal) parts.push({ from: 'goal', stars: 5 });
   if (newDay && streak === 3) parts.push({ from: 'streak', stars: 10 });

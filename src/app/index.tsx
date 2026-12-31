@@ -51,7 +51,7 @@ function PathNode({ node, near, state, tone, onPress, label }: { node: Node; nea
           {near && <View style={{ opacity: lit ? 1 : 0.62 }}><WordPicture imageKey={node.coverKey!} size={62} still={state !== 'current'} /></View>}
         </View>
       ) : node.kind === 'letters' ? <Text maxFontSizeMultiplier={1} style={{ fontSize: 27, lineHeight: 34, fontWeight: '900', color: lit ? theme.card : quiet }}>{letterRange(letterGroup(node.id))}</Text>
-        : <Icon name={node.kind === 'story' ? 'book' : node.kind === 'talk' ? 'chat' : node.kind === 'check' ? 'star' : 'letters'} size={46} color={lit ? theme.card : quiet} />}
+        : <Icon name={node.kind === 'story' ? 'book' : node.kind === 'talk' ? 'chat' : node.kind === 'check' ? 'star' : node.kind === 'exam' ? 'goal' : 'letters'} size={46} color={lit ? theme.card : quiet} />}
       {node.kind === 'sentences' && <View style={{ position: 'absolute', left: -8, bottom: -7, width: 32, height: 32, borderRadius: 12, backgroundColor: lit ? tone.face : '#AFC194', borderWidth: 3, borderColor: theme.ground, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="chat" size={16} color={theme.card} />
       </View>}

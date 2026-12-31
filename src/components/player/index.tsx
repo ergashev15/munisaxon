@@ -39,9 +39,10 @@ function Progress({ value }: { value: number }) {
 }
 
 /** Plays a list of steps: check, feedback, and a second try at the end for everything answered wrongly. */
-export function Player({ session, onExit, onAgain, next: following, enough }: {
+export function Player({ session, onExit, onAgain, next: following, enough, onPractice }: {
   session: Session; onExit: () => void; onAgain?: () => void; /** The lesson that comes after this one on the path. */ next?: { title: string; open: () => void };
   /** How many new lessons were finished today, once that is enough for one day. */ enough?: number;
+  /** To the other tasks of this day. */ onPractice?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
@@ -130,7 +131,7 @@ export function Player({ session, onExit, onAgain, next: following, enough }: {
     const total = session.keys.length;
     if (offer) return <SaveOffer onDone={offer} />;
     const leave = (go: () => void) => { if (!offerAccount) { go(); return; } accountOffered(); setOffer(() => go); };
-    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onOpen={(id) => leave(() => router.replace({ pathname: '/lesson/[id]', params: { id } }))} onAgain={onAgain} enough={enough} next={following && { title: following.title, open: () => leave(following.open) }}
+    return <Result earned={earned} streak={currentStreak(stats)} sounds={sounds} onDone={() => leave(onExit)} onCat={() => leave(() => router.replace('/cat'))} onOpen={(id) => leave(() => router.replace({ pathname: '/lesson/[id]', params: { id } }))} onAgain={onAgain} enough={enough} onPractice={onPractice && (() => leave(onPractice))} next={following && { title: following.title, open: () => leave(following.open) }}
       accuracy={total ? Math.round((total - session.keys.filter((key) => missed.includes(key)).length) / total * 100) : null} />;
   }
 

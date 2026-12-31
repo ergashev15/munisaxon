@@ -8,7 +8,7 @@ import type { Style } from './styles';
 export type Node = {
   /** Also the /lesson/[id] address and the key under which the best result is stored. */
   id: string;
-  kind: 'letters' | 'words' | 'phrases' | 'sentences' | 'story' | 'talk' | 'check';
+  kind: 'letters' | 'words' | 'phrases' | 'sentences' | 'story' | 'talk' | 'check' | 'exam';
   coverKey?: string;
 };
 export type Unit = { id: string; title: string; detail: string; tone: number; nodes: Node[] };
@@ -54,6 +54,7 @@ export function describeNode(node: Node): { title: string; detail: string } {
     return { title: t('{list} harflari', { list: letterRange(group) }), detail: t('Harflar: {list}', { list: group.map((item) => item.letter).join(', ') }) };
   }
   if (node.kind === 'check') return { title: t('Bo‘lim yakuni'), detail: t('Shu bo‘limda o‘rganganlaringni takrorlaysan') };
+  if (node.kind === 'exam') return { title: t('Bosqich sinovi'), detail: t('O‘tsang, ko‘p yulduz olasan') };
   if (node.kind === 'sentences') {
     const topic = getLesson(node.id.slice(node.id.indexOf('-') + 1))!;
     return { title: t('{title}: gaplar', { title: t(topic.title) }), detail: t('So‘zlarni gap ichida ishlatamiz') };
@@ -88,7 +89,7 @@ function unit(id: string, title: string, detail: string, tone: number, groups: N
   return { id, title, detail, tone, nodes };
 }
 
-export const stages: Stage[] = [
+const plan: Stage[] = [
   { title: 'Ilk so‘zlar', detail: 'Alifbo, salomlashish, ranglar va sonlar', units: [
     { id: 'n10', title: 'Alifbo', detail: 'Harflarni taniymiz va eshitamiz', tone: 3, nodes: letters },
     unit('n11', 'Birinchi so‘zlar', 'Salomlashamiz va ranglarni o‘rganamiz', 0,
@@ -149,6 +150,11 @@ export const stages: Stage[] = [
       [full('city'), story('night-train'), full('cooking'), talk('cafe'), story('cooking-contest'), story('boy-wolf')]),
   ] },
 ];
+
+/** Every stage ends with an exam over all of it; passing it opens the next stage. */
+export const stages: Stage[] = plan.map((stage, index) => ({
+  ...stage, units: stage.units.map((item, place) => (place < stage.units.length - 1 ? item : { ...item, nodes: [...item.nodes, { id: `exam-${index + 1}`, kind: 'exam' }] })),
+}));
 
 /** Every unit in order, with the number of its stage from 0 and its own number inside it. */
 export const units = stages.flatMap((stage, index) => stage.units.map((item, place) => ({ ...item, stage: index, place })));
@@ -217,10 +223,12 @@ export type Done = { progress: Record<string, number>; stats: { stories: Record<
 export const isDone = (id: string, done: Done) => { const node = pathNodes.find((item) => item.id === id); return !!node && isNodeDone(node, done); };
 /** The stage in which a lesson stands, from 0. */
 export const stageOfLesson = (id: string) => stageOfNode.get(id) ?? stages.length;
-export function isNodeDone(node: Node, { progress, stats }: Done) {
+export function isNodeDone(node: Node, { progress, stats }: Done): boolean {
   if (node.kind === 'story') return !!stats.stories[node.id.slice('story-'.length)];
   if (node.kind === 'talk') return !!stats.dialogues[node.id.slice('talk-'.length)];
   const has = (id: string) => progress[id] !== undefined;
+  // Whoever is already further on is not sent back to an exam.
+  if (node.kind === 'exam') return has(node.id) || units.some((item) => item.stage >= Number(node.id.slice('exam-'.length)) && item.nodes.some((other) => other.kind !== 'exam' && isNodeDone(other, { progress, stats })));
   // Older versions had two paths: a whole topic, or its sentences, also covers the two halves, and the other way round.
   const [, half, topic] = node.id.match(/^say([12]?)-(.+)$/) ?? [];
   if (topic) return has(node.id) || (half ? has(`say-${topic}`) : has(`say1-${topic}`) && has(`say2-${topic}`));

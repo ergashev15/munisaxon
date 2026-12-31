@@ -6,11 +6,12 @@ const { finishSession } = await import('../src/data/finish.ts');
 const { emptySnapshot, initialStats, mergeSnapshots } = await import('../src/data/merge.ts');
 const { goods, isWall, starsLeft, thing, wallOf } = await import('../src/data/cat-home.ts');
 const { levelGifts, nextGift } = await import('../src/data/level-gifts.ts');
-const { buildSession } = await import('../src/data/session.ts');
-const { dailyGoal } = await import('../src/data/styles.ts');
+const { buildSession, plain } = await import('../src/data/session.ts');
+const { dailyGoal, hardness } = await import('../src/data/styles.ts');
 const { firstNode, isNodeDone, isOpen, nextNode, pathNodes, reachedStage, stageOf, stages, styleOf } = await import('../src/data/curriculum.ts');
 const { readSnapshot } = await import('../src/data/move.ts');
-const { lessons } = await import('../src/data/lessons.ts');
+const { getLesson, lessons } = await import('../src/data/lessons.ts');
+const { todayTasks } = await import('../src/data/tasks.ts');
 const { levelCheck, readLevel } = await import('../src/data/level.ts');
 
 const day = (number) => new Date(2026, 0, number, 17);
@@ -323,4 +324,67 @@ test('a thing put away stays bought, in its own room, on every device', () => {
   assert.deepEqual(joined([], [place], [place]).away, []);
   assert.deepEqual(joined(undefined, [place], [place]).away, [place]);
   assert.equal(joined(undefined, undefined, undefined).away, undefined);
+});
+
+test('every stage asks for more writing than the one before it, and pays at least as much', () => {
+  const written = stages.map((stage, index) => {
+    const steps = stage.units.flatMap((unit) => unit.nodes).flatMap((node) => buildSession(node.id, index, { progress: {}, difficult: [], schedule: {} }).steps);
+    const [build, choice] = ['build', 'choice'].map((kind) => steps.filter((step) => step.kind === kind).length);
+    return build / (build + choice);
+  });
+  written.slice(1).forEach((share, index) => assert.ok(share > written[index] + 0.03, written.map((value) => value.toFixed(2)).join(' ')));
+  hardness.slice(1).forEach((item, index) => assert.ok(item.stars >= hardness[index].stars));
+  assert.equal(hardness.length, stages.length);
+});
+
+test('every word or sentence can be put together from the pieces that are given', () => {
+  for (const [index, stage] of stages.entries()) for (const node of stage.units.flatMap((unit) => unit.nodes)) {
+    for (const step of buildSession(node.id, index, { progress: {}, difficult: [], schedule: {} }).steps) if (step.kind === 'build') {
+      const left = step.tiles.map(plain);
+      const needed = step.joiner ? plain(step.solution).split(' ') : plain(step.say).split('');
+      for (const piece of needed) { const at = left.indexOf(piece); assert.ok(at >= 0, `${node.id}: ${step.solution} (${piece})`); left.splice(at, 1); }
+    }
+  }
+});
+
+test('games use only words from finished lessons', () => {
+  const words = getLesson('colors').words.concat(getLesson('greetings').words);
+  const memory = { progress: { colors: 8, greetings: 8 }, difficult: [], schedule: {} };
+  const known = new Set(words.map((word) => word.english));
+  for (const id of ['voice', 'pairs', 'listen', 'memory']) for (const step of buildSession(`game-${id}`, 4, memory).steps) {
+    const shown = step.kind === 'voice' ? [step.word.english] : step.kind === 'pairs' ? step.pairs.map((pair) => pair.english) : step.options.map((option) => option.id);
+    for (const word of shown) assert.ok(known.has(word), `${id}: ${word}`);
+  }
+});
+
+test('the tasks of a day are a new lesson, the words whose day has come and one game', () => {
+  const at = (stats, progress = {}) => todayTasks(undefined, { progress, stats: { ...initialStats, ...stats } }, day(1)).map((task) => `${task.kind}${task.done ? '+' : ''}`).join(' ');
+  assert.equal(at({}), 'lesson game');
+  const after = play([[lesson('colors~1', 4)]]);
+  assert.equal(at(after.stats, after.progress), 'lesson+ game');
+  const played = play([[lesson('colors~1', 4)], [game]]);
+  assert.equal(at(played.stats, played.progress), 'lesson+ game+');
+  // The next day everything begins again, with the words of yesterday.
+  assert.deepEqual(todayTasks(undefined, played, day(9)).map((task) => task.done), [false, false, false]);
+});
+
+test('an exam ends every stage: passing it opens the next one, failing it costs nothing', () => {
+  const exam = buildSession('exam-1', 0, { progress: {}, difficult: [], schedule: {} });
+  assert.ok(exam.keys.length >= 18, `${exam.keys.length}`);
+  const before = { progress: Object.fromEntries(stages[0].units.flatMap((unit) => unit.nodes).filter((node) => node.kind !== 'exam').map((node) => [node.id, 8])), stats: { ...initialStats, stories: { meeting: true, 'school-day': true }, dialogues: { greeting: true, family: true } } };
+  assert.equal(nextNode(undefined, before).id, 'exam-1');
+  assert.equal(reachedStage(undefined, before), 0);
+  const failed = play([[exam, 6]], { from: before });
+  assert.equal(failed.earned.exam, 'failed');
+  assert.deepEqual(failed.progress, before.progress);
+  assert.equal(isOpen(undefined, failed, firstNode(1)), false);
+  const passed = play([[exam, 2]], { from: before });
+  assert.equal(passed.earned.exam, 'passed');
+  assert.match(passed.parts[0], /exam\+40/);
+  assert.equal(reachedStage(undefined, passed), 1);
+  assert.equal(isOpen(undefined, passed, firstNode(1)), true);
+  // Whoever was further on before there were exams is not sent back.
+  assert.equal(nextNode(undefined, { ...before, progress: { ...before.progress, 'body~1': 4 } }).id, 'body~2');
+  // The big reward comes once.
+  assert.doesNotMatch(play([[exam], [exam]], { from: before }).parts[1], /exam/);
 });

@@ -87,6 +87,10 @@
     },
     "owner": "sureyya_erat",
     "extra": {
+      "news": {
+        "uz": ["Har bosqich oxirida sinov bor, ko‘p yulduz beradi", "Mashqda har kunlik vazifalar", "Mushukcha endi sabzavot ham yeydi"],
+        "ru": ["В конце каждого этапа экзамен, за него много звёзд", "В практике задания на каждый день", "Котёнок теперь ест и овощи"]
+      },
       "updates": {
         "assetPatternsToBeBundled": [
           "assets/images/kitten/*.webp",

@@ -6,7 +6,7 @@ import { useFonts } from 'expo-font';
 import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AccountNewsPage, SignInNotice } from '@/components/account';
 import { ProfileName } from '@/components/profile-name';
@@ -17,12 +17,14 @@ import { usePageLayout } from '@/components/screen';
 import { Sheets, useSheet } from '@/components/sheets';
 import { StatusRow } from '@/components/status-row';
 import { Text } from '@/components/text';
+import { UpdateNotice } from '@/components/update-notice';
 import { Welcome } from '@/components/welcome';
 import { cheapestFood, isCaredFor, starsLeft } from '@/data/cat-home';
 import { countDueReviews, metWords } from '@/data/review';
 import { t } from '@/i18n';
 import { ProgressProvider, useProgress } from '@/state/progress';
 import { followReminders } from '@/state/reminders';
+import { useNewVersion } from '@/state/update';
 import { theme } from '@/theme';
 
 // The opening picture stays until the letters and the saved progress are ready.
@@ -76,6 +78,9 @@ function App() {
   const { insets, side, rail, gutter } = usePageLayout();
   const { ready, language, stats, start, account, canSignIn } = useProgress();
   const open = ready && start !== undefined && language !== null;
+  const version = useNewVersion(language ?? 'uz');
+  /** The version whose notice was closed. */
+  const [closed, setClosed] = useState('');
   const path = useRef(pathname);
   path.current = pathname;
   useEffect(() => (open ? followReminders(() => path.current.startsWith('/lesson/')) : undefined), [open]);
@@ -83,7 +88,9 @@ function App() {
   if (start === undefined || language === null) return <Welcome />;
   const tabs = menu.some((item) => item.path === pathname);
   // On the other pages the reminder waits until there is something to save.
-  const reminder = tabs && !account && canSignIn && (stats.xp > 0 || pathname === '/rewards');
+  // The news stand on the first page only, never over a lesson.
+  const update = pathname === '/' && version && version.id !== closed ? version : null;
+  const reminder = !update && tabs && !account && canSignIn && (stats.xp > 0 || pathname === '/rewards');
 
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.ground }}>
@@ -95,10 +102,13 @@ function App() {
         <Menu side />
       </View>}
       <View style={{ flex: 1 }}>
+        {update && <View style={{ paddingTop: insets.top + 6, paddingBottom: 6, paddingHorizontal: gutter, backgroundColor: theme.wash }}>
+          <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center' }}><UpdateNotice news={update.news} onStart={update.start} onClose={() => setClosed(update.id)} /></View>
+        </View>}
         {reminder && <View style={{ paddingTop: insets.top + 6, paddingBottom: 4, paddingHorizontal: gutter, backgroundColor: theme.wash }}>
           <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center' }}><SignInNotice /></View>
         </View>}
-        {tabs && pathname !== '/rewards' && !(rail && pathname === '/') && <View style={{ paddingTop: reminder ? 4 : insets.top + 6, paddingBottom: 6, paddingHorizontal: gutter, borderBottomWidth: 2, borderBottomColor: theme.line, backgroundColor: theme.wash, zIndex: 2 }}>
+        {tabs && pathname !== '/rewards' && !(rail && pathname === '/') && <View style={{ paddingTop: reminder || update ? 4 : insets.top + 6, paddingBottom: 6, paddingHorizontal: gutter, borderBottomWidth: 2, borderBottomColor: theme.line, backgroundColor: theme.wash, zIndex: 2 }}>
           <View style={{ width: '100%', maxWidth: side ? 924 : 600, alignSelf: 'center', gap: 8 }}><StatusRow />{pathname === '/' && <GoalStrip />}</View>
         </View>}
         {/* A new key on language change redraws every screen in that language. */}

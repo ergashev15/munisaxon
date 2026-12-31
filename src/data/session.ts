@@ -1,13 +1,13 @@
 import { t } from '@/i18n';
 import { alphabet, letterGroup, letterRange, soundsLike, type Letter } from './alphabet';
 import { conversations, stories } from './conversations';
-import { pathNodes, styleOf, styleOfStage, units } from './curriculum';
+import { pathNodes, stageOfLesson, stages, styleOf, styleOfStage, units, type Node } from './curriculum';
 import { chats, pictureRounds } from './games';
 import { getLesson, lessons, wordKey, type Word } from './lessons';
 import { getPhraseLesson, phraseLessons, type Phrase } from './phrases';
-import { getMistakeCards, getReviewCards, type ReviewCard, type ReviewSchedule } from './review';
+import { getMistakeCards, getReviewCards, metWords, type ReviewCard, type ReviewSchedule } from './review';
 import { sentences } from './sentences';
-import type { Style } from './styles';
+import { hardness, type Style } from './styles';
 import { wordImages } from './word-images';
 
 export type Line = { english: string; uzbek: string; speaker?: string; imageKey?: string };
@@ -72,7 +72,10 @@ const picture = (card: Card, word = card.word) => {
 
 type WordExercise = 'picture' | 'listenPicture' | 'nameIt' | 'toUzbek' | 'toEnglish' | 'listenWord' | 'spell' | 'listenSpell';
 
-function wordStep(kind: WordExercise, card: Card, choices: number): Step {
+/** Letters that are not needed, to be left aside. */
+const wrongLetters = (word: string, count: number) => shuffle([...'aeioutnrslm'].filter((letter) => !word.includes(letter))).slice(0, count);
+
+function wordStep(kind: WordExercise, card: Card, choices: number, stage = 0): Step {
   const { word, key } = card;
   const image = picture(card);
   const solution = `${word.english}: ${t(word.uzbek)}`;
@@ -97,7 +100,7 @@ function wordStep(kind: WordExercise, card: Card, choices: number): Step {
   if ((kind === 'spell' || kind === 'listenSpell') && !hasSpace(word.english)) {
     const letters = word.english.toLowerCase().split('');
     return {
-      ...graded, kind: 'build', joiner: '', tiles: scramble(letters, ''),
+      ...graded, kind: 'build', joiner: '', tiles: scramble([...letters, ...wrongLetters(word.english.toLowerCase(), hardness[stage].letters)], ''),
       title: kind === 'spell' ? t('So‘zni harflardan tuz') : t('Eshitganingni harflardan tuz'),
       prompt: kind === 'spell' ? { text: t(word.uzbek), imageKey: image } : { text: word.english, say: word.english, hideText: true },
     };
@@ -119,8 +122,16 @@ function pairStep(cards: Card[]): Step {
 
 const intro = (card: Card): Step => ({ kind: 'word', word: card.word, imageKey: wordKey(card.lessonId, card.word.english) });
 
-function wordSteps(cards: Card[], style: Style): Step[] {
-  const run = (kinds: WordExercise[], list: Card[], choices: number) => list.map((card, i) => wordStep(kinds[i % kinds.length], card, choices));
+/** The first exercises after new words, and those after the second half of them. The later the stage, the fewer pictures. */
+const firstTries: Record<number, [WordExercise[], WordExercise[]]> = {
+  2: [['picture', 'listenWord', 'toUzbek', 'listenPicture'], ['listenPicture', 'nameIt', 'listenWord', 'toEnglish']],
+  3: [['listenWord', 'toUzbek', 'listenPicture', 'toEnglish'], ['toEnglish', 'listenWord', 'nameIt', 'toUzbek']],
+  4: [['listenWord', 'toEnglish', 'toUzbek', 'toEnglish'], ['toEnglish', 'listenWord', 'toEnglish', 'nameIt']],
+};
+
+function wordSteps(cards: Card[], style: Style, stage: number): Step[] {
+  const run = (kinds: WordExercise[], list: Card[], choices: number) => list.map((card, i) => wordStep(kinds[i % kinds.length], card, choices, stage));
+  const { spell } = hardness[stage];
   if (style === 'easy') {
     const [first, second] = [cards.slice(0, 2), cards.slice(2)];
     return [
@@ -129,23 +140,33 @@ function wordSteps(cards: Card[], style: Style): Step[] {
       ...run(['listenPicture'], shuffle(cards), 3),
       pairStep(cards),
       ...run(['nameIt', 'listenWord'], shuffle(cards), 3),
+      // The first words to write are short.
+      ...run(['spell'], shuffle(cards).filter(({ word }) => /^[a-z]{2,6}$/i.test(word.english)).slice(0, spell), 3),
     ];
   }
   const [first, second] = [cards.slice(0, 4), cards.slice(4)];
+  const [early, late] = firstTries[stage];
   return [
-    ...first.map(intro), ...run(['picture', 'listenWord', 'toUzbek', 'listenPicture'], shuffle(first), 4),
-    ...second.map(intro), ...run(['listenPicture', 'nameIt', 'listenWord', 'toEnglish'], shuffle(second), 4),
+    ...first.map(intro), ...run(early, shuffle(first), 4),
+    ...second.map(intro), ...run(late, shuffle(second), 4),
     pairStep(shuffle(cards).slice(0, 5)),
-    ...run(['spell', 'listenSpell'], shuffle(cards).slice(0, 4), 4),
+    ...run(['spell', 'listenSpell'], shuffle(cards).slice(0, spell), 4),
   ];
 }
 
 const phraseWords = (text: string) => text.replace(/[.,!?]/g, '').split(' ');
 
-function buildPhrase(key: string, phrase: Phrase, listen: boolean): Step {
+/** Whether the sentence at this place of a list is only heard. */
+const isHeard = (stage: number, index: number) => (index + 1) % 4 < hardness[stage].heard;
+
+function buildPhrase(key: string, phrase: Phrase, listen: boolean, stage = 0): Step {
+  const words = phraseWords(phrase.en);
+  const used = new Set(words.map(plain));
+  // Wrong words of the gap exercise stand among the right ones.
+  const more = phrase.wrong.filter((word) => !hasSpace(word) && !used.has(plain(word))).slice(0, hardness[stage].words);
   return {
     kind: 'build', key, joiner: ' ', solution: phrase.en, say: phrase.en,
-    tiles: scramble(phraseWords(phrase.en), ' '),
+    tiles: scramble([...words, ...more], ' '),
     title: listen ? t('Eshitgan gapingni tuz') : t('Gapni inglizcha tuz'),
     prompt: listen ? { text: phrase.en, say: phrase.en, hideText: true } : { text: t(phrase.uz) },
   };
@@ -168,19 +189,19 @@ export function levelStep(key: string): Step {
   return wordStep('nameIt', toCard({ lessonId: id, word: getLesson(id)!.words.find((word) => word.english === item)! }), 4);
 }
 
-function phraseSteps(id: string, style: Style): Step[] {
+function phraseSteps(id: string, stage: number): Step[] {
   const lesson = getPhraseLesson(id)!;
   const keyed = lesson.items.map((phrase, index) => ({ phrase, key: `${id}:${index}` }));
   const meaning = ({ phrase, key }: typeof keyed[number]): Step => ({
     kind: 'choice', layout: 'text', key, title: t('Gap nimani bildiradi?'), solution: t(phrase.uz), say: phrase.en, answer: phrase.uz,
-    prompt: { text: phrase.en, say: phrase.en },
+    prompt: { text: phrase.en, say: phrase.en, hideText: stage > 2 },
     options: shuffle([phrase.uz, ...shuffle(lesson.items.filter((item) => item !== phrase)).slice(0, 2).map((item) => item.uz)]).map((uz) => ({ id: uz, label: t(uz) })),
   });
   return [
     { kind: 'tip', title: t(lesson.title), pattern: t(lesson.pattern), text: t(lesson.tip), examples: lesson.items.slice(0, 2) },
     ...shuffle(keyed).slice(0, 3).map(meaning),
     ...shuffle(keyed).map(({ phrase, key }) => fillPhrase(key, phrase)),
-    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, style !== 'easy' && index % 2 === 1)),
+    ...shuffle(keyed).map(({ phrase, key }, index) => buildPhrase(key, phrase, isHeard(stage, index), stage)),
   ];
 }
 
@@ -211,40 +232,40 @@ function hearSentence({ card, key, sentence }: SentenceCard): Step {
   };
 }
 
-function sentenceSteps(cards: SentenceCard[], title: string, style: Style): Step[] {
+function sentenceSteps(cards: SentenceCard[], title: string, style: Style, stage: number): Step[] {
   const read = (list: SentenceCard[]): Step => ({
     kind: 'read', title, lines: list.map(({ card, sentence }) => ({ english: sentence.en, uzbek: sentence.uz, imageKey: picture(card) })),
   });
-  const build = (list: SentenceCard[]) => shuffle(list).map(({ key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: [] }, style !== 'easy' && index % 2 === 1));
-  if (style === 'easy') return [read(cards), ...shuffle(cards).map(hearSentence), ...shuffle(cards).map((item) => fillSentence(item, 3)), ...build(cards).slice(0, 3)];
+  const build = (list: SentenceCard[]) => shuffle(list).map(({ card, key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: others(card, 2).map((word) => word.english.toLowerCase()) }, isHeard(stage, index), stage));
+  if (style === 'easy') return [read(cards), ...shuffle(cards).map(hearSentence), ...shuffle(cards).map((item) => fillSentence(item, 3)), ...build(cards).slice(0, 3 + stage)];
   const [first, second] = [cards.slice(0, 4), cards.slice(4)];
   return [
-    read(first), ...shuffle(first).map((item) => fillSentence(item, 4)),
-    read(second), ...shuffle(second).map((item) => fillSentence(item, 4)),
-    ...build(cards).slice(0, 5),
+    // Later stages choose less and build more.
+    read(first), ...shuffle(first).map((item) => fillSentence(item, 4)).slice(0, 6 - stage),
+    read(second), ...shuffle(second).map((item) => fillSentence(item, 4)).slice(0, 6 - stage),
+    ...build(cards).slice(0, [0, 0, 5, 6, 8][stage]),
   ];
 }
 
-/** The lesson at the end of a unit: a bit of every topic, sentence and rule in it. */
-function checkSteps(unitId: string, style: Style): Step[] {
-  const unit = units.find((item) => item.id === unitId);
-  if (!unit) return [];
-  const topics = [...new Set(unit.nodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]))];
+/** The lesson at the end of a unit, or the exam of a stage: a bit of every topic, sentence and rule in it. */
+function checkSteps(nodes: Node[], style: Style, stage: number, exam = false): Step[] {
+  if (!nodes.length) return [];
+  const topics = [...new Set(nodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]))];
   const choices = style === 'easy' ? 3 : 4;
   // Taken in turns, so that every topic of the unit appears.
   const deal = <T,>(lists: T[][], count: number) => {
     const mixed = lists.map((list) => shuffle(list));
     return Array.from({ length: count }, (_, i) => mixed[i % mixed.length][Math.floor(i / mixed.length)]).filter(Boolean);
   };
-  const cards = deal(topics.map((lessonId) => getLesson(lessonId)!.words.map((word) => toCard({ lessonId, word }))), style === 'easy' ? 6 : 8);
-  const rules = unit.nodes.filter((node) => node.kind === 'phrases').map((node) => getPhraseLesson(node.id)!.items.map((phrase, index) => ({ phrase, key: `${node.id}:${index}` })));
-  const lines = deal(topics.map((lessonId) => sentenceCards(lessonId)), style === 'easy' ? 5 : 6);
-  const kinds = reviewOrder[style];
+  const cards = deal(topics.map((lessonId) => getLesson(lessonId)!.words.map((word) => toCard({ lessonId, word }))), exam ? 10 : style === 'easy' ? 6 : 8);
+  const rules = nodes.filter((node) => node.kind === 'phrases').map((node) => getPhraseLesson(node.id)!.items.map((phrase, index) => ({ phrase, key: `${node.id}:${index}` })));
+  const lines = deal(topics.map((lessonId) => sentenceCards(lessonId)), exam ? 6 : style === 'easy' ? 5 : 6);
+  const kinds = reviewOrder[stage];
   return [
-    ...cards.map((card, index) => wordStep(kinds[index % kinds.length], card, choices)),
-    ...(rules.length ? shuffle(deal(rules, 4)).map(({ key, phrase }) => fillPhrase(key, phrase)) : []),
+    ...cards.map((card, index) => wordStep(kinds[index % kinds.length], card, choices, stage)),
+    ...(rules.length ? shuffle(deal(rules, exam ? 6 : 4)).map(({ key, phrase }) => fillPhrase(key, phrase)) : []),
     ...lines.slice(0, 3).map((item) => fillSentence(item, choices)),
-    ...lines.slice(3).map(({ key, sentence }) => buildPhrase(key, { ...sentence, wrong: [] }, false)),
+    ...lines.slice(3).map(({ card, key, sentence }, index) => buildPhrase(key, { ...sentence, wrong: others(card, 2).map((word) => word.english.toLowerCase()) }, stage > 2 && isHeard(stage, index), stage)),
   ];
 }
 
@@ -300,9 +321,16 @@ export function pathWords(stage: number): ReviewCard[] {
   return lessons.filter((lesson) => ids.has(lesson.id)).flatMap((lesson) => lesson.words.map((word) => ({ lessonId: lesson.id, word })));
 }
 
-function gameSteps(id: string, stage: number): Step[] {
+function gameSteps(id: string, stage: number, memory: Memory): Step[] {
   const style = styleOfStage(stage);
-  const cards = shuffle(pathWords(stage)).map(toCard);
+  const met = metWords(memory.progress, memory.schedule);
+  const known = pathWords(units.length).filter((card) => met[wordKey(card.lessonId, card.word.english)]);
+  // Nothing in a game comes before its lesson; only somebody without any lesson sees the first words of the path.
+  const learned = (card: Card) => {
+    const pool = card.pool.filter((word) => met[wordKey(card.lessonId, word.english)]);
+    return pool.length > 3 ? { ...card, pool } : card;
+  };
+  const cards = shuffle(known.length ? known : pathWords(0).slice(0, 8)).map(toCard).map(learned);
   const illustrated = cards.filter((card) => picture(card));
   switch (id) {
     case 'letters': {
@@ -325,18 +353,22 @@ function gameSteps(id: string, stage: number): Step[] {
     }
     case 'pairs': {
       const size = style === 'easy' ? 4 : 5;
-      return [0, 1, 2].map((round) => pairStep(cards.slice(round * size, (round + 1) * size)));
+      return [0, 1, 2].map((round) => cards.slice(round * size, (round + 1) * size)).filter((list) => list.length > 1).map(pairStep);
     }
-    case 'listen':
-      return shuffle(pictureRounds[style]).slice(0, 5).map((round) => {
+    case 'listen': {
+      const rounds = shuffle([...pictureRounds.easy, ...pictureRounds.full]).filter((round) => met[wordKey(round.lessonId, round.answer)]);
+      // Until there are enough such sentences, the kitten asks for single words.
+      const words = illustrated.map(({ word, lessonId }) => ({ say: word.english, uz: word.uzbek, lessonId, answer: word.english })).filter((item) => !rounds.some((round) => round.answer === item.answer));
+      return [...rounds, ...words].slice(0, 5).map((round) => {
         const word = getLesson(round.lessonId)!.words.find((item) => item.english === round.answer)!;
-        const card = toCard({ lessonId: round.lessonId, word });
+        const card = learned(toCard({ lessonId: round.lessonId, word }));
         return {
           kind: 'choice', layout: 'picture', key: card.key, title: t('Tingla va rasmni tanla'), say: word.english, answer: word.english,
           solution: `${word.english}: ${t(round.uz)}`, prompt: { text: round.say, say: round.say, hideText: style === 'easy' },
           options: shuffle([word, ...others(card, style === 'easy' ? 2 : 3)]).map((item) => ({ id: item.english, label: t(item.uzbek), imageKey: picture(card, item) })),
         };
       });
+    }
     case 'memory':
       return illustrated.slice(0, 5).map((card) => {
         const shown = shuffle([card.word, ...others(card, style === 'easy' ? 2 : 3)]);
@@ -346,15 +378,17 @@ function gameSteps(id: string, stage: number): Step[] {
           options: shuffle(shown).map((word) => ({ id: word.english, label: word.english })),
         };
       });
-    case 'chat':
-      return shuffle(chats[style]).slice(0, 4).map((item) => ({
+    case 'chat': {
+      const open = chats.filter((item) => met[item.after] || memory.progress[item.after] !== undefined);
+      return shuffle(open.length > 1 ? open : chats.slice(0, 2)).slice(0, 4).map((item) => ({
         kind: 'choice', layout: 'text', key: item.say, title: t('Mushukchaga javob ber'), say: item.answer, solution: item.answer, answer: item.answer,
         prompt: { text: item.say, say: item.say }, options: shuffle([item.answer, ...item.wrong]).map((label) => ({ id: label, label })),
       }));
+    }
     case 'sentence': {
-      const ids = new Set(nodesUpTo(stage).filter((node) => node.kind === 'phrases').map((node) => node.id));
-      return shuffle(phraseLessons.filter((lesson) => ids.has(lesson.id)).flatMap((lesson) => lesson.items)).slice(0, 6)
-        .map((phrase) => buildPhrase(phrase.en, phrase, false));
+      const ready = phraseLessons.filter((lesson) => memory.progress[lesson.id] !== undefined);
+      return shuffle((ready.length ? ready : phraseLessons.slice(0, 1)).flatMap((lesson) => lesson.items)).slice(0, 6)
+        .map((phrase, index) => buildPhrase(phrase.en, phrase, isHeard(stage, index), stage));
     }
     case 'voice':
       return cards.slice(0, 4).map((card) => ({ kind: 'voice', word: card.word, imageKey: wordKey(card.lessonId, card.word.english) }));
@@ -365,28 +399,32 @@ function gameSteps(id: string, stage: number): Step[] {
 
 type Memory = { progress: Record<string, number>; difficult: string[]; schedule: ReviewSchedule };
 
-const reviewOrder: Record<Style, WordExercise[]> = {
-  easy: ['picture', 'nameIt', 'listenPicture', 'toEnglish'],
-  full: ['toEnglish', 'spell', 'listenWord', 'nameIt'],
-};
+const reviewOrder: WordExercise[][] = [
+  ['picture', 'nameIt', 'listenPicture', 'toEnglish'],
+  ['nameIt', 'listenPicture', 'toEnglish', 'listenWord'],
+  ['toEnglish', 'spell', 'listenWord', 'nameIt'],
+  ['spell', 'toEnglish', 'listenSpell', 'toUzbek'],
+  ['listenSpell', 'toEnglish', 'spell'],
+];
 
 /** Turns an address such as `colors~1`, `g-can`, `story-park`, `game-pairs` or `review` into a playable session. */
 /** Lessons keep the style of their place on the path; games and reviews follow the stage of the learner. */
 export function buildSession(id: string, stage: number, memory: Memory): Session | null {
   const style = styleOf(id) ?? styleOfStage(stage);
+  const own = styleOf(id) ? stageOfLesson(id) : stage;
   if (id === 'review' || id === 'mistakes') {
     const cards = (id === 'review'
       ? getReviewCards(memory.progress, memory.difficult, memory.schedule, 10)
       : getMistakeCards(memory.difficult, 10)).map(toCard);
-    const kinds = reviewOrder[style];
+    const kinds = reviewOrder[stage];
     return {
       id, kind: 'review', title: id === 'review' ? t('Takrorlash') : t('Xatolar ustida ishlash'), keys: cards.map((card) => card.key),
-      steps: cards.map((card, index) => wordStep(kinds[index % kinds.length], card, style === 'easy' ? 3 : 4)),
+      steps: cards.map((card, index) => wordStep(kinds[index % kinds.length], card, style === 'easy' ? 3 : 4, stage)),
     };
   }
   if (id.startsWith('game-')) {
     const game = gameList.find((item) => `game-${item.id}` === id);
-    return game ? { id, kind: 'game', title: t(game.title), keys: [], steps: gameSteps(game.id, stage) } : null;
+    return game ? { id, kind: 'game', title: t(game.title), keys: [], steps: gameSteps(game.id, stage, memory) } : null;
   }
   if (id.startsWith('story-')) {
     const story = stories.find((item) => `story-${item.id}` === id);
@@ -422,15 +460,19 @@ export function buildSession(id: string, stage: number, memory: Memory): Session
   }
   if (getPhraseLesson(id)) {
     const lesson = getPhraseLesson(id)!;
-    return { id, kind: 'phrases', title: t(lesson.title), steps: phraseSteps(id, style), keys: lesson.items.map((_, index) => `${id}:${index}`) };
+    return { id, kind: 'phrases', title: t(lesson.title), steps: phraseSteps(id, own), keys: lesson.items.map((_, index) => `${id}:${index}`) };
   }
   if (id.startsWith('abc-')) {
     const group = letterGroup(id);
     if (!group.length) return null;
     return { id, kind: 'letters', title: t('{list} harflari', { list: letterRange(group) }), steps: letterSteps(group), keys: group.map((item) => `letter:${item.letter}`) };
   }
+  if (id.startsWith('exam-')) {
+    const steps = checkSteps(stages[Number(id.slice('exam-'.length)) - 1]?.units.flatMap((unit) => unit.nodes) ?? [], style, own, true);
+    return steps.length ? { id, kind: 'phrases', title: t('Bosqich sinovi'), steps, keys: uniqueKeys(steps) } : null;
+  }
   if (id.startsWith('check-')) {
-    const steps = checkSteps(id.slice('check-'.length), style);
+    const steps = checkSteps(units.find((item) => `check-${item.id}` === id)?.nodes ?? [], style, own);
     return steps.length ? { id, kind: 'phrases', title: t('Bo‘lim yakuni'), steps, keys: uniqueKeys(steps) } : null;
   }
   const said = id.match(/^say([12]?)-(.+)$/);
@@ -438,12 +480,12 @@ export function buildSession(id: string, stage: number, memory: Memory): Session
     const cards = sentenceCards(said[2], said[1]);
     if (!cards.length) return null;
     const title = t('{title}: gaplar', { title: t(getLesson(said[2])!.title) });
-    return { id, kind: 'phrases', title, steps: sentenceSteps(cards, title, said[1] ? 'easy' : 'full'), keys: cards.map((item) => item.key) };
+    return { id, kind: 'phrases', title, steps: sentenceSteps(cards, title, said[1] ? 'easy' : 'full', said[1] ? Math.min(own, 1) : Math.max(own, 2)), keys: cards.map((item) => item.key) };
   }
   const [lessonId, part] = id.split('~');
   const lesson = getLesson(lessonId);
   if (!lesson || (part && part !== '1' && part !== '2')) return null;
   const chosen = part ? lesson.words.slice((Number(part) - 1) * 4, Number(part) * 4) : lesson.words;
   const cards = chosen.map((word) => toCard({ lessonId, word }));
-  return { id, kind: 'words', title: t(lesson.title), keys: cards.map((card) => card.key), steps: wordSteps(cards, part ? 'easy' : 'full') };
+  return { id, kind: 'words', title: t(lesson.title), keys: cards.map((card) => card.key), steps: wordSteps(cards, part ? 'easy' : 'full', part ? Math.min(own, 1) : Math.max(own, 2)) };
 }
