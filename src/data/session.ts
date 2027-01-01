@@ -231,7 +231,17 @@ function understands(memory: Memory) {
     ...Object.entries(sentences).flatMap(([id, list]) => list.filter((_, index) => done(`say-${id}`) || done(`say${index < 4 ? 1 : 2}-${id}`)).map((item) => item.en)),
   ];
   const known = new Set(texts.flatMap(stems));
-  return (...said: string[]) => said.every((text) => stems(text).every((word) => known.has(word)));
+  return (...said: string[]) => said.every((text) => stems(text).every((word) => !word || known.has(word)));
+}
+
+let latest: { memory: Memory; clear: ReturnType<typeof understands> } | undefined;
+/** The same for the buttons and headings of the home: worked out once until something new is learned. */
+export function clearTo(progress: Memory['progress'], schedule: Memory['schedule']) {
+  if (latest?.memory.progress !== progress || latest.memory.schedule !== schedule) {
+    const memory: Memory = { progress, difficult: [], schedule };
+    latest = { memory, clear: understands(memory) };
+  }
+  return latest.clear;
 }
 
 /** Topic words that this lesson of the path comes before: they are not laid among the pieces of a sentence. */

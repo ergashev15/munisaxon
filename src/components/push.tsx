@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type 
 import Animated, { cubicBezier } from 'react-native-reanimated';
 import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
+import { useClear } from '@/state/clear';
 import { easeOut, theme } from '@/theme';
 
 type Props = Omit<PressableProps, 'style' | 'children'> & {
@@ -51,8 +52,12 @@ const looks = {
   quiet: { face: theme.card, text: theme.brand },
 };
 
-export function Button({ label, own, look = 'main', disabled, icon, ...props }: Omit<Props, 'children'> & { label: string; /** The same in the learner's language, under an English label. */ own?: string; look?: keyof typeof looks; icon?: ReactNode }) {
+export function Button({ label: said, own: meaning, look = 'main', disabled, icon, ...props }: Omit<Props, 'children'> & { label: string; /** The same in the learner's language, under an English label; alone as long as the English is not learned. */ own?: string; look?: keyof typeof looks; icon?: ReactNode }) {
   const { face, text } = looks[look];
+  const clear = useClear();
+  const both = !meaning || clear(said);
+  const label = both ? said : meaning;
+  const own = both ? meaning : undefined;
   return (
     <Push accessibilityLabel={own ? `${label}, ${own}` : undefined} {...props} disabled={disabled} accessibilityState={{ disabled: !!disabled }}
       face={disabled ? '#DDE6CC' : face} radius={26} border={look === 'quiet' ? theme.line : undefined}

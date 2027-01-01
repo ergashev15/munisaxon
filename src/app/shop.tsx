@@ -13,12 +13,14 @@ import { describeNode, isOpen, pathNodes, reachedStage, stageOfLesson } from '@/
 import { roomOf, rooms } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
+import { useClear } from '@/state/clear';
 import { useProgress } from '@/state/progress';
 import { theme, ui } from '@/theme';
 
 /** Things for the kitten's room. Only things whose words have been learned are for sale; the others of this stage are shadows that lead to their lesson, and those of later stages are not shown at all. Whoever finds the English name may buy it; the stars come only from lessons. */
 export default function ShopScreen() {
   const { progress, stats, sounds, start, buyForCat, paintRoom } = useProgress();
+  const clear = useClear();
   const stars = starsLeft(stats.xp, stats.home);
   const met = metWords(progress, stats.reviewSchedule);
   const cheapest = cheapestFood(met);
@@ -58,8 +60,8 @@ export default function ShopScreen() {
   };
 
   return (
-    <Screen back maxWidth={620} title="Shop" detail={t('Do‘kon')}>
-      {stars < Math.min(cheapest, goods[0].price) && <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
+    <Screen back maxWidth={620} title={clear('Shop') ? 'Shop' : t('Do‘kon')} detail={clear('Shop') ? t('Do‘kon') : undefined}>
+      {stars < Math.min(cheapest, goods[0].price) && <Button label={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
       <View accessible accessibilityLabel={t('{n} yulduz', { n: stars })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="star" size={28} /><Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900' }}>{stars}</Text>
       </View>
@@ -130,7 +132,7 @@ export default function ShopScreen() {
         })}
       </View>
       {closed.size > 0 && <View style={{ gap: 10 }}>
-        <Both english="Learn to unlock" own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
+        <Both own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
         {[...closed].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([lesson, items]) => {
           const ready = isOpen(start, { progress, stats }, lesson);
           return <Push key={lesson} disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>

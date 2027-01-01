@@ -10,6 +10,7 @@ import { boxOf, depth, fit, HOME, KITTEN_KEY, placedIn, placeOf, restOf, settle,
 import type { Done } from '@/data/curriculum';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
+import { useClear } from '@/state/clear';
 import { useNight } from '@/state/night';
 import { useProgress } from '@/state/progress';
 import { easeOut, theme } from '@/theme';
@@ -46,6 +47,7 @@ export type Said = { key: string; english?: string; own: string; sentence: strin
 /** A whole room. Touching a thing says its name, and the kitten walks to it and does something with it. `from` is the side the kitten comes in from. While it is being furnished, a touch only says the name; the row below puts things in and away. */
 export function RoomScene({ room, width, height, from, onSay, furnishing }: { room: Room; width: number; height: number; from: 1 | -1; onSay: (said: Said | null) => void; furnishing: boolean }) {
   const { progress, stats, sounds, dragThing } = useProgress();
+  const clear = useClear();
   const { home } = stats;
   const met = metWords(progress, stats.reviewSchedule);
   const done = { progress, stats };
@@ -139,6 +141,7 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
     if (piece.up && piece.at) go([piece.at[0], piece.y + 0.03], () => jump(piece.at!, act));
     else go(piece.at ?? spot, act);
   };
+  const thank = (word = 'Thanks') => { if (clear(word)) speak(word); };
   const pet = () => {
     stop();
     setClip(null);
@@ -153,9 +156,9 @@ export function RoomScene({ room, width, height, from, onSay, furnishing }: { ro
       ask(others[Math.floor(Math.random() * others.length)]);
       return;
     }
-    if (petted.current % 3 === 2) { setAct(null); speak(met['actions:Jump'] ? 'Jump' : 'Thanks'); jump(spot, rest); return; }
+    if (petted.current % 3 === 2) { setAct(null); thank(met['actions:Jump'] ? 'Jump' : 'Thanks'); jump(spot, rest); return; }
     setAct('pet');
-    speak('Thanks');
+    thank();
     later(rest, 2700);
   };
 

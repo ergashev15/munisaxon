@@ -13,6 +13,7 @@ import { cheapestFood, goodsFor, isCaredFor, isNamed, isRoomOpen, knownCares, ne
 import { placedIn, roomOf, rooms } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
+import { useClear } from '@/state/clear';
 import { useProgress } from '@/state/progress';
 import { theme, ui } from '@/theme';
 
@@ -22,6 +23,7 @@ export default function RoomScreen() {
   const { progress, stats } = useProgress();
   const { home, xp } = stats;
   const insets = useSafeAreaInsets();
+  const clear = useClear();
   const { width, height, fontScale } = useWindowDimensions();
   const met = metWords(progress, stats.reviewSchedule);
   const open = rooms.filter((room) => isRoomOpen(room, met, home));
@@ -78,7 +80,7 @@ export default function RoomScreen() {
           <Push onPress={() => router.push({ pathname: '/shop', params: { room: room.id } })} accessibilityLabel={`${t('Do‘kon')}, ${t('{n} yulduz', { n: stars })}`} radius={16} border={buyable ? theme.action : theme.line}
             style={{ height: 48, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12 }}>
             <Icon name="star" size={22} /><Text maxFontSizeMultiplier={1.3} style={{ fontSize: 17, lineHeight: 23, fontWeight: '900' }}>{stars}</Text>
-            {!short && <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 15, lineHeight: 21, fontWeight: '800', color: theme.brand }}>Shop</Text>}
+            {!short && <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 15, lineHeight: 21, fontWeight: '800', color: theme.brand }}>{clear('Shop') ? 'Shop' : t('Do‘kon')}</Text>}
           </Push>
         </View>
         {furnishing ? null : said ? <Push onPress={() => speak(said.spoken ?? (said.english ? [said.english, said.sentence] : said.sentence))} accessibilityLiveRegion="polite" accessibilityLabel={`${said.english ?? said.own}. ${said.sentence}`} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
@@ -91,17 +93,17 @@ export default function RoomScreen() {
           </View>
         </Push> : empty && <View style={{ backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, padding: 14, gap: 10 }}>
           <Both center english="My room is empty." own={t('Xonam bo‘m-bo‘sh.')} />
-          <Button label={buyable ? 'Decorate' : 'Learn to unlock'} own={buyable ? t('Bezash') : t('Darsda o‘rgansang, ochiladi')} onPress={() => (buyable ? decorate() : router.push({ pathname: '/shop', params: { room: room.id } }))} />
+          <Button label={buyable ? t('Bezash') : t('Darsda o‘rgansang, ochiladi')} onPress={() => (buyable ? decorate() : router.push({ pathname: '/shop', params: { room: room.id } }))} />
         </View>}
       </View>
       {furnishing ? <RoomTray room={room} width={width} height={bar} onDone={() => setFurnishing(false)} /> : <View style={{ height: bar, width: Math.min(width, 560), paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {arrow(-1)}
         {care && <View style={{ flex: 1, minWidth: 0 }}>
-          {poor ? <Button label="Earn stars" own={t('Yulduz yig‘ish')} onPress={() => router.replace('/')} />
+          {poor ? <Button label={t('Yulduz yig‘ish')} onPress={() => router.replace('/')} />
               : <Button label={isNamed(care, known) ? care.english : t(care.title)} own={cared ? t('Bajarildi') : isNamed(care, known) ? t(care.title) : undefined} disabled={cared} look={next?.id === care.id ? 'main' : 'quiet'} onPress={() => router.push({ pathname: '/care/[id]', params: { id: care.id } })} />}
         </View>}
-        {care ? <Push onPress={decorate} accessibilityLabel={`Decorate, ${t('Bezash')}`} radius={18} border={theme.line} style={{ width: 52, height: 56, alignItems: 'center', justifyContent: 'center' }}><Icon name="sofa" size={28} color={theme.brand} /></Push>
-          : <View style={{ flex: 1, minWidth: 0 }}><Button look="quiet" label="Decorate" own={t('Bezash')} onPress={decorate} /></View>}
+        {care ? <Push onPress={decorate} accessibilityLabel={t('Bezash')} radius={18} border={theme.line} style={{ width: 52, height: 56, alignItems: 'center', justifyContent: 'center' }}><Icon name="sofa" size={28} color={theme.brand} /></Push>
+          : <View style={{ flex: 1, minWidth: 0 }}><Button look="quiet" label={t('Bezash')} onPress={decorate} /></View>}
         {arrow(1)}
       </View>}
     </View>

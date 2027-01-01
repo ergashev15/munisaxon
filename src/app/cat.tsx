@@ -57,11 +57,11 @@ export default function CatScreen() {
         </View>
       </View>
       {before ? <Button label={t('Avval dars: {title}', { title: describeNode({ id: before, kind: 'words' }).title })} onPress={() => learn(before)} />
-        : !known.length || (next?.id === 'food' && stars < cheapest) ? <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />
+        : !known.length || (next?.id === 'food' && stars < cheapest) ? <Button label={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />
         : next && <Button label={isNamed(next, { progress, stats }) ? next.english : t(next.title)} own={isNamed(next, { progress, stats }) ? t(next.title) : undefined} onPress={() => { const room = rooms.find((item) => item.care === next.id); router.push(room ? { pathname: '/room/[id]', params: { id: room.id } } : { pathname: '/care/[id]', params: { id: next.id } }); }} />}
       {canRemind && reminders === null && known.some((care) => care.id === 'food') && (
         <View style={{ gap: 12, padding: ui.space.card, borderRadius: 20, backgroundColor: theme.brandSoft }}>
-          <Both center english="Can I remind you when I am hungry?" own={t('Och qolsam, senga eslataymi?')} />
+          <Both center own={t('Och qolsam, senga eslataymi?')} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><Button look="quiet" label="No" own={t('Yo‘q')} onPress={() => { void setReminders(false); }} /></View>
             <View style={{ flex: 1 }}><Button label="Yes" own={t('Ha')} onPress={() => { void setReminders(true); }} /></View>

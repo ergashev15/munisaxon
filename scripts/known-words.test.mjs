@@ -77,6 +77,7 @@ test('after every step of the path the tasks, games, care and rooms open in orde
     for (const care of home.knownCares(met)) {
       see(care.id, [home.lineOf(care, done).ask, ...home.careRequests(care.id, stage < 2 ? 'easy' : 'full', met, 50).flatMap((request) => [request.say ?? home.requestText(care.id, request.target.english), ...request.options.map((option) => option.english)])]);
     }
+    for (const room of rooms) for (const piece of room.pieces) if (piece.care && home.isRoomOpen(room, met, done.stats.home)) see(`${room.id}, ${piece.key}`, [home.lineOf(piece, done).say, piece.empty?.say, piece.turn?.say]);
     for (const room of rooms) for (const piece of room.pieces) if (met[piece.key]) see(room.id, [home.lineOf(piece, done).say, piece.turn?.say]);
   });
   assert.deepEqual([...problems], []);

@@ -9,6 +9,7 @@ import { cares, catStage, illFilm, isCaredFor, isNamed, isRoomOpen, knownCares, 
 import { greetings, roomOf, type RoomId } from '@/data/house';
 import { metWords } from '@/data/review';
 import { t } from '@/i18n';
+import { useClear } from '@/state/clear';
 import { setNight, useNight } from '@/state/night';
 import { useProgress } from '@/state/progress';
 import { theme } from '@/theme';
@@ -68,13 +69,14 @@ function RoomDoor({ id, width, height }: { id: RoomId; width: number; height: nu
 export function KittenHouse({ width }: { width: number }) {
   const height = width * 1.25;
   const night = useNight();
+  const clear = useClear();
   const other = night ? greetings.day : greetings.night;
   return (
     <View style={{ width, height, borderRadius: 22, overflow: 'hidden' }}>
       <Image source={night ? require('../../assets/images/house/house_map_night.jpg') as number : require('../../assets/images/house/house_map.jpg') as number} accessible={false} style={{ position: 'absolute', width, height }} />
       {zones.map(([id, x, y, w, h]) => <View key={id} style={{ position: 'absolute', left: x * width, top: y * height }}><RoomDoor id={id} width={w * width} height={h * height} /></View>)}
-      <Push radius={22} border={theme.line} outer={{ position: 'absolute', left: 10, top: 10 }} onPress={() => { speak(other.say); setNight(!night); }}
-        accessibilityLabel={`${other.say} ${t(other.uz)}`} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name={night ? 'sun' : 'moon'} size={26} /></Push>
+      <Push radius={22} border={theme.line} outer={{ position: 'absolute', left: 10, top: 10 }} onPress={() => { if (clear(other.say)) speak(other.say); setNight(!night); }}
+        accessibilityLabel={clear(other.say) ? `${other.say} ${t(other.uz)}` : t(other.uz)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name={night ? 'sun' : 'moon'} size={26} /></Push>
     </View>
   );
 }
