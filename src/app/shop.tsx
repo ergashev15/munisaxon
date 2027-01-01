@@ -61,7 +61,7 @@ export default function ShopScreen() {
 
   return (
     <Screen back maxWidth={620} title={clear('Shop') ? 'Shop' : t('Do‘kon')} detail={clear('Shop') ? t('Do‘kon') : undefined}>
-      {stars < Math.min(cheapest, goods[0].price) && <Button label={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
+      {stars < Math.min(cheapest, goods[0].price) && <Button label="Learn and earn stars" own={t('Dars qilib, yulduz yig‘ish')} onPress={() => router.replace('/')} />}
       <View accessible accessibilityLabel={t('{n} yulduz', { n: stars })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="star" size={28} /><Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900' }}>{stars}</Text>
       </View>
@@ -132,7 +132,7 @@ export default function ShopScreen() {
         })}
       </View>
       {closed.size > 0 && <View style={{ gap: 10 }}>
-        <Both own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
+        <Both english="Learn to unlock" own={t('Darsda o‘rgansang, ochiladi')} style={{ ...ui.type.section, fontWeight: '900' }} />
         {[...closed].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([lesson, items]) => {
           const ready = isOpen(start, { progress, stats }, lesson);
           return <Push key={lesson} disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => learn(lesson)} accessibilityRole="link" border={theme.line} face={theme.ground} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>

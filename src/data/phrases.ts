@@ -389,6 +389,18 @@ export const phraseLessons: PhraseLesson[] = [
     ],
   },
   {
+    id: 'g-kitten-home', title: 'Mushukcha uyidagi so‘zlar', description: 'Uychadagi yozuvlar', pattern: 'Learn and earn stars!',
+    tip: 'Bu so‘zlarni mushukcha uyida ko‘rasan va eshitasan.',
+    items: [
+      { en: 'Learn and earn stars!', uz: 'Dars qilib, yulduz yig‘!', gap: 'earn', wrong: ['eat', 'open'] },
+      { en: 'Learn to unlock the room.', uz: 'Xona ochilishi uchun dars qil.', gap: 'unlock', wrong: ['draw', 'wash'] },
+      { en: 'My room is empty.', uz: 'Xonam bo‘m-bo‘sh.', gap: 'empty', wrong: ['big', 'clean'] },
+      { en: 'I want to decorate my room.', uz: 'Xonamni bezamoqchiman.', gap: 'decorate', wrong: ['eat', 'read'] },
+      { en: 'Look, your kitten grew!', uz: 'Qara, mushukchang ulg‘aydi!', gap: 'grew', wrong: ['jumps', 'swims'] },
+      { en: 'Can I remind you when I am hungry?', uz: 'Och qolsam, senga eslataymi?', gap: 'remind', wrong: ['help', 'see'] },
+    ],
+  },
+  {
     id: 'g-and-but', title: 'Va, lekin, yoki', description: 'Ikkita gapni bog‘laymiz', pattern: 'and · but · or',
     tip: 'And - va, but - lekin, or - yoki.',
     items: [

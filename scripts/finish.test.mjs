@@ -154,7 +154,7 @@ test('the path has every topic once, and its lessons open one after another', ()
   assert.equal(new Set(ids).size, ids.length);
   const topics = new Set(pathNodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]));
   assert.deepEqual(lessons.map((lesson) => lesson.id).filter((id) => !topics.has(id)), []);
-  for (const [kind, count] of [['phrases', 81], ['story', 32], ['talk', 19]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
+  for (const [kind, count] of [['phrases', 82], ['story', 32], ['talk', 19]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
   assert.equal(styleOf('colors~1'), 'easy');
   assert.equal(styleOf('school'), 'full');
   const done = { progress: {}, stats: { stories: {}, dialogues: {} } };

@@ -93,17 +93,17 @@ export default function RoomScreen() {
           </View>
         </Push> : empty && <View style={{ backgroundColor: theme.card, borderRadius: 18, borderWidth: 2, borderColor: theme.line, padding: 14, gap: 10 }}>
           <Both center english="My room is empty." own={t('Xonam bo‘m-bo‘sh.')} />
-          <Button label={buyable ? t('Bezash') : t('Darsda o‘rgansang, ochiladi')} onPress={() => (buyable ? decorate() : router.push({ pathname: '/shop', params: { room: room.id } }))} />
+          <Button label={buyable ? 'Decorate' : 'Learn to unlock'} own={buyable ? t('Bezash') : t('Darsda o‘rgansang, ochiladi')} onPress={() => (buyable ? decorate() : router.push({ pathname: '/shop', params: { room: room.id } }))} />
         </View>}
       </View>
       {furnishing ? <RoomTray room={room} width={width} height={bar} onDone={() => setFurnishing(false)} /> : <View style={{ height: bar, width: Math.min(width, 560), paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {arrow(-1)}
         {care && <View style={{ flex: 1, minWidth: 0 }}>
-          {poor ? <Button label={t('Yulduz yig‘ish')} onPress={() => router.replace('/')} />
+          {poor ? <Button label="Earn stars" own={t('Yulduz yig‘ish')} onPress={() => router.replace('/')} />
               : <Button label={isNamed(care, known) ? care.english : t(care.title)} own={cared ? t('Bajarildi') : isNamed(care, known) ? t(care.title) : undefined} disabled={cared} look={next?.id === care.id ? 'main' : 'quiet'} onPress={() => router.push({ pathname: '/care/[id]', params: { id: care.id } })} />}
         </View>}
         {care ? <Push onPress={decorate} accessibilityLabel={t('Bezash')} radius={18} border={theme.line} style={{ width: 52, height: 56, alignItems: 'center', justifyContent: 'center' }}><Icon name="sofa" size={28} color={theme.brand} /></Push>
-          : <View style={{ flex: 1, minWidth: 0 }}><Button look="quiet" label={t('Bezash')} onPress={decorate} /></View>}
+          : <View style={{ flex: 1, minWidth: 0 }}><Button look="quiet" label="Decorate" own={t('Bezash')} onPress={decorate} /></View>}
         {arrow(1)}
       </View>}
     </View>

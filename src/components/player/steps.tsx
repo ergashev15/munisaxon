@@ -123,6 +123,24 @@ export function TipStep({ step }: { step: Extract<Step, { kind: 'tip' }> }) {
   );
 }
 
+/** What a story or talk says for the first time. */
+export function NewStep({ step }: { step: Extract<Step, { kind: 'new' }> }) {
+  return (
+    <View style={{ gap: 14 }}>
+      <StepTitle>{step.title}</StepTitle>
+      {step.words.map(({ english, uzbek }) => (
+        <View key={english} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+          <ListenKey text={english} size={46} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 19, lineHeight: 26, fontWeight: '900' }}>{english}</Text>
+            <Text style={{ fontSize: 16, lineHeight: 23, color: theme.muted }}>{t(uzbek)}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function ReadStep({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   return (
     <View style={{ gap: 18 }}>

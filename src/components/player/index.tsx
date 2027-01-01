@@ -8,7 +8,7 @@ import { Icon } from '@/components/icon';
 import { Kitten } from '@/components/kitten';
 import type { Status } from '@/components/player/parts';
 import { Result } from '@/components/player/result';
-import { BuildStep, ChoiceStep, LetterStep, PairsStep, ReadStep, TipStep, VoiceStep, WordStep, type StepProps } from '@/components/player/steps';
+import { BuildStep, ChoiceStep, LetterStep, PairsStep, NewStep, ReadStep, TipStep, VoiceStep, WordStep, type StepProps } from '@/components/player/steps';
 import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
@@ -163,6 +163,7 @@ export function Player({ session, onExit, onAgain, next: following, enough, onPr
           {step.kind === 'letter' && <LetterStep step={step} />}
           {step.kind === 'tip' && <TipStep step={step} />}
           {step.kind === 'read' && <ReadStep step={step} />}
+          {step.kind === 'new' && <NewStep step={step} />}
           {step.kind === 'voice' && <VoiceStep step={step} />}
           {step.kind === 'choice' && <ChoiceStep step={step} {...props} />}
           {step.kind === 'build' && <BuildStep step={step} {...props} />}

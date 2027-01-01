@@ -97,7 +97,7 @@ export default function CareScreen() {
         {done ? <>
           <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 36, fontWeight: '900', textAlign: 'center' }}>{care.id === 'sleep' ? 'Good night!' : 'I am happy, thanks!'}</Text>
           <Text style={{ fontSize: 18, lineHeight: 26, color: theme.muted, textAlign: 'center' }}>{care.id === 'sleep' ? t('Xayrli tun!') : t('Men xursandman, rahmat!')}</Text>
-          {!!grown && <Both center own={t('Qara, mushukchang ulg‘aydi!')} style={{ color: theme.brand }} />}
+          {!!grown && <Both center english="Look, your kitten grew!" own={t('Qara, mushukchang ulg‘aydi!')} style={{ color: theme.brand }} />}
         </> : <>
           {/* On phones a growing card would stretch over the free height of the page. */}
           <View>

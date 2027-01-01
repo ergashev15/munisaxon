@@ -331,7 +331,7 @@ export const lessons: Lesson[] = [
   {
     id: 'places', title: 'Joylar', color: '#E6F3EF',
     words: [
-      { english: 'Park', uzbek: 'Bog‘', color: '#88BA8A' },
+      { english: 'Park', uzbek: 'Istirohat bog‘i', color: '#88BA8A' },
       { english: 'Library', uzbek: 'Kutubxona', color: '#AE9AC5' },
       { english: 'Hospital', uzbek: 'Kasalxona', color: '#8DB9CA' },
       { english: 'Market', uzbek: 'Bozor', color: '#D0A77E' },

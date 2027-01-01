@@ -649,7 +649,7 @@ export const stories: Story[] = [
     questions: [
       { prompt: 'What did they want to eat?', choices: ['A pizza', 'A fish', 'A salad'], answer: 'A pizza' },
       { prompt: 'What did the waiter bring first?', choices: ['A fish', 'A pizza', 'A cake'], answer: 'A fish' },
-      { prompt: 'How was the pizza?', choices: ['Delicious', 'Horrible', 'Cold'], answer: 'Delicious' },
+      { prompt: 'How was the pizza?', choices: ['Delicious', 'Hot', 'Cold'], answer: 'Delicious' },
     ],
   },
   {
@@ -678,7 +678,7 @@ export const stories: Story[] = [
     ],
     questions: [
       { prompt: 'What did the mice eat in the field?', choices: ['Wheat', 'Cake', 'Cheese'], answer: 'Wheat' },
-      { prompt: 'Who was watching them in the city?', choices: ['A cat', 'A dog', 'An eagle'], answer: 'A cat' },
+      { prompt: 'Who was watching them in the city?', choices: ['A cat', 'A dog', 'A bear'], answer: 'A cat' },
       { prompt: 'Why did the country mouse go home?', choices: ['He preferred a quiet place', 'He was ill', 'He was looking for a cake'], answer: 'He preferred a quiet place' },
     ],
   },
@@ -722,7 +722,7 @@ export const stories: Story[] = [
       { english: '“Those grapes are horrible,” he said, and he walked away.', uzbek: '«U uzumlar rasvo ekan», dedi u va ketib qoldi.', imageKey: 'fox-grapes:5' },
     ],
     questions: [
-      { prompt: 'What did the fox want?', choices: ['The grapes', 'A carrot', 'A nest'], answer: 'The grapes' },
+      { prompt: 'What did the fox want?', choices: ['The grapes', 'A carrot', 'A fish'], answer: 'The grapes' },
       { prompt: 'Why couldn’t he get them?', choices: ['They were too high', 'They were too heavy', 'They were asleep'], answer: 'They were too high' },
       { prompt: 'Were the grapes really horrible?', choices: ['No, he only said that', 'Yes, he ate one', 'Yes, a bird told him'], answer: 'No, he only said that' },
     ],

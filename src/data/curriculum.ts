@@ -145,7 +145,7 @@ const plan: Stage[] = [
     unit('m53', 'Savol beramiz', 'So‘raymiz va gaplashamiz', 1,
       [full('think'), phrases('g-do-you'), phrases('g-which')]),
     unit('m54', 'Kasblar va xaridlar', 'Kim nima qiladi?', 3,
-      [full('jobs'), phrases('g-wh'), talk('shop')]),
+      [full('jobs'), phrases('g-wh'), talk('shop'), phrases('g-kitten-home')]),
     unit('m55', 'Mitti va suvdagi jonivorlar', 'Hasharotlar va dengiz olami', 2,
       [full('insects'), phrases('g-and-but'), story('ant-grasshopper'), full('sea'), story('rabbit-turtle')]),
   ] },

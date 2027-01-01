@@ -13,7 +13,8 @@ problems = []
 # Every text shown in the learner's language needs a Russian version.
 needed = []
 house = read('data/house.ts')
-for source in (lessons, phrases, sentences, talks, games, alphabet, house):
+new_words = read('data/new-words.ts')
+for source in (lessons, phrases, sentences, talks, games, alphabet, house, new_words):
     needed += re.findall(r"\b(?:uzbek|uz|title|description|tip|prompt|speaker): '([^']+)'", source)
 needed += ['It is + rang', 'since + boshlanish · for + davomiylik']
 for source in (session, curriculum, read('app/rewards.tsx'), read('data/levels.ts')):
@@ -49,7 +50,7 @@ problems += [f'word has neither picture nor definition: {key}' for key, defined 
 problems += [f'unknown game word: {a}:{b}' for a, b in re.findall(r"lessonId: '(\w+)', answer: '(\w+)'", games) if f'{a}:{b}' not in words]
 
 audio = set(re.findall(r"^  '([^']+)': require", read('data/speech-audio.ts'), re.M))
-for source in (lessons, phrases, sentences, talks, games, house):
+for source in (lessons, phrases, sentences, talks, games, house, new_words):
     problems += [f'no recording: {text}' for text in re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"(?:\bask: |: \[)'([A-Z][^']+)'", read('data/cat-home.ts')) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\b(?:letter|word): '([^']+)'", alphabet) if text not in audio]

@@ -8,6 +8,7 @@ const { pathNodes, stageOf, isOpen, nextNode } = await import('../src/data/curri
 const { lessons } = await import('../src/data/lessons.ts');
 const { phraseLessons } = await import('../src/data/phrases.ts');
 const { sentences } = await import('../src/data/sentences.ts');
+const { newWords } = await import('../src/data/new-words.ts');
 const { conversations, stories } = await import('../src/data/conversations.ts');
 const { todayTasks } = await import('../src/data/tasks.ts');
 const { openGames } = await import('../src/data/levels.ts');
@@ -20,6 +21,15 @@ const wordsIn = (text) => (text ?? '').toLowerCase().replace(/[‘’]/g, "'").m
 const stem = (word) => {
   const cut = word.replace(/'s$/, '').replace(/(ing|ed|es|s|e)$/, '');
   return cut.length > 1 && /[aeiouy]/.test(cut) ? cut : word.replace(/'s$/, '');
+};
+const roots = { "can't": 'can', went: 'go', ran: 'run', saw: 'see', came: 'come', said: 'say', ate: 'eat', was: 'is', were: 'are', had: 'have', gave: 'give', took: 'take', found: 'find', got: 'get', made: 'make', thought: 'think', felt: 'feel', sat: 'sit', brought: 'bring', fell: 'fall', blew: 'blow', told: 'tell', left: 'leave', put: 'put', won: 'win', built: 'build', flew: 'fly', drank: 'drink', slept: 'sleep', knew: 'know', began: 'begin', heard: 'hear', met: 'meet', swam: 'swim', children: 'child', mice: 'mouse', feet: 'foot', teeth: 'tooth', bought: 'buy', spent: 'spend', better: 'good' };
+/** Names, and the letters that are spelled in a talk. */
+const names = new Set(['mimi', 'anna', 'ben', 'lola', 'laylo', 'madina', 'rex', 'jasur', 'kamila', 'khiva', 'london', 'brown']);
+/** For reading, "ran" and "running" belong to "run", and "didn't" to "did". */
+const root = (word) => {
+  const whole = word.replace(/'(s|m|re|ll|d)$/, '').replace(/n't$/, '');
+  const cut = stem(roots[word] ?? roots[whole] ?? whole);
+  return cut.length > 3 && cut.at(-1) === cut.at(-2) ? cut.slice(0, -1) : cut;
 };
 const half = (list, part) => (part === '1' ? list.slice(0, 4) : part === '2' ? list.slice(4) : list);
 const talkOf = (node) => conversations.find((item) => `talk-${item.id}` === node.id);
@@ -81,6 +91,25 @@ test('after every step of the path the tasks, games, care and rooms open in orde
     for (const room of rooms) for (const piece of room.pieces) if (met[piece.key]) see(room.id, [home.lineOf(piece, done).say, piece.turn?.say]);
   });
   assert.deepEqual([...problems], []);
+});
+
+test('a story or talk shows every word that no lesson has taught before its text', () => {
+  const known = new Set();
+  const problems = [];
+  const learn = (texts) => texts.flatMap(wordsIn).forEach((word) => known.add(root(word)));
+  for (const node of pathNodes) {
+    const item = stories.find(({ id }) => `story-${id}` === node.id) ?? talkOf(node);
+    if (item) {
+      learn((newWords[node.id] ?? []).map((word) => word.english));
+      const english = (item.questions ?? []).filter(({ prompt }) => /^(Why|What|How|Where|When|Who|Which|Were) /.test(prompt)).flatMap(({ prompt, choices }) => [prompt, ...choices]);
+      for (const word of [...item.lines.map((line) => line.english), ...english].flatMap(wordsIn)) {
+        if (word.length > 1 && !known.has(root(word)) && !names.has(word.replace(/'s$/, ''))) problems.push(`${node.id}: ${word}`);
+      }
+    }
+    learn(taughtBy(node));
+  }
+  assert.deepEqual([...new Set(problems)], []);
+  assert.deepEqual(Object.keys(newWords).filter((id) => !pathNodes.some((node) => node.id === id)), []);
 });
 
 test('the store page asks for no build that does not exist yet', () => {

@@ -22,7 +22,7 @@ Jajji English 6-12 yoshli o‘quvchilarga ingliz tilini qisqa darslar bilan o‘
 
 Ichida nima bor:
 • 130 ta mavzu, 1040 ta inglizcha so‘z va har bir so‘zga gap
-• 81 ta grammatika darsi, 19 ta suhbat va 32 ta hikoya, ular orasida Ezop ertaklari
+• 82 ta grammatika darsi, 19 ta suhbat va 32 ta hikoya, ular orasida Ezop ertaklari
 • Har bir so‘z va gapning inglizcha talaffuzi
 • Mushukcha uyi: darsda yulduz yig‘iladi, mushukcha inglizcha so‘ragan taom olib beriladi va uyi bezatiladi
 • So‘z o‘yinlari va xato qilingan so‘zlarni qayta mashq qilish
@@ -47,7 +47,7 @@ Jajji English учит школьников 6-12 лет английскому �
 
 Что внутри:
 • 130 тем, 1040 английских слов и предложение к каждому слову
-• 81 урок грамматики, 19 диалогов и 32 истории, среди них басни Эзопа
+• 82 урока грамматики, 19 диалогов и 32 истории, среди них басни Эзопа
 • Английское произношение каждого слова и предложения
 • Дом котёнка: за уроки ребёнок получает звёзды, покупает еду, которую котёнок просит по-английски, и обставляет его дом
 • Игры со словами и повторение слов, в которых были ошибки
@@ -72,7 +72,7 @@ Stages 11-15: jobs, nature, the stage, inventions and plans for the future.
 
 Inside:
 • 130 topics, 1040 words and a sentence for every word
-• 81 grammar lessons, 19 conversations and 32 stories, with fables by Aesop among them
+• 82 grammar lessons, 19 conversations and 32 stories, with fables by Aesop among them
 • Recorded pronunciation for every word and sentence
 • The kitten’s home: lessons earn stars, the stars buy the food the kitten asks for in English and things for its room
 • Word games, and practice for the words that went wrong

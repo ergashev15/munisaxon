@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { alphabet, letterGroup, letterRange, soundsLike, type Letter } from './alphabet';
 import { conversations, stories } from './conversations';
+import { newWords } from './new-words';
 import { pathNodes, stageOfLesson, stages, styleOf, styleOfStage, units, type Node } from './curriculum';
 import { FIX } from './exam';
 import { chats, pictureRounds } from './games';
@@ -23,6 +24,7 @@ export type Step =
   | { kind: 'word'; word: Word; imageKey: string }
   | { kind: 'tip'; title: string; pattern: string; text: string; examples: Phrase[] }
   | { kind: 'read'; title: string; lines: Line[] }
+  | { kind: 'new'; title: string; words: { english: string; uzbek: string }[] }
   | { kind: 'voice'; word: Word; imageKey: string }
   | ({ kind: 'choice'; layout: 'picture' | 'text' | 'letter'; options: Option[]; answer: string } & Graded)
   | ({ kind: 'build'; tiles: string[]; joiner: '' | ' ' } & Graded)
@@ -204,6 +206,9 @@ function fillPhrase(key: string, phrase: Phrase): Step {
     options: shuffle([phrase.gap, ...phrase.wrong]).map((label) => ({ id: label, label })),
   };
 }
+
+/** The words of a story or talk that no lesson has taught yet, with their meaning, before the text. */
+const fresh = (id: string): Step[] => (newWords[id] ? [{ kind: 'new', title: t('Yangi so‘zlar'), words: newWords[id] }] : []);
 
 /** The same word in another form: "likes" is no other word than "like". */
 const stem = (word: string) => {
@@ -581,7 +586,7 @@ export function buildSession(id: string, learnerStage: number, memory: Memory): 
     return {
       id, kind: 'story', title: t(story.title), keys: story.questions.map((_, index) => `${id}:${index}`),
       steps: [
-        { kind: 'read', title: t(story.title), lines: story.lines },
+        ...fresh(id), { kind: 'read', title: t(story.title), lines: story.lines },
         ...story.questions.map((question, index): Step => ({
           kind: 'choice', layout: 'text', key: `${id}:${index}`, title: t(question.prompt), prompt: { lines: story.lines }, answer: question.answer,
           solution: t(question.answer), options: shuffle(question.choices).map((choice) => ({ id: choice, label: t(choice) })),
@@ -596,7 +601,7 @@ export function buildSession(id: string, learnerStage: number, memory: Memory): 
     return {
       id, kind: 'talk', title: t(talk.title), keys: [`${id}:answer`, `${id}:build`],
       steps: [
-        { kind: 'read', title: t(talk.title), lines: talk.lines },
+        ...fresh(id), { kind: 'read', title: t(talk.title), lines: talk.lines },
         {
           kind: 'choice', layout: 'text', key: `${id}:answer`, title: t(talk.prompt), prompt: { lines: talk.lines }, answer: talk.answer,
           say: talk.answer, solution: talk.answer,
