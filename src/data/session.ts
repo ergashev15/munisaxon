@@ -207,8 +207,17 @@ function fillPhrase(key: string, phrase: Phrase): Step {
   };
 }
 
-/** The words of a story or talk that no lesson has taught yet, with their meaning, before the text. */
-const fresh = (id: string): Step[] => (newWords[id] ? [{ kind: 'new', title: t('Yangi so‘zlar'), words: newWords[id] }] : []);
+/** The words of a story or talk that no lesson has taught yet, before the text: at most five at a time, each group followed by a round of pairs. */
+export function fresh(id: string): Step[] {
+  const words = newWords[id] ?? [];
+  const size = Math.ceil(words.length / Math.ceil(words.length / 5));
+  return words.flatMap((_, at): Step[] => {
+    if (at % size) return [];
+    const group = words.slice(at, at + size);
+    const pairs = group.map(({ english, uzbek }) => ({ key: `${id}:new:${english}`, english, uzbek: t(uzbek) }));
+    return [{ kind: 'new', title: t('Yangi so‘zlar'), words: group }, ...(pairs.length > 1 ? [{ kind: 'pairs' as const, title: t('Juftini top'), pairs }] : [])];
+  });
+}
 
 /** The same word in another form: "likes" is no other word than "like". */
 const stem = (word: string) => {

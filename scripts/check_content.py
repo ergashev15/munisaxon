@@ -22,6 +22,7 @@ for source in (session, curriculum, read('app/rewards.tsx'), read('data/levels.t
 needed += [text for pair in re.findall(r"unit\('\w+', '([^']+)', '([^']+)'", curriculum) for text in pair]
 needed += [text for group in re.findall(r"choices: \['(.+?)'\], answer", talks) for text in group.split("', '")]
 needed += re.findall(r"label: '([^']+)', icon", read('app/_layout.tsx'))
+needed += re.findall(r"\b(?:title|text): '([^']+)'", read('components/tour.tsx'))
 needed += re.findall(r"'([^']+)'", re.search(r"const praise = \[(.+?)\]", read('components/player/index.tsx')).group(1))
 needed += re.findall(r"\b(?:title|asked): '([^']+)'", read('data/cat-home.ts'))
 needed += re.findall(r": \['I have [^']+', '([^']+)'\]", read('data/cat-home.ts'))

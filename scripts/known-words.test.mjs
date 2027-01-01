@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 const { initialStats } = await import('../src/data/merge.ts');
-const { buildSession, gameList } = await import('../src/data/session.ts');
+const { buildSession, fresh, gameList } = await import('../src/data/session.ts');
 const { pathNodes, stageOf, isOpen, nextNode } = await import('../src/data/curriculum.ts');
 const { lessons } = await import('../src/data/lessons.ts');
 const { phraseLessons } = await import('../src/data/phrases.ts');
 const { sentences } = await import('../src/data/sentences.ts');
 const { newWords } = await import('../src/data/new-words.ts');
+const { ru } = await import('../src/i18n/ru.ts');
 const { conversations, stories } = await import('../src/data/conversations.ts');
 const { todayTasks } = await import('../src/data/tasks.ts');
 const { openGames } = await import('../src/data/levels.ts');
@@ -110,6 +111,19 @@ test('a story or talk shows every word that no lesson has taught before its text
   }
   assert.deepEqual([...new Set(problems)], []);
   assert.deepEqual(Object.keys(newWords).filter((id) => !pathNodes.some((node) => node.id === id)), []);
+});
+
+test('new words come in small groups, and no two words of a round of pairs mean the same', () => {
+  const problems = [];
+  for (const [id, words] of Object.entries(newWords)) {
+    const steps = fresh(id);
+    assert.equal(steps.filter(({ kind }) => kind === 'new').flatMap((step) => step.words).length, words.length, id);
+    for (const step of steps) {
+      if (step.kind === 'new' && (step.words.length > 5 || (words.length > 1 && step.words.length < 2))) problems.push(`${id}: ${step.words.length} words`);
+      if (step.kind === 'pairs') for (const text of [(pair) => pair.uzbek, (pair) => ru[pair.uzbek]]) if (new Set(step.pairs.map(text)).size < step.pairs.length || step.pairs.some((pair) => !text(pair))) problems.push(`${id}: same meaning`);
+    }
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('the store page asks for no build that does not exist yet', () => {

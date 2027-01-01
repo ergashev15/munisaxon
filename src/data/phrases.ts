@@ -116,6 +116,8 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'We go to school by bus.', uz: 'Biz maktabga avtobusda boramiz.', gap: 'go', wrong: ['goes', 'going'] },
       { en: 'My mother works on Monday.', uz: 'Onam dushanba kuni ishlaydi.', gap: 'works', wrong: ['work', 'working'] },
       { en: 'They like music.', uz: 'Ular musiqani yoqtiradi.', gap: 'like', wrong: ['likes', 'liking'] },
+      { en: 'I go to bed at nine.', uz: 'Men soat to‘qqizda uxlagani yotaman.', gap: 'go', wrong: ['goes', 'going'] },
+      { en: 'I go home with my mum.', uz: 'Men uyga oyim bilan boraman.', gap: 'home', wrong: ['book', 'music'] },
     ],
   },
   {
@@ -204,6 +206,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'I have three apples.', uz: 'Menda uchta olma bor.', gap: 'apples', wrong: ['apple', 'one'] },
       { en: 'I see one dog.', uz: 'Men bitta itni ko‘ryapman.', gap: 'dog', wrong: ['dogs', 'are'] },
       { en: 'We have five balls.', uz: 'Bizda beshta to‘p bor.', gap: 'balls', wrong: ['ball', 'a'] },
+      { en: 'How many dogs? Two dogs!', uz: 'Nechta it? Ikkita it!', gap: 'many', wrong: ['one', 'is'] },
     ],
   },
   // 6+
@@ -354,6 +357,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Put the pencil on the desk.', uz: 'Qalamni yozuv stoliga qo‘y.', gap: 'Put', wrong: ['Listen', 'Say'] },
       { en: 'Don’t close the door.', uz: 'Eshikni yopma.', gap: 'close', wrong: ['look', 'listen'] },
       { en: 'Write your name here.', uz: 'Ismingni shu yerga yoz.', gap: 'Write', wrong: ['Sit', 'Stand'] },
+      { en: 'Add one and two.', uz: 'Birga ikkini qo‘sh.', gap: 'Add', wrong: ['Say', 'Sit'] },
     ],
   },
   {
@@ -365,6 +369,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Let’s sing a song.', uz: 'Kel, qo‘shiq aytamiz.', gap: 'sing', wrong: ['sings', 'singing'] },
       { en: 'OK, let’s go to sleep.', uz: 'Xo‘p, kel, uxlaymiz.', gap: 'go', wrong: ['goes', 'going'] },
       { en: 'Let’s make a kite!', uz: 'Kel, varrak yasaymiz!', gap: 'make', wrong: ['makes', 'making'] },
+      { en: 'Let’s start the lesson.', uz: 'Kel, darsni boshlaymiz.', gap: 'start', wrong: ['starts', 'starting'] },
     ],
   },
   {
@@ -396,6 +401,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Learn to unlock the room.', uz: 'Xona ochilishi uchun dars qil.', gap: 'unlock', wrong: ['draw', 'wash'] },
       { en: 'My room is empty.', uz: 'Xonam bo‘m-bo‘sh.', gap: 'empty', wrong: ['big', 'clean'] },
       { en: 'I want to decorate my room.', uz: 'Xonamni bezamoqchiman.', gap: 'decorate', wrong: ['eat', 'read'] },
+      { en: 'I read in the study.', uz: 'Men o‘qish xonasida kitob o‘qiyman.', gap: 'study', wrong: ['kitchen', 'bathroom'] },
       { en: 'Look, your kitten grew!', uz: 'Qara, mushukchang ulg‘aydi!', gap: 'grew', wrong: ['jumps', 'swims'] },
       { en: 'Can I remind you when I am hungry?', uz: 'Och qolsam, senga eslataymi?', gap: 'remind', wrong: ['help', 'see'] },
     ],
@@ -441,6 +447,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Look at the example.', uz: 'Namunaga qara.', gap: 'example', wrong: ['apple', 'friend'] },
       { en: 'This is part two.', uz: 'Bu ikkinchi qism.', gap: 'part', wrong: ['page', 'pen'] },
       { en: 'My name is Anna, with a double N.', uz: 'Ismim Anna, ikkita N bilan.', gap: 'double', wrong: ['two', 'long'] },
+      { en: 'Write your name at the end.', uz: 'Oxirida ismingni yoz.', gap: 'end', wrong: ['part', 'page'] },
     ],
   },
   {
@@ -451,6 +458,8 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'What a great picture!', uz: 'Qanday zo‘r rasm!', gap: 'What', wrong: ['This', 'Where'] },
       { en: 'Your painting is fantastic!', uz: 'Chizgan rasming ajoyib!', gap: 'fantastic', wrong: ['dirty', 'sad'] },
       { en: 'What a cool skateboard!', uz: 'Qanday zo‘r skeytbord!', gap: 'cool', wrong: ['sad', 'angry'] },
+      { en: 'I love music. So do I!', uz: 'Men musiqani juda yaxshi ko‘raman. Men ham!', gap: 'So', wrong: ['My', 'Me'] },
+      { en: 'I really like this story.', uz: 'Bu hikoya menga rostdan ham yoqadi.', gap: 'really', wrong: ['sad', 'dirty'] },
     ],
   },
   {
@@ -570,6 +579,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'What about a picnic on Sunday?', uz: 'Yakshanba kuni piknik qilsak-chi?', gap: 'about', wrong: ['with', 'from'] },
       { en: 'How about playing outside?', uz: 'Tashqarida o‘ynasak-chi?', gap: 'playing', wrong: ['play', 'plays'] },
       { en: 'Good idea! Let’s go.', uz: 'Zo‘r fikr! Ketdik.', gap: 'idea', wrong: ['film', 'picture'] },
+      { en: 'Let’s go for a walk.', uz: 'Kel, sayr qilib kelamiz.', gap: 'for', wrong: ['with', 'from'] },
     ],
   },
   {
@@ -682,6 +692,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Do you mind if I sit here?', uz: 'Shu yerga o‘tirsam, qarshi emasmisiz?', gap: 'mind', wrong: ['think', 'know'] },
       { en: 'I am pleased to meet you.', uz: 'Siz bilan tanishganimdan mamnunman.', gap: 'pleased', wrong: ['please', 'like'] },
       { en: 'Dear Mrs Green, thank you for your letter.', uz: 'Hurmatli Grin xonim, xatingiz uchun rahmat.', gap: 'Dear', wrong: ['Hello', 'Please'] },
+      { en: 'Could you give this to the teacher?', uz: 'Buni o‘qituvchiga bera olasizmi?', gap: 'to', wrong: ['at', 'on'] },
     ],
   },
   {
@@ -737,6 +748,8 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Your idea sounds excellent.', uz: 'Fikring juda zo‘r eshitilyapti.', gap: 'sounds', wrong: ['sound', 'smells'] },
       { en: 'The jam tastes like honey.', uz: 'Murabboning ta’mi asalga o‘xshaydi.', gap: 'tastes', wrong: ['taste', 'eats'] },
       { en: 'The cushion feels soft and furry.', uz: 'Yostiq ushlab ko‘rsang yumshoq va momiq.', gap: 'feels', wrong: ['feel', 'touch'] },
+      { en: 'This film makes me sad.', uz: 'Bu film meni xafa qiladi.', gap: 'makes', wrong: ['make', 'making'] },
+      { en: 'What is your new school like?', uz: 'Yangi maktabing qanaqa?', gap: 'like', wrong: ['look', 'do'] },
     ],
   },
   {
@@ -781,6 +794,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'There was no one at the meeting.', uz: 'Yig‘ilishda hech kim yo‘q edi.', gap: 'one', wrong: ['where', 'any'] },
       { en: 'I can’t find my file anywhere.', uz: 'Faylimni hech qayerdan topa olmayapman.', gap: 'anywhere', wrong: ['anyone', 'everyone'] },
       { en: 'Would you like something else?', uz: 'Yana biror narsa xohlaysizmi?', gap: 'else', wrong: ['other', 'more'] },
+      { en: 'I don’t remember where I put my keys.', uz: 'Kalitlarimni qayerga qo‘yganimni eslay olmayapman.', gap: 'where', wrong: ['who', 'what'] },
     ],
   },
   {
@@ -792,6 +806,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'She is a singer and also an actor.', uz: 'U qo‘shiqchi va yana aktyor ham.', gap: 'also', wrong: ['else', 'instead'] },
       { en: 'I hate loud noises.', uz: 'Baland shovqinni yomon ko‘raman.', gap: 'hate', wrong: ['hates', 'hating'] },
       { en: 'Both hotels are good, but this one has wifi.', uz: 'Ikkala mehmonxona ham yaxshi, lekin bunisida wifi bor.', gap: 'Both', wrong: ['All', 'Many'] },
+      { en: 'What else shall we buy?', uz: 'Yana nima sotib olamiz?', gap: 'else', wrong: ['also', 'instead'] },
     ],
   },
   {
@@ -803,6 +818,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'What were you doing at six?', uz: 'Soat oltida nima qilayotgan eding?', gap: 'doing', wrong: ['do', 'did'] },
       { en: 'It wasn’t raining this morning.', uz: 'Bugun ertalab yomg‘ir yog‘mayotgan edi.', gap: 'raining', wrong: ['rain', 'rains'] },
       { en: 'The camels were walking across the desert.', uz: 'Tuyalar cho‘ldan o‘tib ketayotgan edi.', gap: 'walking', wrong: ['walk', 'walked'] },
+      { en: 'We were sleeping when the storm started.', uz: 'Bo‘ron boshlanganda biz uxlayotgan edik.', gap: 'were', wrong: ['was', 'are'] },
     ],
   },
   {
@@ -862,13 +878,14 @@ export const phraseLessons: PhraseLesson[] = [
   },
   {
     id: 'g-if', title: 'Agar ...', description: 'Shart va natija', pattern: 'If ..., ... will ...',
-    tip: 'If dan keyin hozirgi zamon, ikkinchi qismda will keladi.',
+    tip: 'If dan keyin hozirgi zamon, ikkinchi qismda will keladi. Har doim shunday bo‘lsa, will kerak emas.',
     items: [
       { en: 'If it snows, we will build a snowman.', uz: 'Qor yog‘sa, qorbobo yasaymiz.', gap: 'will', wrong: ['are', 'do'] },
       { en: 'If you hurry, you will catch the train.', uz: 'Shoshilsang, poyezdga ulgurasan.', gap: 'If', wrong: ['Until', 'While'] },
       { en: 'We will stay at home if there is fog.', uz: 'Tuman bo‘lsa, uyda qolamiz.', gap: 'stay', wrong: ['stays', 'staying'] },
       { en: 'You can borrow my torch if you want.', uz: 'Xohlasang, fonarimni olib tur.', gap: 'want', wrong: ['wants', 'wanting'] },
       { en: 'If I win, I will be very happy.', uz: 'Yutsam, juda xursand bo‘laman.', gap: 'win', wrong: ['won', 'winning'] },
+      { en: 'If I am tired, I go to bed early.', uz: 'Charchasam, erta yotaman.', gap: 'go', wrong: ['goes', 'going'] },
     ],
   },
   {

@@ -6,6 +6,15 @@ Kaynaklar:
 - Kelimeler: https://www.cambridgeenglish.org/pl/Images/149681-yle-flyers-word-list.pdf ("For exams from 2018")
 - Konular ve gramer: https://www.cambridgeenglish.org/pt/Images/153612-yle-handbook-for-teachers.pdf (UCLES 2016; daha yeni 2024 baskısı açılamadı)
 
+## Son denetim: 02.01.2027, güncel içerikle
+
+Her kelime ve kalıp, kendi seviyesi bitene kadar öğretiliyor mu diye bakıldı (kaynaklar aşağıdaki iki belge).
+
+- Kelimeler: üç listede de seviyesinde eksik kalan kelime yok. Öğretilmeyenler yalnız aynı şeyin diğer adı: trousers/pants, motorbike/motorcycle, lorry/truck, cookie/biscuit, rucksack/backpack gibi; bizde çiftin biri var.
+- Gramer: eksik bulunan kalıplar ilgili derslere eklendi: How many ...?, So do I, go for a ..., give ... to, makes me + sıfat, What is ... like?, where ile yan cümle, What else ...?, will'siz if.
+- Ders olarak değil, yalnız bir iki cümlede geçen kalıplar: want someone to do, What is the weather like?, Shall we ...?. Hiç olmayanlar: a story about + -ing, What now?, have got to, a book to read.
+- Seviyenin üstünde: 2. darajadaki Galaxy, Comet, Satellite, Suburb, Ingredient gibi kelimeler hiçbir listede yok; 1. darajada da Movers/Flyers'tan kelimeler var (Taxi, Museum, Octopus gibi).
+
 ## Durum: Pre-A1 tamamlandı, yayında değil (dal: pre-a1)
 
 22 yeni kelime konusu (176 kelime) ve 15 yeni gramer dersi eklendi. Starters listesindeki kelimelerin 328 tanesi konu olarak öğretiliyor, kalanı cümle ve gramer derslerinde geçiyor; hiç geçmeyen kalmadı ("candy" yerine İngiltere'deki "sweets" var). 152 resim bekleniyor: docs/resim-listesi-pre-a1.md. Aşağıdaki sayılar ve listeler ilk denetimindir.

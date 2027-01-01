@@ -76,7 +76,7 @@ Veritabanı ve hesaplar Supabase'de kalır.
 
 ## 5. Daha sonra
 
-- [ ] İlk açılış tanıtımı: dersler ve uycha kısaca gösterilir
+- [x] İlk açılış tanıtımı: üç kısa ekran (ders, yıldız, uycha), dil seçiminden sonra (Claude)
 - [ ] 8 fiil için kısa animasyon: climb, hop, skip, fall, drop, hide, get on, get off
 - [ ] Elimizdeki filmleri kullan: diş fırçalama, yemek pişirme, restoran
 - [ ] Türkçe dil seçeneği
