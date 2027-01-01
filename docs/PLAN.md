@@ -6,7 +6,7 @@ Son güncelleme: 02.01.2027. Bir iş bitince kutusunu işaretle, sıra değişir
 
 | Parça | Durum |
 |---|---|
-| Mağazadaki / OTA'daki sürüm | App Store: 2.0.0 yayında. Play: 2.1.0 kapalı testte. 2.2.0 derlendi, gönderilmedi |
+| Mağazadaki / OTA'daki sürüm | App Store: 2.0.0 yayında. Play: 2.1.0 kapalı testte. 2.2.0 iki mağazaya da 02.01.2027'de gönderildi, incelemede |
 | Pre-A1 (bosqich 1-5) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | A1 (bosqich 6-10) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | Uycha | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
@@ -26,7 +26,7 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 - [x] Android'de güncelleme ekranı, doğrudan Play'e götürür (`store/YAYIN.md`)
 - [ ] Gerçek telefonda dene (birlikte)
 - [x] Site yayında (31.12.2026)
-- [ ] 2.1.0'ı Play ve App Store'a gönder
+- [x] 2.1.0 Play kapalı testinde yayında; App Store'da atlandı, yerine 2.2.0 gitti
 
 ## 2. A1'i yayınla
 
@@ -53,7 +53,8 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 - [x] Resimleri yerleştir, renkli zeminde kontrol et (Claude)
 - [ ] Yeni sesleri ve çevirileri dinle (sen)
 - [x] Mağaza sürümü 2.2.0 derlendi, kelime resimleri WebP (60 MB yerine 14 MB) (Claude)
-- [ ] 2.2.0'ı App Store ve Play'e gönder, siteyi yayınla (onay gerekir)
+- [x] 2.2.0'ı App Store ve Play'e gönder
+- [ ] Siteyi 2.2.0 ile yayınla (onay gerekir)
 
 Ayrıntılı karşılaştırma: `docs/mufredat-denetimi.md`
 
