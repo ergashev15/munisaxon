@@ -8,7 +8,6 @@ import { getLesson, lessons, wordKey, type Word } from './lessons';
 import { CHECKED_STAGES, UNITS } from './level';
 import { getPhraseLesson, phraseLessons, type Phrase } from './phrases';
 import { getMistakeCards, getReviewCards, metWords, type ReviewCard, type ReviewSchedule } from './review';
-import { pass } from './pass';
 import { sentences } from './sentences';
 import { gradeOf, hardness, type Style } from './styles';
 import { sentencePicture } from './sentence-pictures';
@@ -232,7 +231,7 @@ function understands(memory: Memory) {
     ...Object.entries(sentences).flatMap(([id, list]) => list.filter((_, index) => done(`say-${id}`) || done(`say${index < 4 ? 1 : 2}-${id}`)).map((item) => item.en)),
   ];
   const known = new Set(texts.flatMap(stems));
-  return (...said: string[]) => pass.all || said.every((text) => stems(text).every((word) => known.has(word)));
+  return (...said: string[]) => said.every((text) => stems(text).every((word) => known.has(word)));
 }
 
 /** Topic words that this lesson of the path comes before: they are not laid among the pieces of a sentence. */

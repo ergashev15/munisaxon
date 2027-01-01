@@ -2,7 +2,6 @@ import { t } from '@/i18n';
 import { letterGroup, letterRange } from './alphabet';
 import { conversations, stories } from './conversations';
 import { getLesson } from './lessons';
-import { pass } from './pass';
 import { getPhraseLesson } from './phrases';
 import type { Style } from './styles';
 
@@ -303,7 +302,6 @@ export function stageOf(start: string | undefined, done: Done) {
 
 /** The highest stage this learner may choose, from 0: every stage above it opens by lessons or by the level check. */
 export function reachedStage(start: string | undefined, done: Done) {
-  if (pass.all) return stages.length - 1;
   const finished = pathNodes.filter((node) => isNodeDone(node, done)).map((node) => stageOfNode.get(node.id)!);
   return Math.max(stageOf(start, done), ...finished);
 }
@@ -318,7 +316,6 @@ function follows(nodes: Node[], index: number, done: Done) {
 
 /** The lessons open one after another: the finished ones, the next one, and everything before the learner's own start. */
 export function isOpen(start: string | undefined, done: Done, id: string) {
-  if (pass.all) return true;
   const nodes = pathNodes;
   const index = nodes.findIndex((node) => node.id === id);
   if (index < indexOfStart(start) || isNodeDone(nodes[index], done) || nextNode(start, done)?.id === id) return true;
@@ -329,7 +326,6 @@ export function isOpen(start: string | undefined, done: Done, id: string) {
 
 /** Whether the path has reached this story or talk: then its words are known. */
 export function isReached(start: string | undefined, done: Done, id: string) {
-  if (pass.all) return true;
   const nodes = pathNodes;
   const index = nodes.findIndex((node) => node.id === id);
   return follows(nodes, index, done) || nodes.slice(indexOfStart(start), index).every((node) => isExtra(node) || isNodeDone(node, done));
