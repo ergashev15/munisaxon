@@ -113,7 +113,7 @@ Learn in Uzbek and Russian
 kids,children,alphabet,vocabulary,grammar,pronunciation,spelling,stories,lessons,words,school,esl
 
 ### en: tekshiruvchiga izoh (4000)
-No account is needed: everything works without one. Lessons open one after another; stories, talks and games open as lessons are finished. Signing in with Apple or Google is optional: it is offered once after the first finished lesson and in Settings (gear icon at the top right). The sign-in screen says that a parent signs in. After signing in, we e-mail the account address and ask a parent for permission: no learning results are saved to the account until the parent opens the link in the letter and agrees. A second letter confirms the permission and has a link to withdraw it. An account without permission is deleted after 7 days; the lessons work without it. Signing in only saves the learning results; the account and its data can be deleted in Settings > "Hisob" / «Аккаунт» with "Hisobni o‘chirish" / «Удалить аккаунт» (see the attached video). On first launch choose a language (O‘zbekcha or Русский), then say whether you know some English. "Hali bilmayman" / «Пока не знаю» starts at the first lesson; "Biroz bilaman" / «Немного знаю» opens a check of up to 25 questions that suggests where to start. The stage can be changed with the button at the top left. The microphone is used only in the "Ovozimni eshitaman" exercise (second tab, first game); the recording stays on the device and is only played back. The app contacts our server only to see which sign-in buttons work and, after signing in, to save the results. The Expo update service is asked at launch whether there is new lesson content. The stars in the shop (third tab) are earned only in lessons; they cannot be bought. Things in the shop open after their words have been learned in a lesson. Reminders are optional: they are planned on the device, at most one a day, and only after the user agrees. It has no adverts, analytics or purchases. The privacy policy is in Settings.
+No account is needed: everything works without one. Lessons open one after another; stories, talks and games open as lessons are finished. Signing in with Apple or Google is optional: it is offered once after the first finished lesson and in Settings (gear icon at the top right). The sign-in screen says that a parent signs in. After signing in, we e-mail the account address and ask a parent for permission: no learning results are saved to the account until the parent opens the link in the letter and agrees. A second letter confirms the permission and has a link to withdraw it. An account without permission is deleted after 7 days; the lessons work without it. Signing in only saves the learning results; the account and its data can be deleted in Settings > "Hisob" / «Аккаунт» with "Hisobni o‘chirish" / «Удалить аккаунт» (see the attached video). On first launch choose a language (O‘zbekcha or Русский), look at three short introduction pages (they can be skipped), then say whether you know some English. "Hali bilmayman" / «Пока не знаю» starts at the first lesson; "Biroz bilaman" / «Немного знаю» opens a check of up to 25 questions that suggests where to start. The stage can be changed with the button at the top left. The microphone is used only in the "Ovozimni eshitaman" exercise (second tab, first game); the recording stays on the device and is only played back. The app contacts our server only to see which sign-in buttons work and, after signing in, to save the results. The Expo update service is asked at launch whether there is new lesson content. The stars in the shop (third tab) are earned only in lessons; they cannot be bought. Things in the shop open after their words have been learned in a lesson. Reminders are optional: they are planned on the device, at most one a day, and only after the user agrees. It has no adverts, analytics or purchases. The privacy policy is in Settings.
 
 ## Yangi versiyada: 2.2.0
 
@@ -123,16 +123,16 @@ App Store’da "What’s New", Play’da "Release notes" (500 belgigacha).
 • Yangi 3-daraja: 280 ta yangi so‘z, 23 ta grammatika darsi, 8 ta hikoya va 5 ta suhbat
 • 1- va 2-darajada 400 dan ortiq yangi so‘z, har biri rasm va ovoz bilan
 • Mushukcha uyida yangi buyumlar, taomlar va topish o‘yini
-• O‘yinlar tezroq ochiladi
+• Hikoyada o‘qilayotgan so‘z belgilanadi, so‘zni bossang, tarjimasi chiqadi
 
 ### ru: yangiliklar (500)
 • Новый 3-й уровень: 280 новых слов, 23 урока грамматики, 8 историй и 5 диалогов
 • Более 400 новых слов на 1-м и 2-м уровнях, каждое с картинкой и звуком
 • В домике котёнка новые вещи, еда и игра «Найди»
-• Игры открываются быстрее
+• В историях отмечается слово, которое звучит, а по нажатию виден его перевод
 
 ### en: yangiliklar (500)
 • New level 3: 280 new words, 23 grammar lessons, 8 stories and 5 conversations
 • More than 400 new words in levels 1 and 2, each with a picture and sound
 • New things, food and a find-it game in the kitten’s home
-• Games open faster
+• Stories mark the word being read; tap a word to see what it means
