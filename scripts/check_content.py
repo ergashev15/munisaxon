@@ -32,8 +32,8 @@ english = {'Past Simple', 'to be', 'in, on, under', 'there is, there are', 'at, 
            'who, what, where, when, why', 'much, many, some, any', 'who, which, where', 'Present Continuous', 'Present Perfect',
            'First Conditional', 'Second Conditional', 'Passive Voice', 'Past Continuous', 'Reported Speech', 'my, your, his, her',
            'this, that, these, those', 'always, often, sometimes, never', 'enjoy + -ing, want to'}
-questions = re.findall(r"prompt: '(?:Why|What|How|Where)[^']*', choices: \['(.+?)'\]", talks)
-english |= {text for group in questions for text in group.split("', '")} | set(re.findall(r"prompt: '((?:Why|What|How|Where) [^']*)'", talks))
+questions = re.findall(r"prompt: '(?:Why|What|How|Where|When|Who|Which|Were)[^']*', choices: \['(.+?)'\]", talks)
+english |= {text for group in questions for text in group.split("', '")} | set(re.findall(r"prompt: '((?:Why|What|How|Where|When|Who|Which|Were) [^']*)'", talks))
 missing = [text for text in dict.fromkeys(needed) if text not in russian and text not in english]
 problems += [f'no Russian text: {text}' for text in missing]
 problems += [f'unused Russian text: {text}' for text in russian if text not in needed]

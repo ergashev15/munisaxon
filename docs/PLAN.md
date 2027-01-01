@@ -10,7 +10,7 @@ Son güncelleme: 31.12.2026. Bir iş bitince kutusunu işaretle, sıra değişir
 | Pre-A1 (bosqich 1-5) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | A1 (bosqich 6-10) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | Uycha | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
-| A2 (bosqich 11-15) | yalnız plan var |
+| A2 (bosqich 11-15) | içerik `a2` dalında hazır (kelime, ses, resim); 2.2.0 ile çıkacak |
 
 Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul ediyor, bizde 1972 vardı. Bu yüzden 2.1.0 mağaza sürümüyle çıkacak; küçük düzeltmeler yine OTA ile gider.
 
@@ -47,9 +47,12 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 | 14 | Sayohat va tabiat: valiz, havaalanı, kamp, çöl, okyanus |
 | 15 | Hikoyalar va kelajak: sahne, yarışma, icatlar, haberler, gelecek planları |
 
-- [ ] Yaklaşık 35 kelime konusu ve 20 gramer dersi (past continuous, present perfect, going to, will, might, should, tag questions...) (Claude)
-- [ ] Resmi hazır 8 hikâye (Claude)
-- [ ] Yaklaşık 250 resim (sen)
+- [x] 35 kelime konusu (280 kelime), 23 gramer dersi, 5 suhbat (Claude)
+- [x] 8 hikâye; her satırın kendi sahnesi var (Claude)
+- [x] 275 resim, paket 12-19: `docs/resim-listesi-a2.md` (sen)
+- [x] Resimleri yerleştir, renkli zeminde kontrol et (Claude)
+- [ ] Yeni sesleri ve çevirileri dinle (sen)
+- [ ] Mağaza sürümü 2.2.0: `fingerprint.config.js` içindeki `contents` sayısını artır (Claude)
 
 Ayrıntılı karşılaştırma: `docs/mufredat-denetimi.md`
 

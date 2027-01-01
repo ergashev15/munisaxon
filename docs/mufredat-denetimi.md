@@ -12,6 +12,8 @@ Kaynaklar:
 
 ## Durum: A1 yazıldı, yayında değil (dal: pre-a1)
 
+A2 (31.12.2026, `a2` dalı): 35 konu (280 kelime) ve 23 gramer dersi yazıldı; Flyers listesindeki bütün kelimeler artık konu olarak ya da cümle, gramer ve hikâyelerde geçiyor. Aşağıdaki A2 tabloları bu işten önceki durumdur.
+
 29 yeni kelime konusu (232 kelime) ve 19 yeni gramer dersi eklendi; 2. daraja artık 6-10. bosqich. Movers listesindeki kelimelerin 293 tanesi konu olarak öğretiliyor, 81 tanesi cümle ve gramer derslerinde geçiyor; hiç geçmeyen kalmadı. Yuzgacha sayılarda onluklar ve "hundred" öğretiliyor; aradakiler (21, 35...) ve 8.-20. sıra sayıları ayrı ayrı öğretilmiyor. 198 resim bekleniyor: docs/resim-listesi-a1.md.
 
 ## Kelimeler

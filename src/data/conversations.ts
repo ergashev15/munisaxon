@@ -198,6 +198,78 @@ export const conversations: Conversation[] = [
       { english: 'The ball is under the bed.', uzbek: 'To‘p karavot tagida.' },
     ], answer: 'Of course! Bring your sports shoes.',
   },
+  {
+    id: 'hotel', title: 'Mehmonxonada', coverKey: 'town-places:Hotel',
+    lines: [
+      { speaker: 'Do‘st', english: 'Good evening. Can I help you?', uzbek: 'Xayrli kech. Sizga yordam bera olamanmi?' },
+      { speaker: 'Mushukcha', english: 'Good evening. My surname is Brown.', uzbek: 'Xayrli kech. Mening familiyam Braun.' },
+      { speaker: 'Do‘st', english: 'Could you spell that, please?', uzbek: 'Iltimos, uni harflab ayta olasizmi?' },
+    ],
+    prompt: 'Qiz qanday javob beradi?',
+    choices: [
+      { english: 'Of course. It is B-R-O-W-N.', uzbek: 'Albatta. B-R-O-W-N.' },
+      { english: 'No, I am not hungry.', uzbek: 'Yo‘q, qornim och emas.' },
+      { english: 'It is a brown dog.', uzbek: 'Bu jigarrang it.' },
+    ], answer: 'Of course. It is B-R-O-W-N.',
+  },
+  {
+    id: 'station', title: 'Vokzalda', coverKey: 'vehicles:Platform',
+    lines: [
+      { speaker: 'Mushukcha', english: 'Excuse me, which platform is the train to London?', uzbek: 'Kechirasiz, London poyezdi qaysi perronda?' },
+      { speaker: 'Do‘st', english: 'Platform two. It leaves at quarter past ten.', uzbek: 'Ikkinchi perron. U o‘ndan o‘n besh daqiqa o‘tganda jo‘naydi.' },
+      { speaker: 'Mushukcha', english: 'Thank you. How long does it take?', uzbek: 'Rahmat. Yo‘l qancha vaqt oladi?' },
+      { speaker: 'Do‘st', english: 'About two hours.', uzbek: 'Taxminan ikki soat.' },
+    ],
+    prompt: 'Yo‘lovchi yana nimani so‘raydi?',
+    choices: [
+      { english: 'Great. Is there a café on the train?', uzbek: 'Zo‘r. Poyezdda kafe bormi?' },
+      { english: 'The train is my brother.', uzbek: 'Poyezd mening akam.' },
+      { english: 'I don’t like Monday.', uzbek: 'Menga dushanba yoqmaydi.' },
+    ], answer: 'Great. Is there a café on the train?',
+  },
+  {
+    id: 'phone-call', title: 'Telefon suhbati', coverKey: 'media:App',
+    lines: [
+      { speaker: 'Mushukcha', english: 'Hello! May I speak to Tom, please?', uzbek: 'Salom! Tom bilan gaplashsam bo‘ladimi?' },
+      { speaker: 'Do‘st', english: 'I am sorry, he is out at the moment.', uzbek: 'Afsuski, u hozir uyda yo‘q.' },
+      { speaker: 'Mushukcha', english: 'Could you ask him to call me later?', uzbek: 'Menga keyinroq qo‘ng‘iroq qilsin, deb aytib qo‘ya olasizmi?' },
+      { speaker: 'Do‘st', english: 'Yes, no problem.', uzbek: 'Ha, hech qisi yo‘q.' },
+    ],
+    prompt: 'Oxirida nima deydi?',
+    choices: [
+      { english: 'Thank you very much. Goodbye!', uzbek: 'Katta rahmat. Xayr!' },
+      { english: 'He is a big elephant.', uzbek: 'U katta fil.' },
+      { english: 'Good morning, spoon!', uzbek: 'Xayrli tong, qoshiq!' },
+    ], answer: 'Thank you very much. Goodbye!',
+  },
+  {
+    id: 'project', title: 'Fan loyihasi', coverKey: 'inventions:Project',
+    lines: [
+      { speaker: 'Mushukcha', english: 'What is our science project going to be about?', uzbek: 'Fan loyihamiz nima haqida bo‘ladi?' },
+      { speaker: 'Do‘st', english: 'Perhaps we could write about dinosaurs.', uzbek: 'Balki dinozavrlar haqida yozarmiz.' },
+      { speaker: 'Mushukcha', english: 'Good idea! Where can we find information?', uzbek: 'Yaxshi fikr! Ma’lumotni qayerdan topamiz?' },
+    ],
+    prompt: 'Do‘sti nima deydi?',
+    choices: [
+      { english: 'We should go to the library first.', uzbek: 'Avval kutubxonaga borishimiz kerak.' },
+      { english: 'Dinosaurs are extinct, goodbye.', uzbek: 'Dinozavrlar qirilib ketgan, xayr.' },
+      { english: 'I have already eaten it.', uzbek: 'Men uni allaqachon yeb qo‘ydim.' },
+    ], answer: 'We should go to the library first.',
+  },
+  {
+    id: 'plans', title: 'Kelajak rejalari', coverKey: 'jobs-more:Engineer',
+    lines: [
+      { speaker: 'Mushukcha', english: 'What do you want to be in the future?', uzbek: 'Kelajakda kim bo‘lmoqchisan?' },
+      { speaker: 'Do‘st', english: 'I might be an engineer. And you?', uzbek: 'Balki muhandis bo‘larman. Sen-chi?' },
+      { speaker: 'Mushukcha', english: 'I am going to be a journalist. I love writing!', uzbek: 'Men jurnalist bo‘lmoqchiman. Yozishni yaxshi ko‘raman!' },
+    ],
+    prompt: 'Do‘sti qanday javob beradi?',
+    choices: [
+      { english: 'Then you will write about my inventions!', uzbek: 'Unda sen mening ixtirolarim haqida yozasan!' },
+      { english: 'Yes, the bin is empty.', uzbek: 'Ha, chiqindi qutisi bo‘sh.' },
+      { english: 'It was on Tuesday.', uzbek: 'U seshanba kuni edi.' },
+    ], answer: 'Then you will write about my inventions!',
+  },
 ];
 
 export type Story = {
@@ -548,6 +620,126 @@ export const stories: Story[] = [
       { prompt: 'Where did the first friend go?', choices: ['Up a tree', 'Into a river', 'Back home'], answer: 'Up a tree' },
       { prompt: 'What did the second friend do?', choices: ['He didn’t move', 'He ran away', 'He shouted'], answer: 'He didn’t move' },
       { prompt: 'What does the story teach us?', choices: ['Real friends help each other', 'Bears can talk', 'Trees are dangerous'], answer: 'Real friends help each other' },
+    ],
+  },
+  {
+    id: 'dragon-birthday', title: 'Ajdahochaning tug‘ilgan kuni', coverKey: 'dragon-birthday:1',
+    lines: [
+      { english: 'The little dragon was unhappy. Nobody said happy birthday to him.', uzbek: 'Kichkina ajdahocha xafa edi. Hech kim uni tug‘ilgan kuni bilan tabriklamadi.', imageKey: 'dragon-birthday:1' },
+      { english: 'But his friends were whispering in the forest. They had a secret!', uzbek: 'Do‘stlari esa o‘rmonda shivirlashayotgan edi. Ularning siri bor edi!', imageKey: 'dragon-birthday:2' },
+      { english: 'The dragon tried to blow out the candle, but fire came out of his mouth.', uzbek: 'Ajdahocha shamni puflab o‘chirmoqchi bo‘ldi, lekin og‘zidan olov chiqdi.', imageKey: 'dragon-birthday:3' },
+      { english: 'Suddenly all his friends arrived. “Surprise!” they shouted.', uzbek: 'Birdan hamma do‘stlari yetib keldi. «Kutilmagan sovg‘a!» deb qichqirishdi ular.', imageKey: 'dragon-birthday:4' },
+      { english: 'Everyone danced until midnight, and the dragon made fireworks.', uzbek: 'Hamma yarim tungacha raqsga tushdi, ajdahocha esa mushak otdi.', imageKey: 'dragon-birthday:5' },
+    ],
+    questions: [
+      { prompt: 'Why was the dragon unhappy?', choices: ['Nobody said happy birthday', 'He was hungry', 'He lost his toy'], answer: 'Nobody said happy birthday' },
+      { prompt: 'What did his friends have?', choices: ['A secret', 'A map', 'A big dog'], answer: 'A secret' },
+      { prompt: 'What came out of the dragon’s mouth?', choices: ['Fire', 'Water', 'Snow'], answer: 'Fire' },
+    ],
+  },
+  {
+    id: 'restaurant-day', title: 'Restoranda', coverKey: 'restaurant-day:2',
+    lines: [
+      { english: 'Mimi and Anna arrived at a restaurant. The waiter showed them a table by the window.', uzbek: 'Mimi va Anna restoranga keldi. Ofitsiant ularga deraza yonidagi stolni ko‘rsatdi.', imageKey: 'restaurant-day:1' },
+      { english: 'They read the menu together and decided to have a pizza.', uzbek: 'Ular menyuni birga o‘qib, pitsa yeyishga qaror qilishdi.', imageKey: 'restaurant-day:2' },
+      { english: 'But the waiter brought them a fish! “Excuse me, this isn’t our meal,” said Anna.', uzbek: 'Lekin ofitsiant baliq olib keldi! «Kechirasiz, bu bizning ovqatimiz emas», dedi Anna.', imageKey: 'restaurant-day:3' },
+      { english: '“I am so sorry!” said the waiter, and he hurried back to the kitchen.', uzbek: '«Meni kechiringlar!» dedi ofitsiant va shoshilib oshxonaga qaytdi.', imageKey: 'restaurant-day:4' },
+      { english: 'The pizza was delicious, and they ate every piece of it.', uzbek: 'Pitsa juda mazali edi, ular uning har bir bo‘lagini yeyishdi.', imageKey: 'restaurant-day:5' },
+    ],
+    questions: [
+      { prompt: 'What did they want to eat?', choices: ['A pizza', 'A fish', 'A salad'], answer: 'A pizza' },
+      { prompt: 'What did the waiter bring first?', choices: ['A fish', 'A pizza', 'A cake'], answer: 'A fish' },
+      { prompt: 'How was the pizza?', choices: ['Delicious', 'Horrible', 'Cold'], answer: 'Delicious' },
+    ],
+  },
+  {
+    id: 'kitten-doctor', title: 'Mushukcha shifokorda', coverKey: 'kitten-doctor:2',
+    lines: [
+      { english: 'Mimi was playing in the snow without her scarf.', uzbek: 'Mimi sharfsiz qorda o‘ynayotgan edi.', imageKey: 'kitten-doctor:1' },
+      { english: 'The next day she felt terrible and stayed in bed.', uzbek: 'Ertasi kuni u o‘zini juda yomon his qildi va yotoqda qoldi.', imageKey: 'kitten-doctor:2' },
+      { english: '“You have a sore throat,” explained the doctor. “You should drink warm milk.”', uzbek: '«Tomog‘ing og‘riyapti, - deb tushuntirdi shifokor. - Iliq sut ichishing kerak».', imageKey: 'kitten-doctor:3' },
+      { english: 'The doctor looked after Mimi and brought her medicine twice a day.', uzbek: 'Shifokor Mimiga qaradi va kuniga ikki marta dori olib keldi.', imageKey: 'kitten-doctor:4' },
+      { english: 'Three days later Mimi was well again. She won’t forget her scarf now!', uzbek: 'Uch kundan keyin Mimi yana sog‘aydi. Endi u sharfini unutmaydi!', imageKey: 'kitten-doctor:5' },
+    ],
+    questions: [
+      { prompt: 'What did Mimi forget?', choices: ['Her scarf', 'Her ball', 'Her bed'], answer: 'Her scarf' },
+      { prompt: 'Who looked after her?', choices: ['The doctor', 'The dog', 'A teacher'], answer: 'The doctor' },
+      { prompt: 'When was she well again?', choices: ['Three days later', 'The next day', 'A year later'], answer: 'Three days later' },
+    ],
+  },
+  {
+    id: 'town-mouse', title: 'Shahar sichqoni va qishloq sichqoni', coverKey: 'town-mouse:1',
+    lines: [
+      { english: 'A town mouse visited his cousin in the countryside. They ate wheat in the field.', uzbek: 'Shahar sichqoni qishloqdagi amakivachchasinikiga bordi. Ular dalada bug‘doy yeyishdi.', imageKey: 'town-mouse:1' },
+      { english: '“Come and stay with me,” said the town mouse. They travelled to the city.', uzbek: '«Menikiga mehmonga kel», dedi shahar sichqoni. Ular shaharga yo‘l olishdi.', imageKey: 'town-mouse:2' },
+      { english: 'In the big house there was an enormous cake. But a cat was watching them!', uzbek: 'Katta uyda bahaybat tort bor edi. Lekin ularni mushuk kuzatib turardi!', imageKey: 'town-mouse:3' },
+      { english: 'The cat ran after them, and the mice disappeared into a hole.', uzbek: 'Mushuk ularni quvladi, sichqonlar esa teshikka kirib g‘oyib bo‘lishdi.', imageKey: 'town-mouse:4' },
+      { english: '“I prefer my quiet home,” said the country mouse, and he went back.', uzbek: '«Tinch uyimni afzal ko‘raman», dedi qishloq sichqoni va qaytib ketdi.', imageKey: 'town-mouse:5' },
+    ],
+    questions: [
+      { prompt: 'What did the mice eat in the field?', choices: ['Wheat', 'Cake', 'Cheese'], answer: 'Wheat' },
+      { prompt: 'Who was watching them in the city?', choices: ['A cat', 'A dog', 'An eagle'], answer: 'A cat' },
+      { prompt: 'Why did the country mouse go home?', choices: ['He preferred a quiet place', 'He was ill', 'He was looking for a cake'], answer: 'He preferred a quiet place' },
+    ],
+  },
+  {
+    id: 'lost-suitcase', title: 'Yo‘qolgan chamadon', coverKey: 'lost-suitcase:2',
+    lines: [
+      { english: 'Ben packed his blue suitcase. He was going to visit his uncle.', uzbek: 'Ben ko‘k chamadonini yig‘di. U amakisinikiga bormoqchi edi.', imageKey: 'lost-suitcase:1' },
+      { english: 'At the airport he saw two suitcases, a blue one and a green one.', uzbek: 'Aeroportda u ikkita chamadonni ko‘rdi: biri ko‘k, biri yashil.', imageKey: 'lost-suitcase:2' },
+      { english: 'Ben opened the green suitcase by mistake. It was full of toys!', uzbek: 'Ben adashib yashil chamadonni ochib yubordi. U o‘yinchoqqa to‘la edi!', imageKey: 'lost-suitcase:3' },
+      { english: '“Whose is this?” he asked a woman in a uniform. She pointed to a worried girl.', uzbek: '«Bu kimniki?» deb so‘radi u formadagi ayoldan. Ayol xavotirdagi qizni ko‘rsatdi.', imageKey: 'lost-suitcase:4' },
+      { english: 'The girl had Ben’s suitcase. They both laughed and became friends.', uzbek: 'Benning chamadoni o‘sha qizda ekan. Ikkalasi kulib, do‘st bo‘lib qolishdi.', imageKey: 'lost-suitcase:5' },
+    ],
+    questions: [
+      { prompt: 'What colour was Ben’s suitcase?', choices: ['Blue', 'Green', 'Red'], answer: 'Blue' },
+      { prompt: 'What was in the green suitcase?', choices: ['Toys', 'Books', 'Shoes'], answer: 'Toys' },
+      { prompt: 'Who had Ben’s suitcase?', choices: ['A girl', 'His uncle', 'A pilot'], answer: 'A girl' },
+    ],
+  },
+  {
+    id: 'ugly-duckling', title: 'Xunuk o‘rdakcha', coverKey: 'ugly-duckling:2',
+    lines: [
+      { english: 'Mother Duck was sitting by her nest. One egg was bigger than the others.', uzbek: 'Ona o‘rdak uyasi yonida o‘tirgan edi. Bitta tuxum boshqalaridan kattaroq edi.', imageKey: 'ugly-duckling:1' },
+      { english: 'The last duckling was grey. The others were unkind and laughed at him.', uzbek: 'Oxirgi o‘rdakcha kulrang edi. Boshqalari unga yomon muomala qilib, kulishdi.', imageKey: 'ugly-duckling:2' },
+      { english: 'He left the farm and spent the cold winter alone.', uzbek: 'U fermadan ketib, sovuq qishni yolg‘iz o‘tkazdi.', imageKey: 'ugly-duckling:3' },
+      { english: 'In spring he saw some white swans on the lake. “I wish I were like them,” he thought.', uzbek: 'Bahorda u ko‘lda oq oqqushlarni ko‘rdi. «Qani men ham ulardek bo‘lsam», deb o‘yladi u.', imageKey: 'ugly-duckling:4' },
+      { english: 'Then he looked into the water. He was a beautiful swan too!', uzbek: 'So‘ng u suvga qaradi. U ham chiroyli oqqush edi!', imageKey: 'ugly-duckling:5' },
+    ],
+    questions: [
+      { prompt: 'What colour was the last duckling?', choices: ['Grey', 'Yellow', 'White'], answer: 'Grey' },
+      { prompt: 'Where did he see the swans?', choices: ['On the lake', 'In the forest', 'On the farm'], answer: 'On the lake' },
+      { prompt: 'What was he in the end?', choices: ['A swan', 'A duck', 'An eagle'], answer: 'A swan' },
+    ],
+  },
+  {
+    id: 'fox-grapes', title: 'Tulki va uzum', coverKey: 'fox-grapes:2',
+    lines: [
+      { english: 'One hot day a fox was walking along a path. He was thirsty.', uzbek: 'Issiq kunlarning birida tulki so‘qmoqdan ketayotgan edi. U chanqagan edi.', imageKey: 'fox-grapes:1' },
+      { english: 'He saw some lovely grapes high above his head.', uzbek: 'U boshi uzra baland joyda ajoyib uzumlarni ko‘rdi.', imageKey: 'fox-grapes:2' },
+      { english: 'He jumped several times, but he couldn’t touch them.', uzbek: 'U bir necha marta sakradi, lekin ularga yeta olmadi.', imageKey: 'fox-grapes:3' },
+      { english: 'After half an hour he was so tired that he sat down on the grass.', uzbek: 'Yarim soatdan keyin u shunchalik charchadiki, o‘tga o‘tirib qoldi.', imageKey: 'fox-grapes:4' },
+      { english: '“Those grapes are horrible,” he said, and he walked away.', uzbek: '«U uzumlar rasvo ekan», dedi u va ketib qoldi.', imageKey: 'fox-grapes:5' },
+    ],
+    questions: [
+      { prompt: 'What did the fox want?', choices: ['The grapes', 'A carrot', 'A nest'], answer: 'The grapes' },
+      { prompt: 'Why couldn’t he get them?', choices: ['They were too high', 'They were too heavy', 'They were asleep'], answer: 'They were too high' },
+      { prompt: 'Were the grapes really horrible?', choices: ['No, he only said that', 'Yes, he ate one', 'Yes, a bird told him'], answer: 'No, he only said that' },
+    ],
+  },
+  {
+    id: 'three-pigs', title: 'Uchta cho‘chqacha', coverKey: 'three-pigs:1',
+    lines: [
+      { english: 'Three little pigs built houses. One was made of straw, one of wood and one of brick.', uzbek: 'Uchta cho‘chqacha uy qurdi. Biri somondan, biri yog‘ochdan, biri g‘ishtdan edi.', imageKey: 'three-pigs:1' },
+      { english: 'A wolf came and blew. The house of straw disappeared!', uzbek: 'Bo‘ri kelib pufladi. Somon uy g‘oyib bo‘ldi!', imageKey: 'three-pigs:2' },
+      { english: 'He pushed the house of wood, and it fell over. The pigs ran to their brother.', uzbek: 'U yog‘och uyni itardi, uy qulab tushdi. Cho‘chqachalar akasinikiga yugurishdi.', imageKey: 'three-pigs:3' },
+      { english: 'The wolf tried again and again, but the brick house was too strong.', uzbek: 'Bo‘ri qayta-qayta urindi, lekin g‘isht uy juda mustahkam edi.', imageKey: 'three-pigs:4' },
+      { english: 'The wolf went away, and the three pigs were safe together.', uzbek: 'Bo‘ri ketib qoldi, uchala cho‘chqacha esa birga, xavfsiz edi.', imageKey: 'three-pigs:5' },
+    ],
+    questions: [
+      { prompt: 'How many houses were there?', choices: ['Three', 'Two', 'Five'], answer: 'Three' },
+      { prompt: 'Which house was the strongest?', choices: ['The brick house', 'The house of wood', 'The house of straw'], answer: 'The brick house' },
+      { prompt: 'What did the wolf do in the end?', choices: ['He went away', 'He built a house', 'He fell asleep'], answer: 'He went away' },
     ],
   },
 ];

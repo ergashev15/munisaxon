@@ -213,6 +213,14 @@ const stem = (word: string) => {
   return cut.length > 1 && /[aeiouy]/.test(cut) ? cut : whole;
 };
 
+const stemsOf = new Map<string, string[]>();
+/** The words of a text without their endings; kept, because every game asks for all the lines learned so far. */
+const stems = (text: string) => {
+  let found = stemsOf.get(text);
+  if (!found) stemsOf.set(text, found = plain(text).split(' ').map(stem));
+  return found;
+};
+
 /** Whether every English word of a text comes from a finished lesson: a topic, its sentences or a rule. Games say nothing else. */
 function understands(memory: Memory) {
   const met = metWords(memory.progress, memory.schedule);
@@ -223,8 +231,8 @@ function understands(memory: Memory) {
     ...phraseLessons.filter((lesson) => done(lesson.id)).flatMap((lesson) => lesson.items.map((item) => item.en)),
     ...Object.entries(sentences).flatMap(([id, list]) => list.filter((_, index) => done(`say-${id}`) || done(`say${index < 4 ? 1 : 2}-${id}`)).map((item) => item.en)),
   ];
-  const known = new Set(texts.flatMap((text) => plain(text).split(' ').map(stem)));
-  return (...said: string[]) => pass.all || said.every((text) => plain(text).split(' ').every((word) => known.has(stem(word))));
+  const known = new Set(texts.flatMap(stems));
+  return (...said: string[]) => pass.all || said.every((text) => stems(text).every((word) => known.has(word)));
 }
 
 /** Topic words that this lesson of the path comes before: they are not laid among the pieces of a sentence. */

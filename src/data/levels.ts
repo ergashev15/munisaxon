@@ -9,6 +9,7 @@ import { pass } from './pass';
 export const levels = [
   { title: 'Boshlang‘ich', cefr: 'Pre-A1', stages: [0, 1, 2, 3, 4] },
   { title: 'Asosiy', cefr: 'A1', stages: [5, 6, 7, 8, 9] },
+  { title: 'Mustaqil', cefr: 'A2', stages: [10, 11, 12, 13, 14] },
 ];
 /** The level a stage belongs to, from 0. */
 export const levelOf = (stage: number) => Math.max(0, levels.findIndex((level) => level.stages.includes(stage)));

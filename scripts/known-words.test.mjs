@@ -42,7 +42,7 @@ const linesOf = (session) => session.steps.flatMap((step) => [
   ...(step.kind === 'build' && step.joiner ? step.tiles : []),
 ].filter(Boolean));
 /** Other forms of a word belong to the exercises of its rule: child and children, buy and bought. */
-const forms = new Set(["haven't", "isn't", "doesn't", "wasn't", "don't", 'child', 'childs', 'flies', 'bought', 'wrote', 'did', 'seen', 'cities', 'gooder', 'fastest', 'taller', 'does']);
+const forms = new Set(["haven't", "isn't", "doesn't", "wasn't", "don't", 'child', 'childs', 'flies', 'bought', 'wrote', 'did', 'seen', 'cities', 'gooder', 'fastest', 'taller', 'does', 'getting', 'preferring', 'winning', 'longer', 'longest']);
 
 test('after every step of the path the tasks, games, care and rooms open in order and say only what was taught', () => {
   const known = new Set(['mimi']);
@@ -62,6 +62,7 @@ test('after every step of the path the tasks, games, care and rooms open in orde
       assert.ok(buildSession(node.id, 0, { progress: done.progress, difficult: [], schedule: {} }).steps.length, node.id);
     }
     const see = (where, lines) => lines.forEach((line) => wordsIn(line).filter((word) => !known.has(stem(word)) && !forms.has(word)).forEach((word) => problems.add(`${where} at ${node.id}: ${word} (${line})`)));
+    for (const item of phraseLessons.find((lesson) => lesson.id === node.id)?.items ?? []) see('wrong answer', item.wrong);
     if (node.kind === 'talk') see('talk', talkOf(node).choices.map((choice) => choice.english));
     const stage = stageOf(start, done);
     const met = metWords(done.progress, done.stats.reviewSchedule);

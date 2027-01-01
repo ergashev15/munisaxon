@@ -63,14 +63,21 @@ function delayFor(key: string) {
 /** A drawing made for one sentence: a whole scene, so it does not move. */
 export const isScene = (key: string) => /^where:|:(\d+|cover)$/.test(key);
 
+/** Height of a picture for a width of one. The web gives the measures with the picture itself. */
+function tallness(source: number | { width?: number; height?: number }) {
+  const { width, height } = (typeof source === 'number' ? Image.resolveAssetSource(source) : source) ?? {};
+  return width && height ? height / width : 1;
+}
+
 /** A word illustration. `still` keeps it from moving, for long lists and small covers. `tinted` lets a coloured card show through the white paper of the drawing. */
 export function WordPicture({ imageKey, size, label, still = false, tinted = false, opacity = 1 }: { imageKey: string; size: number; label?: string; still?: boolean; tinted?: boolean; opacity?: number }) {
   const reducedMotion = useReducedMotion();
   // On the outermost view: a moving view would keep the blending inside itself.
   const paper = tinted ? { mixBlendMode: 'multiply', opacity } as const : { opacity };
   const quiet = still || reducedMotion || isScene(imageKey);
+  const height = size >= 200 && isScene(imageKey) ? size * tallness(wordImages[imageKey]) : size;
   const image = <Image source={wordImages[imageKey]} accessible={!!label} accessibilityLabel={label} resizeMode="contain"
-    style={{ width: size, height: size, borderRadius: size * 0.1, ...(quiet && paper) }} />;
+    style={{ width: size, height, borderRadius: size * 0.1, ...(quiet && paper) }} />;
   if (quiet) return image;
   const { frames, duration, origin } = moves[wordMoves[imageKey] ?? topicMoves[imageKey.split(':')[0]] ?? 'breathe'];
   return (

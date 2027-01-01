@@ -2,13 +2,13 @@
   "expo": {
     "name": "Jajji English",
     "slug": "jajji-english",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "scheme": "jajji-english",
     "userInterfaceStyle": "light",
     "android": {
       "package": "uz.jajjienglish.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundColor": "#1B5E43",
@@ -24,7 +24,7 @@
       ]
     },
     "ios": {
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "uz.jajjienglish.app",
       "supportsTablet": true,
       "config": {
@@ -89,8 +89,8 @@
     "owner": "sureyya_erat",
     "extra": {
       "news": {
-        "uz": ["1- va 2-darajaga 400 dan ortiq yangi so‘z qo‘shildi", "34 ta yangi grammatika darsi", "Mushukcha uyiga 10 ta yangi buyum"],
-        "ru": ["Более 400 новых слов на 1-м и 2-м уровнях", "34 новых урока грамматики", "10 новых вещей для домика котёнка"]
+        "uz": ["Yangi 3-daraja: 280 ta yangi so‘z", "23 ta yangi grammatika darsi", "8 ta yangi hikoya va 5 ta suhbat"],
+        "ru": ["Новый 3-й уровень: 280 новых слов", "23 новых урока грамматики", "8 новых историй и 5 диалогов"]
       },
       "updates": {
         "assetPatternsToBeBundled": ["assets/images/favicon.png"]

@@ -25,7 +25,7 @@ npx eas-cli submit --platform ios --latest
 
 ## Uzaktan güncelleme (OTA)
 
-Expo bir güncellemede en çok 1000 dosya kabul eder; uygulamada daha fazlası var. `app.json` içindeki `extra.updates.assetPatternsToBeBundled` yalnızca mağazadaki paketten sonra eklenen veya değişen dosyaları seçer. Yeni resim ya da ses eklenince buraya yazılır. Mağazaya yeni paket konsa da eski paketi kullanan kaldıkça liste kısaltılmaz. İçerik 1000 dosyayı aşınca yeni mağaza sürümü çıkarılır: `fingerprint.config.js` içindeki `content` sayısı bir artırılır ve liste baştan başlar. Bundan sonraki güncellemeler yalnız yeni pakete gider; eski pakete düzeltme gerekirse eski commit'ten gönderilir (2.0.0 için `eb262ae`). 2.1.0 böyle çıktı.
+Expo bir güncellemede en çok 1000 dosya kabul eder; uygulamada daha fazlası var. `app.json` içindeki `extra.updates.assetPatternsToBeBundled` yalnızca mağazadaki paketten sonra eklenen veya değişen dosyaları seçer. Yeni resim ya da ses eklenince buraya yazılır. Mağazaya yeni paket konsa da eski paketi kullanan kaldıkça liste kısaltılmaz. İçerik 1000 dosyayı aşınca yeni mağaza sürümü çıkarılır: `fingerprint.config.js` içindeki `content` sayısı bir artırılır ve liste baştan başlar. Bundan sonraki güncellemeler yalnız yeni pakete gider; eski pakete düzeltme gerekirse eski commit'ten gönderilir (2.0.0 için `eb262ae`, 2.1.0 için `25caf45`). 2.1.0 ve 2.2.0 böyle çıktı.
 
 Yayından önce eksik dosya kontrolü (`app.manifest`, mağazadaki paketin `assets` klasöründen alınır):
 

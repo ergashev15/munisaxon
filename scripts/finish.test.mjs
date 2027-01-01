@@ -115,8 +115,8 @@ test('everything for sale has a known word and a price, the cheapest first', () 
 
 test('a level is made of whole stages and ends with an exam; stars do not change it', () => {
   assert.deepEqual(levels.flatMap((level) => level.stages), [...stages.keys()]);
-  assert.deepEqual([...stages.keys()].map(levelOf), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]);
-  assert.deepEqual(['exam-1', 'exam-5', 'exam-6', 'exam-10'].map(levelEndedBy), [undefined, 1, undefined, 2]);
+  assert.deepEqual([...stages.keys()].map(levelOf), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+  assert.deepEqual(['exam-1', 'exam-5', 'exam-6', 'exam-10', 'exam-15'].map(levelEndedBy), [undefined, 1, undefined, 2, 3]);
   const rich = { progress: {}, stats: { ...initialStats, xp: 9000 } };
   assert.equal(levelProgress(0, rich).have, 0);
   assert.equal(openGames(rich), 1);
@@ -154,7 +154,7 @@ test('the path has every topic once, and its lessons open one after another', ()
   assert.equal(new Set(ids).size, ids.length);
   const topics = new Set(pathNodes.filter((node) => node.kind === 'words').map((node) => node.id.split('~')[0]));
   assert.deepEqual(lessons.map((lesson) => lesson.id).filter((id) => !topics.has(id)), []);
-  for (const [kind, count] of [['phrases', 58], ['story', 24], ['talk', 14]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
+  for (const [kind, count] of [['phrases', 81], ['story', 32], ['talk', 19]]) assert.equal(pathNodes.filter((node) => node.kind === kind).length, count);
   assert.equal(styleOf('colors~1'), 'easy');
   assert.equal(styleOf('school'), 'full');
   const done = { progress: {}, stats: { stories: {}, dialogues: {} } };

@@ -2,7 +2,7 @@
 export type Style = 'easy' | 'full';
 
 /** How hard the exercises of each stage are: its place in `hardness`. */
-const grades = [0, 1, 2, 2, 3, 3, 3, 4, 4, 4];
+const grades = [0, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4];
 export const gradeOf = (stage: number) => grades[stage] ?? hardness.length - 1;
 
 /** The steps of difficulty, from the easiest to the hardest. */
