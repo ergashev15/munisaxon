@@ -102,9 +102,9 @@ export const phraseLessons: PhraseLesson[] = [
     items: [
       { en: 'There is a park near my house.', uz: 'Uyim yaqinida bog‘ bor.', gap: 'is', wrong: ['are', 'am'] },
       { en: 'There are three books on the table.', uz: 'Stol ustida uchta kitob bor.', gap: 'are', wrong: ['is', 'am'] },
-      { en: 'There is a museum in our city.', uz: 'Shahrimizda muzey bor.', gap: 'museum', wrong: ['museums', 'two'] },
+      { en: 'There is a playground at our school.', uz: 'Maktabimizda o‘yin maydonchasi bor.', gap: 'playground', wrong: ['playgrounds', 'two'] },
       { en: 'There are many trees here.', uz: 'Bu yerda daraxtlar ko‘p.', gap: 'trees', wrong: ['tree', 'a tree'] },
-      { en: 'Is there a hospital here?', uz: 'Bu yerda kasalxona bormi?', gap: 'there', wrong: ['this', 'it'] },
+      { en: 'Is there a beach here?', uz: 'Bu yerda sohil bormi?', gap: 'there', wrong: ['this', 'it'] },
     ],
   },
   {
@@ -230,6 +230,8 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'We love our school.', uz: 'Biz maktabimizni yaxshi ko‘ramiz.', gap: 'our', wrong: ['we', 'I'] },
       { en: 'What is your name?', uz: 'Isming nima?', gap: 'your', wrong: ['you', 'yours'] },
       { en: 'They are playing with their dog.', uz: 'Ular o‘z iti bilan o‘ynayapti.', gap: 'their', wrong: ['they', 'he'] },
+      { en: 'The cat is in its box.', uz: 'Mushuk o‘z qutisida.', gap: 'its', wrong: ['our', 'my'] },
+      { en: 'This is my brother. I love him.', uz: 'Bu mening akam. Men uni yaxshi ko‘raman.', gap: 'him', wrong: ['his', 'he'] },
     ],
   },
   // 9+
@@ -254,6 +256,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Does your brother play chess?', uz: 'Akang shaxmat o‘ynaydimi?', gap: 'play', wrong: ['plays', 'playing'] },
       { en: 'I don’t eat meat.', uz: 'Men go‘sht yemayman.', gap: 'don’t', wrong: ['doesn’t', 'am not'] },
       { en: 'He doesn’t watch TV.', uz: 'U televizor ko‘rmaydi.', gap: 'doesn’t', wrong: ['don’t', 'isn’t'] },
+      { en: 'Do you like bees?', uz: 'Asalarilarni yoqtirasanmi?', gap: 'Do', wrong: ['Does', 'Are'] },
     ],
   },
   // 9+
@@ -391,6 +394,8 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'Which is your bag?', uz: 'Sening sumkang qaysi?', gap: 'Which', wrong: ['Who', 'Where'] },
       { en: 'Who are those children?', uz: 'Anavi bolalar kim?', gap: 'Who', wrong: ['Which', 'What'] },
       { en: 'Which bus goes to the zoo?', uz: 'Qaysi avtobus hayvonot bog‘iga boradi?', gap: 'Which', wrong: ['Who', 'How'] },
+      { en: 'Which animal is in the sea? A jellyfish!', uz: 'Qaysi jonivor dengizda? Meduza!', gap: 'Which', wrong: ['Who', 'Where'] },
+      { en: 'What is this thing?', uz: 'Bu narsa nima?', gap: 'What', wrong: ['Who', 'Where'] },
     ],
   },
   {
@@ -414,6 +419,7 @@ export const phraseLessons: PhraseLesson[] = [
       { en: 'I like tea but I don’t like coffee.', uz: 'Men choyni yoqtiraman, lekin qahvani yoqtirmayman.', gap: 'but', wrong: ['and', 'or'] },
       { en: 'Is it a boy or a girl?', uz: 'U o‘g‘il bolami yoki qiz bolami?', gap: 'or', wrong: ['and', 'but'] },
       { en: 'It is small but very fast.', uz: 'U kichkina, lekin juda tez.', gap: 'but', wrong: ['or', 'and'] },
+      { en: 'We eat and then we play.', uz: 'Ovqatlanamiz, keyin o‘ynaymiz.', gap: 'then', wrong: ['but', 'or'] },
     ],
   },
   {

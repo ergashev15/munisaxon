@@ -77,6 +77,7 @@ Veritabanı ve hesaplar Supabase'de kalır.
 ## 5. Daha sonra
 
 - [x] İlk açılış tanıtımı: üç kısa ekran (ders, yıldız, uycha), dil seçiminden sonra (Claude)
+- [x] Hikâye ve konuşmalarda okunan kelime işaretlenir, basılan kelimenin sesi ve çevirisi çıkar (Claude)
 - [ ] 8 fiil için kısa animasyon: climb, hop, skip, fall, drop, hide, get on, get off
 - [ ] Elimizdeki filmleri kullan: diş fırçalama, yemek pişirme, restoran
 - [ ] Türkçe dil seçeneği

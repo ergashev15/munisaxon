@@ -51,8 +51,11 @@ problems += [f'word has neither picture nor definition: {key}' for key, defined 
 problems += [f'unknown game word: {a}:{b}' for a, b in re.findall(r"lessonId: '(\w+)', answer: '(\w+)'", games) if f'{a}:{b}' not in words]
 
 audio = set(re.findall(r"^  '([^']+)': require", read('data/speech-audio.ts'), re.M))
+# A word of a story can use the recording of its lesson, which begins with a capital letter.
+recorded = lambda text: text in audio or text[0].upper() + text[1:] in audio
+problems += [f'no recording: {text}' for text in re.findall(r"^  '([^']+)': \[", read('data/word-meanings.ts'), re.M) if not recorded(text)]
 for source in (lessons, phrases, sentences, talks, games, house, new_words):
-    problems += [f'no recording: {text}' for text in re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source) if text not in audio]
+    problems += [f'no recording: {text}' for text in re.findall(r"\b(?:english|en|say|definition): '([^']+)'", source) if not recorded(text)]
 problems += [f'no recording: {text}' for text in re.findall(r"(?:\bask: |: \[)'([A-Z][^']+)'", read('data/cat-home.ts')) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\b(?:letter|word): '([^']+)'", alphabet) if text not in audio]
 problems += [f'no recording: {text}' for text in re.findall(r"\banswer: '([^']+)'", games) if text not in audio]

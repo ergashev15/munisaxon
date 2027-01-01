@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, KeyboardAvoidingView, ScrollView, useWindowDimensions, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { SaveOffer } from '@/components/account';
@@ -9,6 +9,7 @@ import { Kitten } from '@/components/kitten';
 import type { Status } from '@/components/player/parts';
 import { Result } from '@/components/player/result';
 import { BuildStep, ChoiceStep, LetterStep, PairsStep, NewStep, ReadStep, TipStep, VoiceStep, WordStep, type StepProps } from '@/components/player/steps';
+import { KeepInView } from '@/components/player/words';
 import { Button, Push } from '@/components/push';
 import { playEffect, speak, stopSpeaking } from '@/components/speak';
 import { Text } from '@/components/text';
@@ -46,7 +47,7 @@ export function Player({ session, onExit, onAgain, next: following, enough, onPr
   /** To the other tasks of this day. */ onPractice?: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const { style, sounds, stats, completeSession, offerAccount, accountOffered } = useProgress();
   /** Where to go after the question about an account. */
@@ -63,6 +64,13 @@ export function Player({ session, onExit, onAgain, next: following, enough, onPr
   const later = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => stopSpeaking, []);
+  const offset = useRef(0);
+  /** Scrolls only when the line stands outside the part of the page between the bar and the button. */
+  const keepInView = useCallback((view: ViewInstance) => view.measureInWindow((_, y, __, size) => {
+    const top = insets.top + 70;
+    const bottom = height - insets.bottom - 110;
+    if (y < top || y + size > bottom) scroll.current?.scrollTo({ y: Math.max(0, offset.current + y + size - bottom + 24), animated: !reducedMotion });
+  }), [insets.top, insets.bottom, height, reducedMotion]);
 
   const step = queue[position];
   const graded = isGraded(step);
@@ -156,13 +164,13 @@ export function Player({ session, onExit, onAgain, next: following, enough, onPr
         <Progress value={done / session.steps.length} />
       </View>
       {/* While the exit question is open, the exercise behind it must not take answers. */}
-      <ScrollView ref={scroll} style={{ pointerEvents: leaving ? 'none' : 'auto' }} aria-hidden={leaving} importantForAccessibility={leaving ? 'no-hide-descendants' : 'auto'} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, justifyContent: width > 700 ? 'center' : 'flex-start' }}>
+      <ScrollView ref={scroll} scrollEventThrottle={32} onScroll={(event) => { offset.current = event.nativeEvent.contentOffset.y; }} style={{ pointerEvents: leaving ? 'none' : 'auto' }} aria-hidden={leaving} importantForAccessibility={leaving ? 'no-hide-descendants' : 'auto'} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, justifyContent: width > 700 ? 'center' : 'flex-start' }}>
         <Animated.View key={position} style={{ flexGrow: width > 700 ? 0 : 1, gap: 8, animationName: reducedMotion || position === 0 ? 'none' : slide, animationDuration: 240, animationTimingFunction: cubicBezier(...easeOut) }}>
           {retry && <Text style={{ color: theme.berry, fontWeight: '900', fontSize: 15 }}>{t('Yana bir urinib ko‘r')}</Text>}
           {step.kind === 'word' && <WordStep step={step} />}
           {step.kind === 'letter' && <LetterStep step={step} />}
           {step.kind === 'tip' && <TipStep step={step} />}
-          {step.kind === 'read' && <ReadStep step={step} />}
+          {step.kind === 'read' && <KeepInView value={keepInView}><ReadStep step={step} /></KeepInView>}
           {step.kind === 'new' && <NewStep step={step} />}
           {step.kind === 'voice' && <VoiceStep step={step} />}
           {step.kind === 'choice' && <ChoiceStep step={step} {...props} />}

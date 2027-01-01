@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import Animated, { cubicBezier, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
+import { Reveal } from '@/components/player/reveal';
+import { Words } from '@/components/player/words';
 import { Push } from '@/components/push';
 import { speak } from '@/components/speak';
 import { Text } from '@/components/text';
 import { isScene, WordPicture } from '@/components/word-picture';
 import type { Line, Prompt } from '@/data/session';
+import { wordTimes } from '@/data/word-times';
 import { t } from '@/i18n';
-import { easeOut, theme } from '@/theme';
+import { theme } from '@/theme';
 
 export type Status = 'idle' | 'right' | 'wrong';
 
@@ -33,16 +35,7 @@ export function ListenKey({ text, size = 64, slow = false, label }: { text: stri
   );
 }
 
-const pop: CSSAnimationKeyframes = { from: { opacity: 0, transform: [{ scale: 0.94 }] }, to: { opacity: 1, transform: [{ scale: 1 }] } };
-
-/** Short entrance for something that has just been revealed. */
-export function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
-  const reducedMotion = useReducedMotion();
-  return <Animated.View style={{
-    animationName: reducedMotion ? 'none' : pop, animationDuration: 220, animationDelay: delay, animationFillMode: 'both',
-    animationTimingFunction: cubicBezier(...easeOut),
-  }}>{children}</Animated.View>;
-}
+export { Reveal };
 
 /** What the exercise asks about: text, sound, a picture or the lines of a story. */
 export function PromptView({ prompt, children }: { prompt: Prompt; children?: ReactNode }) {
@@ -94,9 +87,11 @@ function marked({ english, word }: Line) {
 
 export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boolean }) {
   const [translated, setTranslated] = useState(lines.some((line) => line.word));
+  /** The word whose meaning is shown. */
+  const [open, setOpen] = useState<{ line: string; word: number } | null>(null);
   const { width } = useWindowDimensions();
   return (
-    <View style={{ gap: compact ? 8 : 12 }}>
+    <Pressable accessible={false} tabIndex={-1} onPress={() => setOpen(null)} style={{ gap: compact ? 8 : 12 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <ListenKey text={lines.map((line) => line.english)} size={46} label={t('Hammasini eshitish')} />
         {!compact && <Push onPress={() => setTranslated(!translated)} accessibilityState={{ expanded: translated }} border={theme.line} radius={15}
@@ -119,18 +114,19 @@ export function Lines({ lines, compact = false }: { lines: Line[]; compact?: boo
         const scene = !!line.imageKey && isScene(line.imageKey);
         const large = scene && !line.speaker && !line.imageKey!.startsWith('scene:');
         return (
-          <Push key={line.english} onPress={() => speak(line.english)} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
+          <Push key={line.english} onPress={() => { setOpen(null); speak(line.english); }} accessibilityLabel={translated ? `${line.english} ${t(line.uzbek)}` : line.english} accessibilityHint={t('Eshitish uchun bos')} border={theme.line}
             face={reply && !line.imageKey ? theme.wash : theme.card} outer={{ marginLeft: reply ? 28 : 0, marginRight: line.speaker && !reply ? 28 : 0 }}
-            style={{ flexDirection: large ? 'column' : 'row', alignItems: 'center', gap: large ? 6 : 12, padding: 13, paddingHorizontal: 14, overflow: 'hidden' }}>
+            style={{ flexDirection: large ? 'column' : 'row', alignItems: 'center', gap: large ? 6 : 12, padding: 13, paddingHorizontal: 14 }}>
             {line.imageKey && <WordPicture imageKey={line.imageKey} size={large ? Math.min(260, width - 90) : scene ? (line.speaker ? 92 : 108) : 62} />}
             <View style={{ ...(large ? { alignSelf: 'stretch' } : { flex: 1 }), gap: 2 }}>
               {line.speaker && <Text style={{ color: theme.muted, fontSize: 13, fontWeight: '800' }}>{t(line.speaker)}</Text>}
-              <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{marked(line).map((part, index) => (index === 1 ? <Text key="word" style={{ fontSize: 18, lineHeight: 25, color: theme.brand, fontWeight: '900', textDecorationLine: 'underline' }}>{part}</Text> : part))}</Text>
+              {!line.word && wordTimes[line.english] ? <Words text={line.english} open={open?.line === line.english ? open.word : null} onOpen={(word) => setOpen(word === null ? null : { line: line.english, word })} />
+                : <Text style={{ fontSize: 18, lineHeight: 25, fontWeight: '800' }}>{marked(line).map((part, index) => (index === 1 ? <Text key="word" style={{ fontSize: 18, lineHeight: 25, color: theme.brand, fontWeight: '900', textDecorationLine: 'underline' }}>{part}</Text> : part))}</Text>}
               {translated && <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 21 }}>{t(line.uzbek)}</Text>}
             </View>
           </Push>
         );
       })}
-    </View>
+    </Pressable>
   );
 }
