@@ -1,16 +1,16 @@
 # Jajji English: plan
 
-Son güncelleme: 31.12.2026. Bir iş bitince kutusunu işaretle, sıra değişirse burada değiştir.
+Son güncelleme: 02.01.2027. Bir iş bitince kutusunu işaretle, sıra değişirse burada değiştir.
 
 ## Şu an neredeyiz
 
 | Parça | Durum |
 |---|---|
-| Mağazadaki / OTA'daki sürüm | 2.0.0, eski yol (7 bosqich). 2.1.0 hazırlanıyor |
+| Mağazadaki / OTA'daki sürüm | App Store: 2.0.0 yayında. Play: 2.1.0 kapalı testte. 2.2.0 derlendi, gönderilmedi |
 | Pre-A1 (bosqich 1-5) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | A1 (bosqich 6-10) | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
 | Uycha | tamam; sitede yayında, uygulamada 2.1.0 ile çıkacak |
-| A2 (bosqich 11-15) | içerik `a2` dalında hazır (kelime, ses, resim); 2.2.0 ile çıkacak |
+| A2 (bosqich 11-15) | tamam; `a2` dalında, 2.2.0 ile çıkacak |
 
 Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul ediyor, bizde 1972 vardı. Bu yüzden 2.1.0 mağaza sürümüyle çıkacak; küçük düzeltmeler yine OTA ile gider.
 
@@ -52,7 +52,8 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 - [x] 275 resim, paket 12-19: `docs/resim-listesi-a2.md` (sen)
 - [x] Resimleri yerleştir, renkli zeminde kontrol et (Claude)
 - [ ] Yeni sesleri ve çevirileri dinle (sen)
-- [ ] Mağaza sürümü 2.2.0: `fingerprint.config.js` içindeki `contents` sayısını artır (Claude)
+- [x] Mağaza sürümü 2.2.0 derlendi, kelime resimleri WebP (60 MB yerine 14 MB) (Claude)
+- [ ] 2.2.0'ı App Store ve Play'e gönder, siteyi yayınla (onay gerekir)
 
 Ayrıntılı karşılaştırma: `docs/mufredat-denetimi.md`
 
