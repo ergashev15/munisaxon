@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { View, type ImageStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { Mascot } from '@/components/mascot';
 
-const sigh: CSSAnimationKeyframes = { '0%': { transform: [{ scaleY: 1 }] }, '50%': { transform: [{ scaleY: 0.965 }] }, '100%': { transform: [{ scaleY: 1 }] } };
+const sigh: CSSAnimationKeyframes<ImageStyle> = { '0%': { transform: [{ scaleY: 1 }] }, '50%': { transform: [{ scaleY: 0.965 }] }, '100%': { transform: [{ scaleY: 1 }] } };
 const moods = {
   correct: require('../../assets/images/kitten/correct.webp') as number,
   incorrect: require('../../assets/images/kitten/incorrect.webp') as number,

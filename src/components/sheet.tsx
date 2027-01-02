@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { BackHandler, KeyboardAvoidingView, PanResponder, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, PanResponder, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Icon } from '@/components/icon';
 import { Push } from '@/components/push';
@@ -90,7 +90,7 @@ export function Sheet({ title, onClose, onBack, locked = false, covered = false,
           width: '100%', maxWidth: 560, flexShrink: 1, backgroundColor: theme.ground, overflow: 'hidden',
           borderTopLeftRadius: 26, borderTopRightRadius: 26, borderBottomLeftRadius: wide ? 26 : 0, borderBottomRightRadius: wide ? 26 : 0,
         }, panel]}>
-          <View {...pull.panHandlers} style={{ userSelect: 'none', paddingTop: 10, paddingBottom: 8, paddingLeft: gutter + insets.left, paddingRight: gutter + insets.right, gap: 6 }}>
+          <View {...pull.panHandlers} style={{ ...(process.env.EXPO_OS === 'web' ? { userSelect: 'none' } as ViewStyle : {}), paddingTop: 10, paddingBottom: 8, paddingLeft: gutter + insets.left, paddingRight: gutter + insets.right, gap: 6 }}>
             {!wide && <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#B9CBA2' }} />}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               {onBack && <Push onPress={onBack} disabled={locked} accessibilityLabel={t('Orqaga')} face="transparent" outer={{ marginLeft: -10 }} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
