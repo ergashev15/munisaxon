@@ -54,7 +54,7 @@ Yeni içerik OTA ile gidemedi: Expo bir güncellemede en çok 1000 dosya kabul e
 - [ ] Yeni sesleri ve çevirileri dinle (sen)
 - [x] Mağaza sürümü 2.2.0 derlendi, kelime resimleri WebP (60 MB yerine 14 MB) (Claude)
 - [x] 2.2.0'ı App Store ve Play'e gönder
-- [ ] Siteyi 2.2.0 ile yayınla (onay gerekir)
+- [x] Site 2.2.0 ile yayında (02.01.2027)
 
 Ayrıntılı karşılaştırma: `docs/mufredat-denetimi.md`
 
